@@ -1,0 +1,92 @@
+doc_id: SOP-MDM-007
+title: MSME / Udyam Vendor Handling
+doc_type: Standard Operating Procedure
+format: docx
+version: "2.0"
+status: effective
+effective_date: "2025-10-01"
+classification: Internal
+audience: all
+owner: Head – Master Data Management (jointly with Finance Controller)
+supersedes: SOP-MDM-007 v1.3 dated 2024-04-01
+approval:
+  - {action: Prepared by, name: Rohit Malhotra, designation: Senior Analyst – Vendor Master Data, date: "2025-09-01"}
+  - {action: Reviewed by, name: Farhan Qureshi, designation: Manager – AP Control, date: "2025-09-10"}
+  - {action: Approved by, name: Neha Bhatia, designation: Finance Controller, date: "2025-09-18"}
+  - {action: Approved by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2025-09-19"}
+revision_history:
+  - {version: "1.0", date: "2023-04-01", author: R. Malhotra, change: Initial release (Udyam registration).}
+  - {version: "1.3", date: "2024-04-01", author: R. Malhotra, change: "Payment monitoring under section 43B(h) of the Income-tax Act added."}
+  - {version: "2.0", date: "2025-10-01", author: R. Malhotra, change: "MSME classification limits updated (Table 4-1); annual Udyam re-verification introduced."}
+related_documents:
+  - {id: SOP-MDM-002, title: New Vendor Onboarding (Creation) Procedure}
+  - {id: SOP-MDM-003, title: Vendor Master Change Request Procedure}
+  - {id: SOP-MDM-010, title: Vendor Data Quality & Field Validation Standards}
+
+sections:
+  - num: "1"
+    title: Purpose
+    blocks:
+      - p: >-
+          To identify micro, small and medium enterprises (MSMEs) correctly in the vendor master so that payments are
+          made within the time limits of the MSMED Act, 2006, interest liability and tax disallowance are avoided, and
+          statutory MSME returns are accurate.
+  - num: "2"
+    title: Scope
+    blocks:
+      - p: "All domestic vendors that hold, or claim to hold, a Udyam Registration Certificate."
+  - num: "3"
+    title: Definitions
+    blocks:
+      - bullets:
+          - "**Udyam Registration Certificate** — the certificate issued on the Government's Udyam portal, number format UDYAM-XX-00-0000000."
+          - "**Day of acceptance** — the date the goods or services are accepted by Aranya (GRN or service entry sheet date)."
+          - "**Appointed day** — the day following the day of acceptance."
+  - num: "4"
+    title: MSME Classification
+    blocks:
+      - p: "The category is taken from the Udyam certificate; MDM does not reclassify vendors. For reference, the limits applicable from 1 April 2025 are:"
+      - table:
+          id: "4-1"
+          caption: MSME classification criteria (composite criteria — both limits apply)
+          widths: [1.2, 2.6, 2.6]
+          header: [[Category, Investment in plant & machinery or equipment, Annual turnover]]
+          rows:
+            - [Micro, "Up to ₹2.5 crore", "Up to ₹10 crore"]
+            - [Small, "Up to ₹25 crore", "Up to ₹100 crore"]
+            - [Medium, "Up to ₹125 crore", "Up to ₹500 crore"]
+      - note: If the vendor's certificate shows an older category, the category on the certificate applies until the vendor updates its Udyam registration; raise an MSME status update CR when it does (SOP-MDM-003 §6.5).
+  - num: "5"
+    title: Payment Terms for MSME Vendors
+    blocks:
+      - bullets:
+          - "Where a written agreement exists, payment terms must not exceed **45 days** from the day of acceptance."
+          - "Where no written agreement exists, payment must be made within **15 days** from the day of acceptance."
+          - "MDG blocks payment terms above 45 days for vendors with the MSME indicator set (SOP-MDM-010 Table 4-1)."
+          - "Delayed payment attracts compound interest at three times the bank rate notified by the RBI, and the amount is disallowed as an expense under section 43B(h) of the Income-tax Act until paid."
+  - num: "6"
+    title: Handling Scenarios
+    blocks:
+      - table:
+          id: "6-1"
+          caption: MSME handling scenarios
+          widths: [2.2, 2.6, 1.6]
+          header: [[Scenario, Action, Change type / CR]]
+          rows:
+            - [New vendor provides Udyam certificate, "Create with MSME indicator Yes, category from certificate, payment terms ≤ 45 days.", Vendor creation (SOP-MDM-002)]
+            - [Existing vendor registers under Udyam, "Add Udyam number and category; review open invoices older than 45 days with AP Control.", MSME / Udyam status update]
+            - [Vendor moves to a higher category (e.g. Micro to Small), "Update category. Payment terms remain ≤ 45 days while the vendor is an MSME.", MSME / Udyam status update]
+            - [Vendor moves out of MSME (turnover above Medium limit), "Vendor letter + Udyam printout; remove MSME indicator. Payment terms may then be renegotiated.", MSME / Udyam status update]
+            - [Udyam number cannot be verified on the portal, "Send back with R04. Do not set the MSME indicator.", "—"]
+            - [Medium enterprise classified as trader, "Udyam registration for traders is only for priority-sector lending; MSMED Act payment protection does not apply. Set the MSME indicator but tick “Trader – no payment protection”.", Vendor creation / MSME status update]
+  - num: "7"
+    title: Annual Re-verification
+    blocks:
+      - p: >-
+          Every April the MDM team re-verifies all MSME vendors on the Udyam portal and updates the Udyam verification
+          date (SOP-MDM-010). Vendors whose registration is cancelled are updated through an MSME status update CR raised
+          by MDM.
+  - num: "8"
+    title: Reporting
+    blocks:
+      - p: "Finance files the half-yearly MSME Form 1 return listing amounts outstanding to MSMEs for more than 45 days, using the MSME indicator and category in the vendor master."

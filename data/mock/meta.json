@@ -1,0 +1,12 @@
+{
+ "as_of": "2026-12-14T10:30:00+05:30",
+ "seed": 7,
+ "generated_by": "tools/gen/gen_mock_crs.py",
+ "note": "Fictional data. Loader shifts all timestamps by whole weeks so that as_of maps to the current week.",
+ "holidays": [
+  "2026-10-02",
+  "2026-10-20",
+  "2026-11-09",
+  "2026-12-25"
+ ]
+}

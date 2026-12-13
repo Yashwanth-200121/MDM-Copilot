@@ -1,0 +1,145 @@
+doc_id: WI-MDM-012
+title: Requester Quick Guide & FAQ — Vendor Master Requests
+doc_type: Work Instruction
+format: pdf
+version: "1.4"
+status: effective
+effective_date: "2026-08-15"
+classification: Internal
+audience: all
+owner: Lead – Vendor Master Data
+supersedes: WI-MDM-012 v1.3 dated 2026-04-20
+approval:
+  - {action: Prepared by, name: Ishita Banerjee, designation: Analyst – Vendor Master Data, date: "2026-08-01"}
+  - {action: Reviewed by, name: Rohit Malhotra, designation: Senior Analyst – Vendor Master Data, date: "2026-08-06"}
+  - {action: Approved by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-08-10"}
+revision_history:
+  - {version: "1.0", date: "2024-06-01", author: I. Banerjee, change: Initial release.}
+  - {version: "1.3", date: "2026-04-20", author: I. Banerjee, change: Updated for SOP-MDM-005 v3.0 thresholds.}
+  - {version: "1.4", date: "2026-08-15", author: I. Banerjee, change: Reminder and escalation FAQs updated for SOP-MDM-011 v1.3 and the MDM Copilot.}
+related_documents:
+  - {id: SOP-MDM-002, title: New Vendor Onboarding (Creation) Procedure}
+  - {id: SOP-MDM-003, title: Vendor Master Change Request Procedure}
+  - {id: SOP-MDM-005, title: Approval Matrix & Delegation of Authority}
+  - {id: SOP-MDM-011, title: Rejection, Send-back & Escalation Handling}
+
+sections:
+  - num: "1"
+    title: About this Guide
+    blocks:
+      - p: >-
+          This work instruction answers the questions requesters ask most often. It summarises the SOPs and does not
+          replace them: if this guide and an SOP differ, the SOP prevails. Each answer names the SOP section to read.
+      - table:
+          id: "1-1"
+          caption: Where to find what
+          widths: [2.6, 1.4, 2.6]
+          header: [[Topic, Document, Section]]
+          rows:
+            - [Which documents a new vendor needs, SOP-MDM-002, "§5, Table 5-1"]
+            - [Extra documents for a particular state, SOP-MDM-006, "§4, Table 4-1"]
+            - [Who approves my request, SOP-MDM-005, "§4, Table 4-1"]
+            - [What each CR status means, SOP-MDM-003, "§5, Table 5-1"]
+            - [Bank details changes, SOP-MDM-004, All]
+            - [Why my request was sent back, SOP-MDM-011, "§4, Table 4-1"]
+            - [Reminders and escalation, SOP-MDM-011, "§6, Table 6-1"]
+            - [MSME vendors and payment terms, SOP-MDM-007, "§5"]
+            - [Aadhaar and personal data, SOP-MDM-008, "§5–6"]
+            - ["Field formats (PAN, GSTIN, IFSC)", SOP-MDM-010, "§4, Table 4-1"]
+  - num: "2"
+    title: Creating a Vendor
+    sections:
+      - num: "2.1"
+        title: My vendor is a small proprietor without GST registration. Can I still create it?
+        blocks:
+          - p: >-
+              Yes. Although the GST certificate is shown as mandatory in the document matrix, footnote d of SOP-MDM-002
+              Table 5-1 allows a vendor that is not liable to register to submit the GST non-registration declaration
+              (Annexure C) instead. The vendor is created as “Unregistered”. For a proprietor you also need PAN, the
+              masked Aadhaar copy and the PAN–Aadhaar linkage status.
+      - num: "2.2"
+        title: The vendor sent a full Aadhaar copy. Can I upload it and ask MDM to mask it?
+        blocks:
+          - p: >-
+              No. Only masked copies may be uploaded; a CR with an unmasked copy is sent back with reason R06 and the
+              file is deleted (SOP-MDM-008 §6). Ask the vendor to download a masked Aadhaar from the UIDAI portal.
+      - num: "2.3"
+        title: When can I use a one-time vendor?
+        blocks:
+          - p: >-
+              Only when the expected spend is below ₹2 lakh in 12 months and there will be at most 3 invoices
+              (SOP-MDM-005 Table 4-1). Above ₹2 lakh you must create a regular vendor. One-time vendor bank details
+              cannot be changed.
+      - num: "2.4"
+        title: The vendor already exists in another plant. Do I create it again?
+        blocks:
+          - p: "No. Raise a company code / purchasing organisation extension (SOP-MDM-003 §6.9). Only the Reporting Manager and the MDM Data Steward approve an extension."
+      - num: "2.5"
+        title: How long does creation take?
+        blocks:
+          - p: "There is no SLA. A complete request normally takes 5–7 working days (SOP-MDM-002 §7). Most delays are caused by send-backs for missing or expired documents."
+  - num: "3"
+    title: Approvals
+    sections:
+      - num: "3.1"
+        title: Why does my bank change need Finance approval when my address change did not?
+        blocks:
+          - p: "Finance approval applies only to bank detail changes (SOP-MDM-005 §4.1 rule 3). For spend below ₹50 lakh a Finance Executive approves; at ₹50 lakh and above, or for any import vendor, the Finance Controller approves in person."
+      - num: "3.2"
+        title: My approver is on leave. What happens to my request?
+        blocks:
+          - p: >-
+              If the approver set a delegation in MDG, the request moves automatically to the delegate and you will see
+              the delegate's name in the MDM Copilot. If no delegation was set, ask the MDM team to reassign the work item
+              to the approver's manager (SOP-MDM-005 §5.3). Some steps cannot be delegated — for example the Finance
+              Controller step and the Procurement Head step for new vendors with spend of ₹50 lakh or more.
+      - num: "3.3"
+        title: Who is my Procurement Head?
+        blocks:
+          - p: "The head of the procurement cell for the vendor's state, as listed in the “Procurement cell” column of SOP-MDM-006 Table 4-1 (North, South, East or West)."
+  - num: "4"
+    title: Tracking, Send-back and Follow-up
+    sections:
+      - num: "4.1"
+        title: How do I know where my request is?
+        blocks:
+          - p: "Ask the MDM Copilot “Where is CR-2026-…?” or open the MDG inbox. You will see the status (SOP-MDM-003 Table 5-1), the current approver, how long it has been pending and the history."
+      - num: "4.2"
+        title: My request was sent back. Do I have to start again?
+        blocks:
+          - p: >-
+              No. Correct the request and resubmit within 15 calendar days; it resumes at the step that sent it back.
+              Only if you change the bank details or the vendor type does approval restart from step 1 (SOP-MDM-011 §5).
+              A rejected request, however, is closed and a new request must be raised.
+      - num: "4.3"
+        title: When can I send a reminder?
+        blocks:
+          - p: "At any time while the CR is in approval, at most once per approval step in 24 hours (SOP-MDM-011 Table 6-1). The reminder goes to whoever holds the work item, including a delegate."
+      - num: "4.4"
+        title: When can I escalate?
+        blocks:
+          - p: >-
+              When the CR has been pending at the same step for at least 5 working days and you have already sent at
+              least one reminder for that step. The escalation goes to the approver's manager with the MDM Data Steward
+              lead in copy. You must give the business impact (maximum 300 characters).
+      - num: "4.5"
+        title: Can the MDM Copilot approve my request?
+        blocks:
+          - p: "No. The Copilot answers questions about the SOPs, shows CR status and can send reminders and escalations after you confirm. Approvals happen only in MDG (SOP-MDM-001 §6)."
+  - num: "5"
+    title: Bank and Tax Questions
+    sections:
+      - num: "5.1"
+        title: The vendor's bank changed. Why is payment still on hold after approval?
+        blocks:
+          - p: "New bank details have a 2-working-day cooling period after activation (SOP-MDM-004 §7). Payments are released after that if the vendor does not object."
+      - num: "5.2"
+        title: The vendor moved from Pune to Ahmedabad. Is that an address change?
+        blocks:
+          - p: >-
+              It is an address change to a different state, which also needs the vendor's Gujarat GSTIN (SOP-MDM-003
+              §6.3). If the vendor still supplies from Pune too, create a new vendor code for the Gujarat GSTIN instead.
+      - num: "5.3"
+        title: The vendor converted from proprietorship to a private limited company. Is that a name change?
+        blocks:
+          - p: "No. The PAN changes, so a new vendor must be created and the old code blocked with reason B08 (SOP-MDM-005 Table 4-1 footnote d; SOP-MDM-009 Table 4-1)."

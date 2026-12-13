@@ -1,0 +1,96 @@
+doc_id: SOP-MDM-008
+title: KYC Document Handling & Aadhaar Masking
+doc_type: Standard Operating Procedure
+format: docx
+version: "1.2"
+status: effective
+effective_date: "2026-02-01"
+classification: Confidential
+audience: all
+owner: Head – Master Data Management (jointly with Data Protection Officer)
+supersedes: SOP-MDM-008 v1.1 dated 2025-10-01
+approval:
+  - {action: Prepared by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-01-05"}
+  - {action: Reviewed by, name: Rakesh Saxena, designation: Data Protection Officer, date: "2026-01-14"}
+  - {action: Approved by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2026-01-20"}
+revision_history:
+  - {version: "1.0", date: "2025-04-01", author: K. Deshmukh, change: Initial release.}
+  - {version: "1.1", date: "2025-10-01", author: K. Deshmukh, change: Full Aadhaar copies no longer accepted.}
+  - {version: "1.2", date: "2026-02-01", author: K. Deshmukh, change: "Display rules by role (Table 5-1) and incident handling (§7) added; aligned to the DPDP Act, 2023."}
+related_documents:
+  - {id: SOP-MDM-001, title: Vendor Master Data Governance Policy}
+  - {id: SOP-MDM-002, title: New Vendor Onboarding (Creation) Procedure}
+  - {id: SOP-MDM-010, title: Vendor Data Quality & Field Validation Standards}
+
+sections:
+  - num: "1"
+    title: Purpose
+    blocks:
+      - p: >-
+          To define which identity, address, tax and bank documents (KYC) are accepted from vendors and how personal
+          data in them — in particular the Aadhaar number — is collected, masked, stored, displayed and deleted.
+  - num: "2"
+    title: Scope
+    blocks:
+      - p: "All KYC documents attached to vendor CRs, for every vendor type. Applies to requesters, approvers, the MDM team, AP Control and the MDM Copilot."
+  - num: "3"
+    title: Legal Basis
+    blocks:
+      - p: >-
+          Personal data of individual and proprietor vendors is processed for the legitimate purpose of contracting and
+          paying the vendor and meeting tax obligations, in line with the Digital Personal Data Protection Act, 2023. The
+          Aadhaar number is not required for any of these purposes; where the vendor offers an Aadhaar copy as identity or
+          address proof, only a masked copy is accepted.
+  - num: "4"
+    title: Acceptable KYC Documents
+    blocks:
+      - table:
+          id: "4-1"
+          caption: Acceptable documents by purpose
+          merge_cols: [0]
+          widths: [1.1, 2.4, 3]
+          header: [[Purpose, Document, Conditions]]
+          rows:
+            - [Identity (individual / proprietor), PAN card, "Mandatory. Name must match VR-01."]
+            - [Identity (individual / proprietor), Masked Aadhaar, "First 8 digits masked. Optional unless PAN–Aadhaar linkage must be shown."]
+            - [Identity (individual / proprietor), Passport / Voter ID / Driving licence, "Accepted as additional identity proof only."]
+            - [Address, GST certificate (REG-06), "Accepted alone when the address matches."]
+            - [Address, "Utility bill, property tax receipt, registered rent agreement", "As per SOP-MDM-006 §4.1 and state rules in Table 4-1."]
+            - [Address, Masked Aadhaar, "Accepted as address proof for individuals only, if the address is current."]
+            - [Tax, "PAN, GST certificate, Annexure C, TRC, Form 10F", "As per SOP-MDM-002 Table 5-1."]
+            - [Bank, Cancelled cheque or bank confirmation letter, "As per SOP-MDM-004 Table 4-1. Bank statements are not accepted."]
+  - num: "5"
+    title: Masking and Display Rules
+    blocks:
+      - p: >-
+          A full Aadhaar number must never be stored in MDG, attachments, e-mails, chat tools or spreadsheets. Only the
+          last 4 digits are kept in the vendor master (field ZZ_AADHAAR_L4). Table 5-1 defines how sensitive data
+          elements are stored and shown to each role, including in the MDM Copilot.
+      - table:
+          id: "5-1"
+          caption: Storage and display rules for sensitive vendor data
+          widths: [1.2, 1.7, 1.5, 1.5, 1]
+          header:
+            - [{text: Data element, rowspan: 2}, {text: Storage rule, rowspan: 2}, {text: Display, colspan: 2}, {text: Retention, rowspan: 2}]
+            - [Requesters and approvers, MDM team and AP Control]
+          rows:
+            - [Aadhaar number, "Last 4 digits only; masked copy (XXXX XXXX 1234) as attachment.", "XXXX XXXX 1234", "XXXX XXXX 1234", "8 years after vendor deletion block"]
+            - [PAN, "Stored in full (required for TDS).", "Masked: first 5 characters hidden (XXXXX1234F)", Full, "8 years after vendor deletion block"]
+            - [Bank account number, "Stored in full.", "Last 4 digits only (XXXXXX4521)", Full, "8 years after vendor deletion block"]
+            - [Mobile number and personal e-mail of individuals, "Stored in full.", "Last 4 digits of mobile; e-mail shown", Full, "Until vendor deletion block"]
+            - [GSTIN, "Stored in full (public registry data).", Full, Full, "8 years after vendor deletion block"]
+          footnotes: []
+  - num: "6"
+    title: Handling an Unmasked Aadhaar Copy
+    blocks:
+      - numbered:
+          - "Any approver or MDM Data Steward who finds an unmasked Aadhaar copy must send the CR back with reason code R06 (SOP-MDM-011 Table 4-1)."
+          - "The MDM Data Steward deletes the file from the CR attachment and from any e-mail within 1 working day and records the deletion in the CR history."
+          - "The requester obtains a masked copy from the vendor (the vendor can download a masked Aadhaar from the UIDAI portal)."
+  - num: "7"
+    title: Incidents
+    blocks:
+      - p: >-
+          Exposure of personal data beyond the display rules (for example a full bank account or Aadhaar number sent by
+          e-mail or shown in a report) is a data incident and must be reported to the Data Protection Officer within
+          24 hours using the incident form on the intranet.

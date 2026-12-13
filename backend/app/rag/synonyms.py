@@ -1,0 +1,109 @@
+"""Query normalisation for SOP search (ARCHITECTURE.md §6.2 step 1): synonym/acronym expansion and soft filters
+(vendor type, change type, state, amount) that the knowledge graph uses. Expansion only adds terms to the BM25 query;
+the dense query keeps the user's wording."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+SYNONYMS: list[tuple[str, str]] = [
+    (r"\bgst(in)?\b", "GSTIN GST registration certificate"),
+    (r"\budyam\b", "Udyam MSME registration"),
+    (r"\bmsme\b", "Udyam"),
+    (r"\b(cancell?ed )?cheque\b", "cancelled cheque bank proof"),
+    (r"\bbank (proof|letter|details?|account)\b", "bank details cancelled cheque bank letter"),
+    (r"\bpenny[- ]?drop\b", "penny drop bank account validation"),
+    (r"\bifsc\b", "IFSC bank branch code"),
+    (r"\bpan\b", "PAN permanent account number"),
+    (r"\baadha?ar\b", "Aadhaar masking KYC"),
+    (r"\bkyc\b", "KYC identity proof"),
+    (r"\b(doa|delegation of authority)\b", "delegation of authority approval matrix"),
+    (r"\b(approver|approve|approval|sign[- ]?off)s?\b", "approval matrix approver"),
+    (r"\bon leave|absent|out of office|ooo\b", "delegation leave delegate"),
+    (r"\b(sent back|send[- ]back|returned)\b", "send-back rework"),
+    (r"\b(reject(ed|ion)?)\b", "rejection reason code"),
+    (r"\b(remind(er)?|nudge|follow[- ]?up)\b", "reminder"),
+    (r"\bescalat\w*\b", "escalation"),
+    (r"\b(block|deactivat\w*)\b", "block deactivation"),
+    (r"\b(unblock|reactivat\w*)\b", "unblock reactivation"),
+    (r"\bone[- ]time\b", "one-time vendor"),
+    (r"\b(foreign|overseas|import)\b", "import foreign vendor"),
+    (r"\b(proprietor|individual)\b", "individual proprietor"),
+    (r"\b(psu|government|govt)\b", "government PSU"),
+    (r"\b(docs?|documents?|paperwork|attachments?|proofs?)\b", "documents required"),
+    (r"\b(new vendor|onboard\w*|create|creation|register)\b", "vendor creation onboarding"),
+    (r"\b(address|relocat\w*|moved?)\b", "address change"),
+    (r"\b(name change|rename|legal name)\b", "legal name change"),
+    (r"\bpayment terms?\b", "payment terms"),
+    (r"\b(extend|extension|company code|purchasing org)\b", "company code purchasing org extension"),
+    (r"\bcr\b", "change request"),
+]
+
+STATES = {
+    "andhra pradesh": "AP", "arunachal pradesh": "AR", "assam": "AS", "bihar": "BR", "chhattisgarh": "CG", "goa": "GA",
+    "gujarat": "GJ", "haryana": "HR", "himachal pradesh": "HP", "jharkhand": "JH", "karnataka": "KA", "kerala": "KL",
+    "madhya pradesh": "MP", "maharashtra": "MH", "manipur": "MN", "meghalaya": "ML", "mizoram": "MZ", "nagaland": "NL",
+    "odisha": "OD", "punjab": "PB", "rajasthan": "RJ", "sikkim": "SK", "tamil nadu": "TN", "telangana": "TS",
+    "tripura": "TR", "uttar pradesh": "UP", "uttarakhand": "UK", "west bengal": "WB", "delhi": "DL",
+    "jammu and kashmir": "JK", "ladakh": "LA", "chandigarh": "CH", "puducherry": "PY", "lakshadweep": "LD",
+    "andaman and nicobar": "AN", "dadra and nagar haveli and daman and diu": "DH",
+}
+VENDOR_TYPE_WORDS = [
+    (r"\bmsme|udyam|micro|small enterprise\b", "MSME"),
+    (r"\b(import|foreign|overseas)\b", "IMPORT"),
+    (r"\bone[- ]time\b", "ONE_TIME"),
+    (r"\b(government|govt|psu)\b", "GOVT"),
+    (r"\b(individual|proprietor|proprietorship)\b", "INDIV"),
+    (r"\bservice", "DOM_SERV"),
+    (r"\b(goods|supplier|material)\b", "DOM_GOODS"),
+]
+CHANGE_TYPE_WORDS = [
+    (r"\bbank\b", "BANK_CHANGE"),
+    (r"\b(another|different|other) state|state change|inter[- ]?state\b", "ADDR_STATE_CHANGE"),
+    (r"\baddress\b", "ADDR_SAME_STATE"),
+    (r"\bgst(in)?\b.*\b(change|update|add)", "GST_CHANGE"),
+    (r"\b(legal )?name change|rename\b", "NAME_CHANGE"),
+    (r"\b(msme|udyam)\b.*\b(update|change|status)\b", "MSME_UPDATE"),
+    (r"\bcontact|phone|email\b", "CONTACT_CHANGE"),
+    (r"\bpayment terms?\b", "PAYMENT_TERMS"),
+    (r"\b(extend|extension|company code|purchasing org)\b", "EXTEND"),
+    (r"\bunblock|reactivat", "UNBLOCK"),
+    (r"\bblock|deactivat", "BLOCK"),
+    (r"\b(new|create|creation|onboard\w*|register)\b", "CREATE"),
+]
+AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(lakh|lac|l\b|crore|cr\b)", re.I)
+
+
+@dataclass
+class QueryInfo:
+    text: str
+    expanded: str                   # synonym terms only (weighted lower than the user's words)
+    vendor_types: list[str] = field(default_factory=list)
+    change_types: list[str] = field(default_factory=list)
+    states: list[str] = field(default_factory=list)
+    amount_inr: int | None = None
+    doc_ids: list[str] = field(default_factory=list)
+
+
+def analyse(q: str) -> QueryInfo:
+    low = q.lower()
+    extra = [rep for pat, rep in SYNONYMS if re.search(pat, low)]
+    states = [code for name, code in STATES.items() if re.search(rf"\b{name}\b", low)]
+    states += [m for m in re.findall(r"\b([A-Z]{2})\b", q) if m in STATES.values() and m not in states]
+    vts = [code for pat, code in VENDOR_TYPE_WORDS if re.search(pat, low)]
+    cts = []
+    for pat, code in CHANGE_TYPE_WORDS:
+        if re.search(pat, low) and code not in cts:
+            if code == "ADDR_SAME_STATE" and "ADDR_STATE_CHANGE" in cts:
+                continue
+            if code == "BLOCK" and "UNBLOCK" in cts:
+                continue
+            cts.append(code)
+    amount = None
+    if m := AMOUNT_RE.search(q):
+        n = float(m.group(1))
+        amount = int(n * (10_000_000 if m.group(2).lower().startswith("cr") else 100_000))
+    doc_ids = sorted(set(re.findall(r"\b((?:SOP|WI)-MDM-\d{3})\b", q.upper())))
+    if states:
+        extra.append("state " + " ".join(states))
+    return QueryInfo(q, " ".join(extra), vts, cts, states, amount, doc_ids)

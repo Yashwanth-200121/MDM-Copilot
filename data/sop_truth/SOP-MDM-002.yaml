@@ -1,0 +1,237 @@
+doc_id: SOP-MDM-002
+title: New Vendor Onboarding (Creation) Procedure
+doc_type: Standard Operating Procedure
+format: pdf
+version: "4.2"
+status: effective
+effective_date: "2026-05-01"
+classification: Internal
+audience: all
+owner: Head – Master Data Management
+supersedes: SOP-MDM-002 v4.1 dated 2025-10-01
+approval:
+  - {action: Prepared by, name: Rohit Malhotra, designation: Senior Analyst – Vendor Master Data, date: "2026-04-08"}
+  - {action: Reviewed by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-04-14"}
+  - {action: Reviewed by, name: Suresh Pillai, designation: Head – Indirect Tax, date: "2026-04-20"}
+  - {action: Approved by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2026-04-24"}
+revision_history:
+  - {version: "3.0", date: "2023-02-01", author: R. Malhotra, change: Procedure moved to MDG workflow.}
+  - {version: "4.0", date: "2025-04-01", author: R. Malhotra, change: Added One-time vendor and Government / PSU types; Udyam replaces Udyog Aadhaar.}
+  - {version: "4.1", date: "2025-10-01", author: R. Malhotra, change: Masked Aadhaar only; full Aadhaar copies are no longer accepted.}
+  - {version: "4.2", date: "2026-05-01", author: R. Malhotra, change: "Document matrix (Table 5-1) revised: MSME status declaration (Annexure D) mandatory for all domestic vendors; related-party declaration extended to one-time vendors."}
+related_documents:
+  - {id: SOP-MDM-005, title: Approval Matrix & Delegation of Authority}
+  - {id: SOP-MDM-006, title: GST Registration & State-wise Requirements}
+  - {id: SOP-MDM-007, title: MSME / Udyam Vendor Handling}
+  - {id: SOP-MDM-008, title: KYC Document Handling & Aadhaar Masking}
+  - {id: SOP-MDM-010, title: Vendor Data Quality & Field Validation Standards}
+
+sections:
+  - num: "1"
+    title: Purpose
+    blocks:
+      - p: >-
+          To define how a new vendor is requested, documented, approved and activated in the vendor master so that every
+          vendor record is complete, compliant with Indian tax and MSME regulations, free of duplicates and supported by
+          verifiable documents.
+  - num: "2"
+    title: Scope
+    blocks:
+      - p: >-
+          This procedure covers creation of new vendor codes for all vendor types in all Indian company codes of
+          Aranya Industries Ltd. Changes to existing vendors are covered by SOP-MDM-003, and blocking/reactivation by
+          SOP-MDM-009. Employee vendors (for reimbursements) are created automatically from the HR system and are out of scope.
+  - num: "3"
+    title: Roles
+    blocks:
+      - p: >-
+          Roles and responsibilities (Requester, Reporting Manager, Procurement Head, Finance, MDM Data Steward) are
+          defined in SOP-MDM-001 §5. Approval sequence and delegation are defined only in SOP-MDM-005.
+  - num: "4"
+    title: Vendor Types
+    blocks:
+      - p: "Select the vendor type on the request form. The vendor type drives the MDG account group, the documents required (Table 5-1) and the approval route (SOP-MDM-005 Table 4-1)."
+      - table:
+          id: "4-1"
+          caption: Vendor types and MDG account groups
+          header: [[Vendor type, Account group, Number range, Use for]]
+          widths: [1.4, 1.2, 0.9, 3.2]
+          rows:
+            - [Domestic – Goods, ZDGS, "1000000–1999999", "Indian suppliers of raw material, packing material, spares, capital goods and trading goods."]
+            - [Domestic – Services, ZDSV, "2000000–2999999", "Indian service providers: contractors, transporters, consultants, maintenance, facility and IT services."]
+            - [MSME (Udyam registered), ZDGS or ZDSV with MSME indicator, as per base group, "Any domestic supplier holding a valid Udyam Registration Certificate. The MSME indicator and category are mandatory (SOP-MDM-007)."]
+            - [Individual / Proprietor, ZIND, "3000000–3499999", "Individuals and sole proprietorships (including professionals such as doctors, lawyers and freelance consultants)."]
+            - [Import / Foreign, ZIMP, "4000000–4499999", "Vendors without a place of business in India, billing in foreign currency."]
+            - [One-time vendor, ZCPD, "9000000–9099999", "Occasional purchases with expected spend below ₹2 lakh in 12 months (see SOP-MDM-005 Table 4-1)."]
+            - [Government / PSU, ZGOV, "5000000–5099999", "Government departments, statutory bodies, public sector undertakings and municipal corporations."]
+  - num: "5"
+    title: Document Requirements
+    sections:
+      - num: "5.1"
+        title: Document matrix
+        blocks:
+          - p: >-
+              Table 5-1 lists the documents to be attached to a vendor creation CR. Legend: **M** = mandatory,
+              **C** = conditional (see footnote or notes), **O** = optional, **—** = not applicable. State-specific
+              requirements in SOP-MDM-006 Table 4-1 apply **in addition** to this table.
+          - table:
+              id: "5-1"
+              caption: Document requirements for new vendor creation by vendor type
+              font_size: 7.3
+              center_cols: [1, 2, 3, 4, 5, 6, 7]
+              widths: [1.5, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 2.3]
+              header:
+                - [{text: Document, rowspan: 2}, {text: Vendor type, colspan: 7}, {text: Acceptable form and notes, rowspan: 2}]
+                - ["Dom. Goods", "Dom. Serv.", "MSME", "Indiv. / Prop.", "Import", "One-time", "Govt / PSU"]
+              rows:
+                - ["Vendor registration form VR-01, signed and stamped by the vendor", M, M, M, M, M, "M^(a)", M, "Latest version from the MDM intranet page only. Field 14 (expected annual spend) is mandatory; it determines the approval route."]
+                - [PAN card copy, M, M, M, M, "—", "C^(b)", M, "Name on PAN must match the legal name on VR-01 exactly. PAN status must be “Active” on the Income Tax e-filing portal; MDM attaches the verification screenshot."]
+                - [PAN–Aadhaar linkage status, "—", "—", "C^(c)", M, "—", "C^(c)", "—", "Screenshot from the Income Tax portal “Link Aadhaar Status”. An inoperative PAN attracts higher TDS; the requester must inform the business before creation."]
+                - [GST registration certificate (Form GST REG-06), "M^(d)", "M^(d)", "M^(d)", "M^(d)", "—", "C^(e)", "M^(f)", "All pages including annexures A and B. The principal place of business must match the vendor address; additional places of business must list the plant supplied from."]
+                - [GST non-registration declaration (Annexure C), C, C, C, C, "—", C, "—", "Only where the vendor is not registered under GST. Signed on letterhead, valid for the current financial year; must state aggregate turnover of the previous year."]
+                - [Udyam Registration Certificate, "—", "—", M, O, "—", "—", "—", "Udyam number format UDYAM-XX-00-0000000. Printout from the Udyam portal not older than 30 days. A proprietor with Udyam registration should be created as MSME."]
+                - [MSME status declaration (Annexure D), M, M, "—", M, "—", "—", "—", "Vendor declares that it is not registered under Udyam, or provides the Udyam number. Required so that MSMED Act payment rules can be applied correctly."]
+                - [Aadhaar of proprietor / individual — masked copy only, "—", "—", "C^(g)", M, "—", "C^(g)", "—", "First 8 digits must be masked (XXXX XXXX 1234). A CR with an unmasked Aadhaar copy is sent back and the file is deleted (SOP-MDM-008 §5)."]
+                - [Certificate of incorporation / partnership deed / LLP agreement, M, M, "C^(h)", "—", "—", "—", "—", "For companies: certificate of incorporation. For firms: registered partnership deed. For LLPs: LLP agreement and incorporation certificate."]
+                - [Cancelled cheque with printed name, M, M, M, M, "—", "—", M, "The cheque must show the vendor’s name and account number in print. If not printed, a bank confirmation letter (next row) is mandatory instead."]
+                - [Bank confirmation letter on bank letterhead, C, C, C, C, M, "—", C, "Signed and stamped by the branch manager, dated within 3 months, showing account holder name, account number and IFSC (domestic) or SWIFT/BIC and IBAN (import)."]
+                - [Address proof of billing / registered address, M, M, M, M, M, "C^(i)", M, "As per the standard list in SOP-MDM-006 §4.1 plus any state-specific requirement in SOP-MDM-006 Table 4-1. Utility bills must be within 3 months."]
+                - [Shops & Establishment registration, "—", "C^(j)", "C^(j)", "C^(j)", "—", "—", "—", "Required only for service providers with premises in states listed in SOP-MDM-006 Table 4-1 (column “Service vendors”)."]
+                - [Tax Residency Certificate (TRC), "—", "—", "—", "—", M, "—", "—", "Issued by the tax authority of the vendor’s country for the current or previous calendar/financial year."]
+                - [Form 10F (filed electronically), "—", "—", "—", "—", M, "—", "—", "Acknowledgement of electronic filing on the Indian Income Tax portal."]
+                - [No Permanent Establishment (PE) declaration, "—", "—", "—", "—", M, "—", "—", "On vendor letterhead, signed by an authorised signatory, for the current financial year."]
+                - [Lower / nil TDS deduction certificate (section 197), O, O, O, O, "—", "—", "—", "Only if the vendor requests a lower deduction rate. Valid for the financial year and the amount stated on the certificate."]
+                - [Statutory licences for regulated items, "C^(k)", "—", "C^(k)", "—", "C^(k)", "—", "—", "For example FSSAI licence, drug licence, PESO licence, BIS certificate. Category list in Annexure B."]
+                - [Contract labour registration (CLRA) / labour licence, "—", "C^(l)", "C^(l)", "—", "—", "—", "—", "For service vendors deploying contract labour at Aranya sites."]
+                - [Supplier Code of Conduct acknowledgement, M, M, M, M, M, "—", M, "Signed copy of the Aranya Supplier Code of Conduct (2025 edition)."]
+                - [Related-party / conflict-of-interest declaration (Annexure E), M, M, M, M, M, M, M, "Declares any relationship with Aranya employees or directors. Must be signed even when the answer is “None”."]
+              footnotes:
+                - {mark: a, text: "One-time vendors use the short form VR-01A instead of VR-01."}
+                - {mark: b, text: "PAN is mandatory for a one-time vendor if any single payment is expected to exceed ₹50,000; otherwise optional."}
+                - {mark: c, text: "Only for proprietorships and individuals."}
+                - {mark: d, text: "NOT required where the vendor is not liable to register under GST and submits the GST non-registration declaration (Annexure C). Such vendors are created with GST category “Unregistered”, and no input tax credit is available."}
+                - {mark: e, text: "Only if the one-time vendor is registered under GST and will charge GST on the invoice."}
+                - {mark: f, text: "Government departments that deduct GST TDS provide their TDS-GSTIN certificate. Where no GSTIN exists, a declaration on departmental letterhead is accepted (SOP-MDM-006 §5.3)."}
+                - {mark: g, text: "Only where the MSME or one-time vendor is a proprietorship or an individual."}
+                - {mark: h, text: "Only where the MSME is a company, partnership firm or LLP."}
+                - {mark: i, text: "Only where the invoice address differs from the address on PAN or GST records."}
+                - {mark: j, text: "Only in the states marked in SOP-MDM-006 Table 4-1."}
+                - {mark: k, text: "Only for vendors of regulated items listed in Annexure B."}
+                - {mark: l, text: "Only for vendors deploying contract labour at Aranya premises."}
+      - num: "5.2"
+        title: Document quality rules
+        blocks:
+          - bullets:
+              - "Every document must be legible, complete (all pages) and self-attested by an authorised signatory of the vendor, except system printouts from government portals."
+              - "File format PDF or JPG, maximum 5 MB per file. File names must follow <VendorName>_<DocumentCode>.pdf, for example ShreeGanesh_PAN.pdf."
+              - "Utility bills used as address proof must not be older than 3 months on the date of submission; bank letters not older than 3 months; Udyam printouts not older than 30 days."
+              - "Names must match across PAN, GST certificate, cancelled cheque/bank letter and VR-01. Minor differences (for example “Pvt Ltd” vs “Private Limited”) are acceptable; any other mismatch requires a name declaration on letterhead."
+              - "Documents containing a full Aadhaar number, full bank statements or unrelated personal data must not be uploaded (SOP-MDM-008)."
+      - num: "5.3"
+        title: State-specific requirements
+        blocks:
+          - p: >-
+              Some states require additional documents (for example Shops & Establishment registration for service
+              providers or specific address proofs). These are listed in SOP-MDM-006 Table 4-1 and apply in addition to
+              Table 5-1. The state is the state of the vendor's billing address as per GST registration.
+  - num: "6"
+    title: Procedure
+    sections:
+      - num: "6.1"
+        title: Pre-checks by the requester
+        blocks:
+          - numbered:
+              - "Search the vendor master in MDG by PAN, GSTIN and name (Fiori app “Search Vendor”). If the vendor already exists, use an extension or change request (SOP-MDM-003) instead of a new vendor."
+              - "Confirm that the purchase need is approved and the expected annual spend is known."
+              - "Collect the documents in Table 5-1 and SOP-MDM-006 Table 4-1 from the vendor."
+              - "For MSME vendors, check the Udyam registration on the Udyam portal and note the category (Micro, Small or Medium)."
+      - num: "6.2"
+        title: Raising the CR in MDG
+        blocks:
+          - numbered:
+              - "Open MDG › Vendor › Create Vendor (CR type ZV01) and select the vendor type."
+              - "Fill all mandatory fields as per SOP-MDM-010 Table 4-1. Tax numbers must be entered without spaces."
+              - "Attach the documents in the order of Table 5-1."
+              - "Enter the expected annual spend (₹) and the business justification."
+              - "Submit. MDG assigns a CR number (CR-YYYY-NNNNNN) and routes the CR as per SOP-MDM-005 Table 4-1."
+      - num: "6.3"
+        title: Duplicate check
+        blocks:
+          - p: >-
+              On submission, MDG runs the duplicate check rules of SOP-MDM-010 §5. A CR flagged as a potential
+              duplicate is held at the MDM Data Steward step until the steward confirms or rejects the match. Confirmed
+              duplicates are rejected with reason code R03 (SOP-MDM-011 Table 4-1).
+      - num: "6.4"
+        title: Import / foreign vendors
+        blocks:
+          - bullets:
+              - "Currency, Incoterms and the bank's SWIFT/BIC are mandatory."
+              - "TRC, Form 10F and the No-PE declaration are reviewed by the MDM Data Steward together with the Indirect Tax team before activation."
+              - "Withholding tax code is set by the Tax team; requesters must not select it."
+      - num: "6.5"
+        title: Approval
+        blocks:
+          - p: >-
+              Approvals follow SOP-MDM-005 Table 4-1 strictly. The approver sees the CR in their MDG inbox and in the
+              MDM Copilot. Approvers check business need and documents; the MDM Data Steward performs the data-quality
+              review (§6.6) and activates the record.
+      - num: "6.6"
+        title: MDM Data Steward review checklist
+        blocks:
+          - numbered:
+              - "PAN and GSTIN verified on the respective government portals; screenshots attached."
+              - "GSTIN state code matches the vendor region; PAN embedded in the GSTIN matches the PAN field."
+              - "Bank details validated by penny-drop (name match score ≥ 85 %) — see SOP-MDM-004 §5."
+              - "Udyam number verified, MSME category set (MSME vendors only)."
+              - "Aadhaar copy is masked; no unnecessary personal data is attached."
+              - "All mandatory fields complete and formatted as per SOP-MDM-010."
+      - num: "6.7"
+        title: Activation and notification
+        blocks:
+          - p: >-
+              On approval by the MDM Data Steward the vendor is activated and the vendor code is e-mailed to the
+              requester. Purchase orders can be created immediately; payments to new bank details are released only after
+              the cooling period in SOP-MDM-004 §7.
+  - num: "7"
+    title: Indicative Processing Times
+    blocks:
+      - p: >-
+          There are no contractual service levels for vendor creation. Under normal conditions a complete CR is
+          processed within 5–7 working days end to end. Requesters may send a reminder or escalate a CR that has been
+          pending with the same approver as described in SOP-MDM-011 §6.
+  - num: "8"
+    title: Emergency Creation
+    blocks:
+      - p: >-
+          For plant breakdowns or statutory emergencies, the Plant Head may request emergency creation by e-mail to the
+          MDM team lead. MDM creates the vendor with posting block for payments only; the regular CR with all documents
+          and approvals must be completed within 5 working days, failing which the vendor is blocked (reason code B05,
+          SOP-MDM-009).
+  - num: "9"
+    title: Records
+    blocks:
+      - p: "All documents are stored with the CR in MDG and retained for 8 years after the vendor is blocked for deletion."
+annexures:
+  - num: "Annexure A"
+    title: Forms referred to in this procedure
+    blocks:
+      - table:
+          id: "A-1"
+          caption: Forms
+          header: [[Form, Title, Where to obtain]]
+          widths: [0.9, 2.6, 2.2]
+          rows:
+            - [VR-01, Vendor registration form, MDM intranet › Forms]
+            - [VR-01A, One-time vendor short form, MDM intranet › Forms]
+            - [Annexure C, GST non-registration declaration, MDM intranet › Templates]
+            - [Annexure D, MSME status declaration, MDM intranet › Templates]
+            - [Annexure E, Related-party / conflict-of-interest declaration, MDM intranet › Templates]
+  - num: "Annexure B"
+    title: Regulated item categories requiring statutory licences
+    blocks:
+      - bullets:
+          - "Food and food ingredients, canteen supplies — FSSAI licence."
+          - "Drugs, medical consumables for occupational health centres — drug licence."
+          - "Petroleum products, solvents, compressed gases, explosives — PESO licence."
+          - "Items under compulsory BIS certification (for example steel products, electrical appliances) — BIS certificate."
+          - "Hazardous waste handlers and recyclers — State Pollution Control Board authorisation."

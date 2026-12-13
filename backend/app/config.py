@@ -1,0 +1,55 @@
+"""Settings (ARCHITECTURE.md §11). Reads the repo-root .env; secrets never logged."""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
+
+    azure_openai_endpoint: str = ""
+    azure_openai_api_key: SecretStr = SecretStr("")
+    azure_openai_api_version: str = "2025-04-01-preview"
+    azure_deployment_fast: str = "luna"
+    azure_deployment_strong: str = "terra"
+    azure_deployment_embed: str = "text-embedding-3-large"
+    embed_dimensions: int = 1024
+
+    pg_dsn: str = "postgresql://mdm:mdm@127.0.0.1:5433/mdm_copilot"
+    qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_api_key: SecretStr = SecretStr("")
+    neo4j_uri: str = "bolt://127.0.0.1:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: SecretStr = SecretStr("mdm-copilot-dev")
+
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_device: str = "auto"
+    reranker_allow_download: bool = False   # model id or local folder; downloads only when allowed
+    rerank_timeout_ms: int = 600
+    rag_min_score: float = 0.15
+
+    internal_token: SecretStr = SecretStr("")
+    scope_signing_key: SecretStr = SecretStr("")
+    scope_max_age_s: int = 300
+    reminder_cooldown_h: int = 24
+    escalate_after_days: int = 5
+    action_ttl_s: int = 600
+
+    audit_dir: str = "./audit"
+    log_level: str = "INFO"
+
+    @property
+    def azure_configured(self) -> bool:
+        return bool(self.azure_openai_endpoint and "<" not in self.azure_openai_endpoint
+                    and self.azure_openai_api_key.get_secret_value())
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

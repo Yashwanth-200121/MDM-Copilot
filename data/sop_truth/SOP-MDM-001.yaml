@@ -1,0 +1,97 @@
+doc_id: SOP-MDM-001
+title: Vendor Master Data Governance Policy
+doc_type: Policy
+format: docx
+version: "2.1"
+status: effective
+effective_date: "2026-01-01"
+classification: Internal
+audience: all
+owner: Chief Financial Officer
+supersedes: SOP-MDM-001 v2.0 dated 2024-04-01
+approval:
+  - {action: Prepared by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2025-11-20"}
+  - {action: Reviewed by, name: Arvind Raghavan, designation: Head – Procurement Excellence, date: "2025-12-02"}
+  - {action: Reviewed by, name: Lata Iyengar, designation: Head – Internal Audit, date: "2025-12-05"}
+  - {action: Approved by, name: Sanjay Menon, designation: Chief Financial Officer, date: "2025-12-15"}
+revision_history:
+  - {version: "1.0", date: "2022-10-01", author: M. Kulkarni, change: Initial policy on centralisation of vendor master in MDG.}
+  - {version: "2.0", date: "2024-04-01", author: M. Kulkarni, change: RACI extended to Finance step for bank changes.}
+  - {version: "2.1", date: "2026-01-01", author: M. Kulkarni, change: "Privacy principles aligned to the Digital Personal Data Protection Act, 2023; MDM Copilot added as an approved channel for status queries."}
+related_documents:
+  - {id: SOP-MDM-002, title: New Vendor Onboarding (Creation) Procedure}
+  - {id: SOP-MDM-005, title: Approval Matrix & Delegation of Authority}
+  - {id: SOP-MDM-008, title: KYC Document Handling & Aadhaar Masking}
+
+sections:
+  - num: "1"
+    title: Purpose
+    blocks:
+      - p: >-
+          This policy establishes how vendor master data is owned, governed and controlled at Aranya Industries Ltd. so
+          that payments reach the right party, statutory reporting (GST, TDS, MSME) is correct and vendor data is
+          protected.
+  - num: "2"
+    title: Scope
+    blocks:
+      - p: "All vendor master data in SAP S/4HANA and MDG for every Indian company code, and all people who request, approve or maintain it."
+  - num: "3"
+    title: Policy Principles
+    blocks:
+      - numbered:
+          - "**Single source:** vendor master data is created and changed only through MDG change requests. Direct maintenance in S/4HANA is prohibited except by MDM under an approved exception."
+          - "**Four eyes:** every change is approved by at least one person other than the requester; the approval sequence is defined in SOP-MDM-005."
+          - "**Evidence based:** every change is supported by documents defined in SOP-MDM-002, SOP-MDM-003 and SOP-MDM-004."
+          - "**Privacy by design:** only the personal data needed is collected; Aadhaar is accepted only in masked form (SOP-MDM-008)."
+          - "**Traceability:** every request, approval, reminder and escalation is recorded in the CR history."
+  - num: "4"
+    title: Data Ownership
+    blocks:
+      - p: >-
+          The business function that uses the vendor (through the requester) owns the commercial correctness of the data.
+          The MDM team is the data custodian responsible for data quality, standards and activation. Finance owns bank
+          data verification. Indirect Tax owns tax classification.
+  - num: "5"
+    title: Roles and Responsibilities
+    blocks:
+      - p: "Table 5-1 summarises responsibilities. R = responsible, A = accountable, C = consulted, I = informed."
+      - table:
+          id: "5-1"
+          caption: RACI for vendor master activities
+          center_cols: [1, 2, 3, 4, 5, 6, 7]
+          widths: [2.6, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75]
+          header:
+            - [{text: Activity, rowspan: 2}, {text: Requester, rowspan: 2}, {text: Approvers, colspan: 4}, {text: Governance, colspan: 2}]
+            - [Reporting Manager, Procurement Head, Finance, MDM Data Steward, Head – MDM, Internal Audit]
+          rows:
+            - [Identify need for a new vendor, "R/A", I, C, "—", "—", "—", "—"]
+            - [Collect vendor documents, "R/A", "—", "—", "—", C, "—", "—"]
+            - [Raise CR in MDG, "R/A", "—", "—", "—", "—", "—", "—"]
+            - [Approve business need, I, "R/A", R, "—", "—", "—", "—"]
+            - [Approve vendor selection and commercial terms, I, C, "R/A", "—", "—", "—", "—"]
+            - [Verify bank details (penny-drop and call-back), I, "—", "—", A, R, "—", "—"]
+            - [Approve bank details change, I, R, R, "R/A", R, "—", "—"]
+            - [Data-quality review and activation, I, "—", "—", "—", "R/A", I, "—"]
+            - [Duplicate resolution, I, "—", C, "—", "R/A", I, "—"]
+            - [Masking of personal data in documents, R, "—", "—", "—", A, I, "—"]
+            - [Blocking a vendor, C, R, R, C, R, A, I]
+            - [Reminders and escalation of pending CRs, R, I, I, I, R, A, "—"]
+            - [Quarterly GST status verification, I, "—", "—", "—", R, A, "—"]
+            - [Approval matrix maintenance (SOP-MDM-005), "—", "—", C, C, R, A, C]
+            - [Periodic access and segregation-of-duties review, "—", "—", "—", "—", C, C, "R/A"]
+  - num: "6"
+    title: Approved Channels
+    blocks:
+      - bullets:
+          - "MDG Fiori apps — creating, changing and approving CRs."
+          - "Vendor self-service portal — vendor-entered data, always followed by an internal CR."
+          - "MDM Copilot — questions about these SOPs, CR status, reminders and escalations. The Copilot cannot approve, reject or change vendor data."
+          - "E-mail to the MDM mailbox — only for exceptions and emergency creation (SOP-MDM-002 §8)."
+  - num: "7"
+    title: Training
+    blocks:
+      - p: "All requesters and approvers complete the MDM e-learning module before MDG access is granted, and every 2 years thereafter."
+  - num: "8"
+    title: Compliance
+    blocks:
+      - p: "Non-compliance with this policy may result in withdrawal of MDG access and disciplinary action. Internal Audit reviews compliance annually."

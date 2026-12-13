@@ -1,0 +1,227 @@
+{
+ "sanjay.menon@aranya.example": {
+  "user_id": "U001",
+  "name": "Sanjay Menon",
+  "role": "approver"
+ },
+ "ajay.bhandari@aranya.example": {
+  "user_id": "U002",
+  "name": "Ajay Bhandari",
+  "role": "approver"
+ },
+ "meera.kulkarni@aranya.example": {
+  "user_id": "U003",
+  "name": "Meera Kulkarni",
+  "role": "mdm_team"
+ },
+ "kavita.deshmukh@aranya.example": {
+  "user_id": "U004",
+  "name": "Kavita Deshmukh",
+  "role": "mdm_team"
+ },
+ "rohit.malhotra@aranya.example": {
+  "user_id": "U005",
+  "name": "Rohit Malhotra",
+  "role": "mdm_team"
+ },
+ "ishita.banerjee@aranya.example": {
+  "user_id": "U006",
+  "name": "Ishita Banerjee",
+  "role": "mdm_team"
+ },
+ "vikram.joshi@aranya.example": {
+  "user_id": "U007",
+  "name": "Vikram Joshi",
+  "role": "mdm_team"
+ },
+ "neha.bhatia@aranya.example": {
+  "user_id": "U010",
+  "name": "Neha Bhatia",
+  "role": "approver"
+ },
+ "farhan.qureshi@aranya.example": {
+  "user_id": "U011",
+  "name": "Farhan Qureshi",
+  "role": "approver"
+ },
+ "divya.nair@aranya.example": {
+  "user_id": "U012",
+  "name": "Divya Nair",
+  "role": "approver"
+ },
+ "gaurav.sethi@aranya.example": {
+  "user_id": "U013",
+  "name": "Gaurav Sethi",
+  "role": "approver"
+ },
+ "arvind.raghavan@aranya.example": {
+  "user_id": "U020",
+  "name": "Arvind Raghavan",
+  "role": "approver"
+ },
+ "harpreet.gill@aranya.example": {
+  "user_id": "U021",
+  "name": "Harpreet Gill",
+  "role": "approver"
+ },
+ "lakshmi.narayanan@aranya.example": {
+  "user_id": "U022",
+  "name": "Lakshmi Narayanan",
+  "role": "approver"
+ },
+ "subhashis.ghosh@aranya.example": {
+  "user_id": "U023",
+  "name": "Subhashis Ghosh",
+  "role": "approver"
+ },
+ "rahul.iyer@aranya.example": {
+  "user_id": "U024",
+  "name": "Rahul Iyer",
+  "role": "approver"
+ },
+ "nikhil.patil@aranya.example": {
+  "user_id": "U025",
+  "name": "Nikhil Patil",
+  "role": "approver"
+ },
+ "mahesh.kulkarni@aranya.example": {
+  "user_id": "U030",
+  "name": "Mahesh Kulkarni",
+  "role": "approver"
+ },
+ "ramesh.srinivasan@aranya.example": {
+  "user_id": "U031",
+  "name": "Ramesh Srinivasan",
+  "role": "approver"
+ },
+ "alok.verma@aranya.example": {
+  "user_id": "U032",
+  "name": "Alok Verma",
+  "role": "approver"
+ },
+ "prakash.nair@aranya.example": {
+  "user_id": "U040",
+  "name": "Prakash Nair",
+  "role": "approver"
+ },
+ "sunita.rao@aranya.example": {
+  "user_id": "U041",
+  "name": "Sunita Rao",
+  "role": "approver"
+ },
+ "kiran.mehta@aranya.example": {
+  "user_id": "U042",
+  "name": "Kiran Mehta",
+  "role": "approver"
+ },
+ "venkat.subramanian@aranya.example": {
+  "user_id": "U043",
+  "name": "Venkat Subramanian",
+  "role": "approver"
+ },
+ "deepa.hegde@aranya.example": {
+  "user_id": "U044",
+  "name": "Deepa Hegde",
+  "role": "approver"
+ },
+ "ritu.sharma@aranya.example": {
+  "user_id": "U045",
+  "name": "Ritu Sharma",
+  "role": "approver"
+ },
+ "abhijit.sen@aranya.example": {
+  "user_id": "U046",
+  "name": "Abhijit Sen",
+  "role": "approver"
+ },
+ "ananya.shah@aranya.example": {
+  "user_id": "U100",
+  "name": "Ananya Shah",
+  "role": "requester"
+ },
+ "saurabh.kulkarni@aranya.example": {
+  "user_id": "U101",
+  "name": "Saurabh Kulkarni",
+  "role": "requester"
+ },
+ "pooja.jadhav@aranya.example": {
+  "user_id": "U102",
+  "name": "Pooja Jadhav",
+  "role": "requester"
+ },
+ "amit.deshpande@aranya.example": {
+  "user_id": "U103",
+  "name": "Amit Deshpande",
+  "role": "requester"
+ },
+ "nisha.patel@aranya.example": {
+  "user_id": "U104",
+  "name": "Nisha Patel",
+  "role": "requester"
+ },
+ "hardik.solanki@aranya.example": {
+  "user_id": "U105",
+  "name": "Hardik Solanki",
+  "role": "requester"
+ },
+ "karthik.raman@aranya.example": {
+  "user_id": "U106",
+  "name": "Karthik Raman",
+  "role": "requester"
+ },
+ "priya.venkatesan@aranya.example": {
+  "user_id": "U107",
+  "name": "Priya Venkatesan",
+  "role": "requester"
+ },
+ "arjun.reddy@aranya.example": {
+  "user_id": "U108",
+  "name": "Arjun Reddy",
+  "role": "requester"
+ },
+ "sneha.rao@aranya.example": {
+  "user_id": "U109",
+  "name": "Sneha Rao",
+  "role": "requester"
+ },
+ "manoj.gowda@aranya.example": {
+  "user_id": "U110",
+  "name": "Manoj Gowda",
+  "role": "requester"
+ },
+ "neeraj.chauhan@aranya.example": {
+  "user_id": "U111",
+  "name": "Neeraj Chauhan",
+  "role": "requester"
+ },
+ "simran.kaur@aranya.example": {
+  "user_id": "U112",
+  "name": "Simran Kaur",
+  "role": "requester"
+ },
+ "rohan.bose@aranya.example": {
+  "user_id": "U113",
+  "name": "Rohan Bose",
+  "role": "requester"
+ },
+ "tanya.mukherjee@aranya.example": {
+  "user_id": "U114",
+  "name": "Tanya Mukherjee",
+  "role": "requester"
+ },
+ "imran.sheikh@aranya.example": {
+  "user_id": "U115",
+  "name": "Imran Sheikh",
+  "role": "requester"
+ },
+ "meghna.iyer@aranya.example": {
+  "user_id": "U116",
+  "name": "Meghna Iyer",
+  "role": "requester"
+ },
+ "vivek.tiwari@aranya.example": {
+  "user_id": "U117",
+  "name": "Vivek Tiwari",
+  "role": "requester"
+ }
+}

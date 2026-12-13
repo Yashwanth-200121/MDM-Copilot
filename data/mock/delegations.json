@@ -1,0 +1,38 @@
+[
+ {
+  "delegation_id": "D001",
+  "delegator_id": "U040",
+  "delegate_id": "U041",
+  "valid_from": "2026-12-08",
+  "valid_to": "2026-12-19",
+  "reason": "Annual leave",
+  "profile": "Vendor Master Approvals"
+ },
+ {
+  "delegation_id": "D002",
+  "delegator_id": "U023",
+  "delegate_id": "U021",
+  "valid_from": "2026-12-01",
+  "valid_to": "2026-12-21",
+  "reason": "Medical leave",
+  "profile": "Vendor Master Approvals"
+ },
+ {
+  "delegation_id": "D003",
+  "delegator_id": "U024",
+  "delegate_id": "U025",
+  "valid_from": "2026-11-03",
+  "valid_to": "2026-11-12",
+  "reason": "Overseas supplier visit",
+  "profile": "Vendor Master Approvals"
+ },
+ {
+  "delegation_id": "D004",
+  "delegator_id": "U044",
+  "delegate_id": "U031",
+  "valid_from": "2026-10-12",
+  "valid_to": "2026-10-16",
+  "reason": "Training",
+  "profile": "Vendor Master Approvals"
+ }
+]

@@ -1,0 +1,569 @@
+[
+ {
+  "reminder_id": "RM0001",
+  "cr_id": "CR-2026-003872",
+  "step_no": 2,
+  "sent_by": "U100",
+  "sent_to": "U024",
+  "sent_at": "2026-12-10T10:15:00+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0002",
+  "cr_id": "CR-2026-003874",
+  "step_no": 3,
+  "sent_by": "U100",
+  "sent_to": "U012",
+  "sent_at": "2026-12-08T10:15:00+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0003",
+  "cr_id": "CR-2026-003890",
+  "step_no": 2,
+  "sent_by": "U113",
+  "sent_to": "U023",
+  "sent_at": "2026-12-04T11:15:00+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0004",
+  "cr_id": "CR-2026-003890",
+  "step_no": 2,
+  "sent_by": "U113",
+  "sent_to": "U023",
+  "sent_at": "2026-12-09T11:15:00+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0005",
+  "cr_id": "CR-2026-003911",
+  "step_no": 4,
+  "sent_by": "U114",
+  "sent_to": "U007",
+  "sent_at": "2026-11-23T11:55:42+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0006",
+  "cr_id": "CR-2026-003920",
+  "step_no": 1,
+  "sent_by": "U115",
+  "sent_to": "U041",
+  "sent_at": "2026-11-18T12:49:10+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0007",
+  "cr_id": "CR-2026-003931",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-19T13:14:25+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0008",
+  "cr_id": "CR-2026-003931",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-24T09:35:46+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0009",
+  "cr_id": "CR-2026-003947",
+  "step_no": 1,
+  "sent_by": "U110",
+  "sent_to": "U044",
+  "sent_at": "2026-11-19T13:35:32+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0010",
+  "cr_id": "CR-2026-003961",
+  "step_no": 4,
+  "sent_by": "U104",
+  "sent_to": "U006",
+  "sent_at": "2026-12-04T11:22:27+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0011",
+  "cr_id": "CR-2026-003966",
+  "step_no": 1,
+  "sent_by": "U101",
+  "sent_to": "U040",
+  "sent_at": "2026-12-08T10:21:37+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0012",
+  "cr_id": "CR-2026-003974",
+  "step_no": 2,
+  "sent_by": "U115",
+  "sent_to": "U022",
+  "sent_at": "2026-12-07T11:52:53+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0013",
+  "cr_id": "CR-2026-003974",
+  "step_no": 2,
+  "sent_by": "U115",
+  "sent_to": "U022",
+  "sent_at": "2026-12-09T14:05:17+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0014",
+  "cr_id": "CR-2026-003982",
+  "step_no": 4,
+  "sent_by": "U108",
+  "sent_to": "U005",
+  "sent_at": "2026-11-23T18:20:49+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0015",
+  "cr_id": "CR-2026-003991",
+  "step_no": 4,
+  "sent_by": "U113",
+  "sent_to": "U007",
+  "sent_at": "2026-12-09T12:16:00+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0016",
+  "cr_id": "CR-2026-003991",
+  "step_no": 4,
+  "sent_by": "U113",
+  "sent_to": "U007",
+  "sent_at": "2026-12-11T10:49:16+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0017",
+  "cr_id": "CR-2026-004022",
+  "step_no": 1,
+  "sent_by": "U106",
+  "sent_to": "U043",
+  "sent_at": "2026-12-01T15:36:58+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0018",
+  "cr_id": "CR-2026-004023",
+  "step_no": 1,
+  "sent_by": "U105",
+  "sent_to": "U042",
+  "sent_at": "2026-12-03T17:48:26+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0019",
+  "cr_id": "CR-2026-004023",
+  "step_no": 1,
+  "sent_by": "U105",
+  "sent_to": "U042",
+  "sent_at": "2026-12-08T12:13:49+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0020",
+  "cr_id": "CR-2026-004023",
+  "step_no": 1,
+  "sent_by": "U105",
+  "sent_to": "U042",
+  "sent_at": "2026-12-11T11:35:44+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0021",
+  "cr_id": "CR-2026-004027",
+  "step_no": 2,
+  "sent_by": "U105",
+  "sent_to": "U024",
+  "sent_at": "2026-12-10T13:40:27+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0022",
+  "cr_id": "CR-2026-004071",
+  "step_no": 2,
+  "sent_by": "U116",
+  "sent_to": "U020",
+  "sent_at": "2026-12-04T14:10:10+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0023",
+  "cr_id": "CR-2026-004071",
+  "step_no": 2,
+  "sent_by": "U116",
+  "sent_to": "U020",
+  "sent_at": "2026-12-09T13:38:47+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0024",
+  "cr_id": "CR-2026-004079",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-17T13:48:21+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0025",
+  "cr_id": "CR-2026-004079",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-19T13:22:43+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0026",
+  "cr_id": "CR-2026-004079",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-23T12:52:41+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0027",
+  "cr_id": "CR-2026-004122",
+  "step_no": 4,
+  "sent_by": "U103",
+  "sent_to": "U006",
+  "sent_at": "2026-12-09T18:26:29+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0028",
+  "cr_id": "CR-2026-004140",
+  "step_no": 4,
+  "sent_by": "U104",
+  "sent_to": "U007",
+  "sent_at": "2026-12-04T17:06:42+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0029",
+  "cr_id": "CR-2026-004170",
+  "step_no": 1,
+  "sent_by": "U106",
+  "sent_to": "U043",
+  "sent_at": "2026-12-09T11:16:42+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0030",
+  "cr_id": "CR-2026-004177",
+  "step_no": 2,
+  "sent_by": "U103",
+  "sent_to": "U021",
+  "sent_at": "2026-11-30T11:25:34+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0031",
+  "cr_id": "CR-2026-004184",
+  "step_no": 1,
+  "sent_by": "U110",
+  "sent_to": "U044",
+  "sent_at": "2026-11-24T13:29:58+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0032",
+  "cr_id": "CR-2026-004210",
+  "step_no": 1,
+  "sent_by": "U115",
+  "sent_to": "U041",
+  "sent_at": "2026-12-09T12:49:12+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0033",
+  "cr_id": "CR-2026-004229",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-26T14:40:02+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0034",
+  "cr_id": "CR-2026-004256",
+  "step_no": 3,
+  "sent_by": "U103",
+  "sent_to": "U010",
+  "sent_at": "2026-12-10T10:35:53+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0035",
+  "cr_id": "CR-2026-004270",
+  "step_no": 2,
+  "sent_by": "U112",
+  "sent_to": "U021",
+  "sent_at": "2026-11-25T11:10:03+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0036",
+  "cr_id": "CR-2026-004270",
+  "step_no": 2,
+  "sent_by": "U112",
+  "sent_to": "U021",
+  "sent_at": "2026-11-30T10:35:13+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0037",
+  "cr_id": "CR-2026-004271",
+  "step_no": 4,
+  "sent_by": "U103",
+  "sent_to": "U006",
+  "sent_at": "2026-12-02T14:35:16+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0038",
+  "cr_id": "CR-2026-004282",
+  "step_no": 1,
+  "sent_by": "U113",
+  "sent_to": "U046",
+  "sent_at": "2026-12-08T17:15:37+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0039",
+  "cr_id": "CR-2026-004315",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-12-01T18:19:29+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0040",
+  "cr_id": "CR-2026-004324",
+  "step_no": 4,
+  "sent_by": "U102",
+  "sent_to": "U005",
+  "sent_at": "2026-12-03T17:06:10+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0041",
+  "cr_id": "CR-2026-004324",
+  "step_no": 4,
+  "sent_by": "U102",
+  "sent_to": "U005",
+  "sent_at": "2026-12-08T12:35:03+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0042",
+  "cr_id": "CR-2026-004324",
+  "step_no": 4,
+  "sent_by": "U102",
+  "sent_to": "U005",
+  "sent_at": "2026-12-11T09:40:58+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0043",
+  "cr_id": "CR-2026-004339",
+  "step_no": 4,
+  "sent_by": "U101",
+  "sent_to": "U004",
+  "sent_at": "2026-12-08T14:53:51+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0044",
+  "cr_id": "CR-2026-004339",
+  "step_no": 4,
+  "sent_by": "U101",
+  "sent_to": "U004",
+  "sent_at": "2026-12-11T16:15:30+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0045",
+  "cr_id": "CR-2026-004354",
+  "step_no": 4,
+  "sent_by": "U113",
+  "sent_to": "U006",
+  "sent_at": "2026-11-23T14:12:25+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0046",
+  "cr_id": "CR-2026-004358",
+  "step_no": 4,
+  "sent_by": "U107",
+  "sent_to": "U006",
+  "sent_at": "2026-12-02T13:22:03+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0047",
+  "cr_id": "CR-2026-004358",
+  "step_no": 4,
+  "sent_by": "U107",
+  "sent_to": "U006",
+  "sent_at": "2026-12-04T18:12:06+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0048",
+  "cr_id": "CR-2026-004366",
+  "step_no": 4,
+  "sent_by": "U108",
+  "sent_to": "U007",
+  "sent_at": "2026-12-11T11:01:34+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0049",
+  "cr_id": "CR-2026-004367",
+  "step_no": 4,
+  "sent_by": "U116",
+  "sent_to": "U005",
+  "sent_at": "2026-12-07T14:48:34+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0050",
+  "cr_id": "CR-2026-004367",
+  "step_no": 4,
+  "sent_by": "U116",
+  "sent_to": "U005",
+  "sent_at": "2026-12-10T17:13:57+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0051",
+  "cr_id": "CR-2026-004398",
+  "step_no": 4,
+  "sent_by": "U112",
+  "sent_to": "U007",
+  "sent_at": "2026-11-23T16:45:58+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0052",
+  "cr_id": "CR-2026-004398",
+  "step_no": 4,
+  "sent_by": "U112",
+  "sent_to": "U007",
+  "sent_at": "2026-11-26T11:32:22+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0053",
+  "cr_id": "CR-2026-004398",
+  "step_no": 4,
+  "sent_by": "U112",
+  "sent_to": "U007",
+  "sent_at": "2026-11-30T13:16:42+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0054",
+  "cr_id": "CR-2026-004401",
+  "step_no": 1,
+  "sent_by": "U102",
+  "sent_to": "U041",
+  "sent_at": "2026-12-03T15:28:03+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0055",
+  "cr_id": "CR-2026-004478",
+  "step_no": 4,
+  "sent_by": "U107",
+  "sent_to": "U006",
+  "sent_at": "2026-11-20T13:41:35+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0056",
+  "cr_id": "CR-2026-004492",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-23T12:31:33+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0057",
+  "cr_id": "CR-2026-004492",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-25T17:52:21+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0058",
+  "cr_id": "CR-2026-004492",
+  "step_no": 1,
+  "sent_by": "U104",
+  "sent_to": "U042",
+  "sent_at": "2026-11-30T09:39:38+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0059",
+  "cr_id": "CR-2026-004493",
+  "step_no": 2,
+  "sent_by": "U114",
+  "sent_to": "U023",
+  "sent_at": "2026-11-18T18:15:47+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0060",
+  "cr_id": "CR-2026-004493",
+  "step_no": 2,
+  "sent_by": "U114",
+  "sent_to": "U023",
+  "sent_at": "2026-11-24T09:47:22+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0061",
+  "cr_id": "CR-2026-004503",
+  "step_no": 1,
+  "sent_by": "U116",
+  "sent_to": "U045",
+  "sent_at": "2026-11-23T16:59:18+05:30",
+  "channel": "MDM Copilot"
+ },
+ {
+  "reminder_id": "RM0062",
+  "cr_id": "CR-2026-004515",
+  "step_no": 4,
+  "sent_by": "U105",
+  "sent_to": "U006",
+  "sent_at": "2026-11-30T13:04:29+05:30",
+  "channel": "MDG"
+ },
+ {
+  "reminder_id": "RM0063",
+  "cr_id": "CR-2026-004524",
+  "step_no": 4,
+  "sent_by": "U116",
+  "sent_to": "U006",
+  "sent_at": "2026-11-24T14:06:30+05:30",
+  "channel": "MDM Copilot"
+ }
+]

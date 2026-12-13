@@ -1,0 +1,12 @@
+.venv*/
+__pycache__/
+*.pyc
+.env
+audit/
+node_modules/
+dist/
+data/.parse_cache/
+data/.ingest_log.txt
+frontend/dist/
+*.egg-info/
+.pytest_cache/

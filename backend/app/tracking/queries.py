@@ -1,0 +1,111 @@
+"""Change-request lookups (ARCHITECTURE.md §5). Role scope is applied in SQL from the signed Scope — never from model
+text. A CR the caller may not see is reported exactly like a CR that does not exist (no existence leak)."""
+from __future__ import annotations
+
+import re
+
+from psycopg.rows import dict_row
+
+from app.db.pg import connect
+from app.scope import Scope
+
+CR_ID_RE = re.compile(r"\bCR[-\s]?(\d{4})[-\s]?(\d{4,6})\b", re.I)
+VENDOR_CODE_RE = re.compile(r"\bV\d{7}\b", re.I)
+OPEN = ("in_approval", "sent_back", "draft")
+
+
+def normalize_cr_id(text: str) -> list[str]:
+    return [f"CR-{a}-{int(b):06d}" for a, b in CR_ID_RE.findall(text or "")]
+
+
+def visible_sql(scope: Scope, alias: str = "cr") -> tuple[str, dict]:
+    if scope.role == "mdm_team":
+        return "TRUE", {}
+    if scope.role == "approver":
+        return (f"""({alias}.requester_id = %(me)s OR {alias}.current_holder_id = %(me)s OR {alias}.current_approver_id = %(me)s
+                    OR EXISTS (SELECT 1 FROM mdg_cr_step s WHERE s.cr_id = {alias}.cr_id
+                               AND (s.approver_id = %(me)s OR s.acted_by_id = %(me)s)))""", {"me": scope.user_id})
+    return f"{alias}.requester_id = %(me)s", {"me": scope.user_id}
+
+
+def _users(conn, ids) -> dict:
+    ids = [i for i in set(ids) if i]
+    if not ids:
+        return {}
+    rows = conn.execute("""SELECT user_id, name, title, role, manager_id, on_leave_from, on_leave_to
+                           FROM mdg_user WHERE user_id = ANY(%s)""", (ids,)).fetchall()
+    return {r["user_id"]: r for r in rows}
+
+
+def get_cr(scope: Scope, cr_id: str) -> dict | None:
+    where, p = visible_sql(scope)
+    with connect() as conn:
+        conn.row_factory = dict_row
+        cr = conn.execute(f"SELECT cr.* FROM mdg_change_request cr WHERE cr.cr_id = %(id)s AND {where}",
+                          {**p, "id": cr_id}).fetchone()
+        if not cr:
+            return None
+        steps = conn.execute("SELECT * FROM mdg_cr_step WHERE cr_id=%s ORDER BY seq", (cr_id,)).fetchall()
+        reminders = conn.execute("SELECT * FROM mdg_reminder WHERE cr_id=%s ORDER BY sent_at", (cr_id,)).fetchall()
+        escalations = conn.execute("SELECT * FROM mdg_escalation WHERE cr_id=%s ORDER BY raised_at", (cr_id,)).fetchall()
+        docs = conn.execute("SELECT doc_type, file_name, status FROM mdg_cr_document WHERE cr_id=%s ORDER BY id",
+                            (cr_id,)).fetchall()
+        vendor = None
+        if cr["vendor_code"]:
+            vendor = conn.execute("""SELECT vendor_code, name, status, pan_masked, bank_account_masked, gstin
+                                     FROM mdg_vendor WHERE vendor_code=%s""", (cr["vendor_code"],)).fetchone()
+        ids = [cr["requester_id"], cr["current_approver_id"], cr["current_holder_id"]]
+        ids += [s["approver_id"] for s in steps] + [s["acted_by_id"] for s in steps]
+        ids += [r["sent_by"] for r in reminders] + [r["sent_to"] for r in reminders]
+        ids += [e["raised_by"] for e in escalations] + [e["escalated_to"] for e in escalations]
+        users = _users(conn, ids)
+        if cr["current_approver_id"] and cr["current_approver_id"] in users:
+            ids2 = [users[cr["current_approver_id"]]["manager_id"]]
+            users.update(_users(conn, ids2))
+        delegation = None
+        if cr["current_holder_is_delegate"]:
+            delegation = conn.execute("""SELECT * FROM mdg_delegation WHERE delegator_id=%s AND delegate_id=%s
+                                         ORDER BY valid_from DESC LIMIT 1""",
+                                      (cr["current_approver_id"], cr["current_holder_id"])).fetchone()
+    return {"cr": cr, "steps": steps, "reminders": reminders, "escalations": escalations, "documents": docs,
+            "vendor": vendor, "users": users, "delegation": delegation}
+
+
+def list_crs(scope: Scope, mode: str = "auto", limit: int = 50) -> tuple[str, list[dict]]:
+    """mode: auto | mine | pending_with_me | queue | open"""
+    if mode == "auto":
+        mode = {"requester": "mine", "approver": "pending_with_me", "mdm_team": "queue"}[scope.role]
+    where, p = visible_sql(scope)
+    p = {**p, "me": scope.user_id, "lim": limit}
+    cond, title = {
+        "mine": ("cr.requester_id = %(me)s", "Your change requests"),
+        "pending_with_me": ("cr.current_holder_id = %(me)s AND cr.status = 'in_approval'", "Pending with you"),
+        "queue": ("cr.status = 'in_approval' AND cr.current_step_label = 'MDM Data Steward'", "MDM data steward queue"),
+        "open": ("cr.status IN ('in_approval','sent_back')", "Open change requests"),
+    }[mode]
+    with connect() as conn:
+        conn.row_factory = dict_row
+        rows = conn.execute(f"""
+            SELECT cr.cr_id, cr.change_type_label, cr.vendor_name, cr.vendor_type_label, cr.state_code, cr.status,
+                   cr.current_step_label, h.name AS holder, cr.current_holder_is_delegate, cr.pending_since,
+                   cr.created_at, cr.closed_at, r.name AS requester
+            FROM mdg_change_request cr
+            LEFT JOIN mdg_user h ON h.user_id = cr.current_holder_id
+            JOIN mdg_user r ON r.user_id = cr.requester_id
+            WHERE {where} AND {cond}
+            ORDER BY (cr.status IN ('in_approval','sent_back')) DESC, cr.pending_since NULLS LAST, cr.created_at DESC
+            LIMIT %(lim)s""", p).fetchall()
+    return title, rows
+
+
+def search_crs(scope: Scope, text: str, limit: int = 8) -> list[dict]:
+    """Fuzzy vendor-name / vendor-code search within the caller's visible CRs."""
+    where, p = visible_sql(scope)
+    with connect() as conn:
+        conn.row_factory = dict_row
+        return conn.execute(f"""
+            SELECT cr.cr_id, cr.vendor_name, cr.change_type_label, cr.status, cr.current_step_label, cr.created_at,
+                   greatest(similarity(cr.vendor_name, %(q)s), word_similarity(%(q)s, cr.vendor_name)) AS sim
+            FROM mdg_change_request cr
+            WHERE {where} AND (cr.vendor_code = upper(%(q)s) OR word_similarity(%(q)s, cr.vendor_name) > 0.45)
+            ORDER BY sim DESC, cr.created_at DESC LIMIT %(lim)s""", {**p, "q": text, "lim": limit}).fetchall()

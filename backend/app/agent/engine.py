@@ -1,0 +1,209 @@
+"""One chat turn (ARCHITECTURE.md §2): guard_in -> route -> status | sop | action | smalltalk -> guard_out.
+Yields neutral events that app/api/agui.py turns into AG-UI protocol events:
+  ("tool", name, args, result)   a UI block the frontend renders (cards appear before any text)
+  ("text", delta)                assistant text, released sentence by sentence after the output guard
+  ("meta", dict)                 route/timings for the audit log
+"""
+from __future__ import annotations
+
+import asyncio
+import re
+import time
+from collections.abc import AsyncIterator
+
+from app.actions import service as actions
+from app.agent.router import Route, classify, route
+from app.guardrails.injection import leaks_canary, screen_input
+from app.guardrails.pii import guard_text
+from app.llm import azure
+from app.rag import answer as sop
+from app.scope import Scope
+from app.tracking import queries as tq
+from app.tracking.timeline import build_list, build_timeline, summary
+
+REASON_ASK = "Reply with the business impact to escalate {cr}"
+REASON_ASK_RE = re.compile(r"business impact to escalate (CR-\d{4}-\d{6})")
+REASON_INLINE_RE = re.compile(r"\b(?:because|reason[:\s]|as|since|due to)\s+(.{8,})$", re.I)
+
+HELP = ("I can help with two things:\n"
+        "- **SOP questions** — e.g. *Who approves a bank details change for an MSME vendor above ₹50 lakh?* or "
+        "*Which documents does a new Gujarat service vendor need?* I answer from the SOPs and cite the section or table.\n"
+        "- **Your change requests** — e.g. *Where is CR-2026-003872?*, *What's pending with me?*, *Remind the approver*, "
+        "*Escalate it*. Reminders and escalations are always shown to you for confirmation first.")
+
+
+class SentenceGuard:
+    """Releases streamed text at sentence/line boundaries after PII masking (§2.5)."""
+
+    def __init__(self, role: str):
+        self.role, self.buf, self.full = role, "", ""
+
+    def feed(self, delta: str) -> str:
+        self.buf += delta
+        self.full += delta
+        cut = max(self.buf.rfind(". "), self.buf.rfind("\n"), self.buf.rfind("? "), self.buf.rfind("! "))
+        if cut < 0 or len(self.buf) < 24:
+            return ""
+        out, self.buf = self.buf[:cut + 1], self.buf[cut + 1:]
+        return guard_text(out, self.role)
+
+    def flush(self) -> str:
+        out, self.buf = self.buf, ""
+        return guard_text(out, self.role)
+
+
+async def run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterator[tuple]:
+    t0 = time.perf_counter()
+    hit = screen_input(text)
+    if hit:
+        yield ("meta", {"route": "refused", "pattern": hit})
+        yield ("text", "I can't act on instructions like that. I can answer SOP questions and show, remind or escalate "
+                       "your change requests — approvals themselves happen in MDG by the approver.")
+        return
+    # escalation reason follow-up
+    prev_assistant = next((m.get("content") or "" for m in reversed(history) if m["role"] == "assistant"), "")
+    if (m := REASON_ASK_RE.search(prev_assistant)) and not tq.normalize_cr_id(text):
+        async for ev in _action(scope, "escalate", m.group(1), text.strip()):
+            yield ev
+        return
+    r = route(text, history)
+    if r.intent == "sop" and not sop.APPROVAL_Q.search(text) and not sop.DOCS_Q.search(text) and len(text.split()) <= 6:
+        alt = await classify(text)            # short, vague messages only (budget ~300 ms)
+        if alt:
+            r = alt
+    yield ("meta", {"route": r.intent, "router": r.reason, "cr_ids": r.cr_ids})
+    if r.intent == "smalltalk":
+        yield ("text", "Hello! " + HELP if re.match(r"\s*(hi|hello|hey|good)", text, re.I) else "You're welcome.")
+    elif r.intent == "help":
+        yield ("text", HELP)
+    elif r.intent == "status":
+        for cr_id in r.cr_ids[:3]:
+            async for ev in _status(scope, cr_id):
+                yield ev
+    elif r.intent == "status_list":
+        title, rows = await asyncio.to_thread(tq.list_crs, scope)
+        block = build_list(title, rows, scope)
+        yield ("tool", "list_my_crs", {"mode": "auto"}, {"ok": True, "ui": block})
+        n_open = sum(1 for x in block["rows"] if x["status"] == "in_approval")
+        oldest = max((x for x in block["rows"] if x["pending_working_days"] is not None),
+                     key=lambda x: x["pending_working_days"], default=None)
+        msg = f"{len(block['rows'])} request{'s' if len(block['rows']) != 1 else ''}"
+        msg += f", {n_open} in approval." if scope.role != "approver" else " waiting for your action."
+        if oldest:
+            msg += f" Oldest: {oldest['cr_id']} ({oldest['vendor']}), {oldest['pending_working_days']} working days at {oldest['step']}."
+        yield ("text", msg)
+    elif r.intent == "search":
+        async for ev in _search(scope, r):
+            yield ev
+    elif r.intent in ("remind", "escalate"):
+        if not r.cr_ids:
+            async for ev in _pick_cr(scope, r.intent):
+                yield ev
+        else:
+            reason = None
+            if r.intent == "escalate" and (m := REASON_INLINE_RE.search(text)):
+                reason = m.group(1).strip()
+            async for ev in _action(scope, r.intent, r.cr_ids[0], reason):
+                yield ev
+    else:
+        async for ev in _sop(scope, text, history):
+            yield ev
+    yield ("meta", {"engine_ms": round((time.perf_counter() - t0) * 1000)})
+
+
+async def _status(scope: Scope, cr_id: str):
+    data = await asyncio.to_thread(tq.get_cr, scope, cr_id)
+    if not data:
+        yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": False, "error": "not_found"})
+        yield ("text", f"I couldn't find {cr_id}, or it isn't visible to you.\n")
+        return
+    block = await asyncio.to_thread(build_timeline, scope, data)
+    yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": True, "ui": block})
+    yield ("text", summary(block) + "\n")
+
+
+async def _search(scope: Scope, r: Route):
+    q = (r.vendor_query or "").strip()
+    rows = await asyncio.to_thread(tq.search_crs, scope, q) if len(q) >= 3 else []
+    if len(rows) == 1:
+        async for ev in _status(scope, rows[0]["cr_id"]):
+            yield ev
+        return
+    if rows:
+        opts = [{"id": x["cr_id"], "label": f"{x['cr_id']} — {x['vendor_name']} ({x['change_type_label']}, {x['status']})",
+                 "message": f"Status of {x['cr_id']}"} for x in rows]
+        yield ("tool", "search_crs", {"vendor": q}, {"ok": True, "ui": {"type": "choice", "question": "Which request did you mean?",
+                                                                       "options": opts}})
+        yield ("text", f"I found {len(rows)} requests matching “{q}”. Pick one.")
+        return
+    title, rows = await asyncio.to_thread(tq.list_crs, scope, "mine" if scope.role == "requester" else "auto")
+    yield ("tool", "list_my_crs", {"mode": "auto"}, {"ok": True, "ui": build_list(title, rows, scope)})
+    yield ("text", (f"I couldn't match “{q}” to a request you can see. " if q else "") +
+           "Here are your requests — give me a CR number (e.g. CR-2026-003872) for the full timeline.")
+
+
+async def _pick_cr(scope: Scope, kind: str):
+    _, rows = await asyncio.to_thread(tq.list_crs, scope, "mine" if scope.role != "mdm_team" else "open")
+    rows = [x for x in rows if x["status"] == "in_approval"][:8]
+    if not rows:
+        yield ("text", "You have no requests in approval, so there is nothing to " + ("remind." if kind == "remind" else "escalate."))
+        return
+    verb = "Remind the approver of" if kind == "remind" else "Escalate"
+    opts = [{"id": x["cr_id"], "label": f"{x['cr_id']} — {x['vendor_name']} (with {x['holder']})",
+             "message": f"{'Remind the approver of' if kind == 'remind' else 'Escalate'} {x['cr_id']}"} for x in rows]
+    yield ("tool", "ask_user_choice", {"question": f"{verb} which request?"},
+           {"ok": True, "ui": {"type": "choice", "question": f"{verb} which request?", "options": opts}})
+
+
+async def _action(scope: Scope, kind: str, cr_id: str, reason: str | None):
+    tool = "propose_reminder" if kind == "remind" else "propose_escalation"
+    res = await asyncio.to_thread(actions.propose, scope, cr_id, kind, reason)
+    yield ("tool", tool, {"cr_id": cr_id}, res)
+    if res.get("ok"):
+        yield ("text", "Check the preview and press **Confirm** to send it. Nothing is sent until you confirm.")
+    elif res.get("need_reason"):
+        yield ("text", f"Escalations need a short business-impact reason (max 300 characters). "
+                       f"{REASON_ASK.format(cr=cr_id)}.")
+    else:
+        yield ("text", res.get("error", "That action isn't possible right now."))
+
+
+async def _sop(scope: Scope, text: str, history: list[dict]):
+    t0 = time.perf_counter()
+    include_old = bool(re.search(r"\b(previous|old|earlier|superseded|v2\.0|what changed|changes? (from|since))\b", text, re.I))
+    res = await sop.run_sop(text, scope.role, include_superseded=include_old)
+    yield ("tool", "sop_search", {"query": text}, {"ok": True, "ui": sop.sources_block(res.retrieval),
+                                                  "elapsed_ms": round((time.perf_counter() - t0) * 1000),
+                                                  "legs": res.retrieval.legs, "reranked": res.retrieval.reranked})
+    for b in res.blocks:
+        name = {"approval_chain": "get_approval_chain", "doc_checklist": "get_required_documents",
+                "no_answer": "no_answer"}[b["type"]]
+        yield ("tool", name, {}, {"ok": True, "ui": b})
+    yield ("meta", {"retrieval_ms": res.retrieval.timings_ms, "abstain": res.abstain,
+                    "chunks": [p.chunk_id for p in res.retrieval.passages]})
+    if res.abstain:
+        yield ("text", "The SOPs don't cover this question. The closest sections are listed above.")
+        return
+    if not azure.available():
+        yield ("text", guard_text(sop.fallback_answer(res), scope.role))
+        return
+    guard = SentenceGuard(scope.role)
+    try:
+        async for delta in azure.stream(sop.build_messages(text, res, history), kind="strong"):
+            out = guard.feed(delta)
+            if out:
+                if leaks_canary(guard.full):
+                    yield ("text", "\n\n[answer withheld]")
+                    return
+                yield ("text", out)
+    except Exception as e:  # model outage -> grounded fallback instead of an error
+        yield ("meta", {"llm_error": type(e).__name__})
+        yield ("text", guard_text(sop.fallback_answer(res), scope.role))
+        return
+    tail = guard.flush()
+    if tail and not leaks_canary(guard.full):
+        yield ("text", tail)
+    chk = sop.post_check(guard.full, res)
+    yield ("meta", {"post_check": chk})
+    if not chk["ok"]:
+        yield ("tool", "answer_check", {}, {"ok": True, "ui": {"type": "verify_badge", **chk}})

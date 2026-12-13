@@ -1,0 +1,131 @@
+doc_id: SOP-MDM-010
+title: Vendor Data Quality & Field Validation Standards
+doc_type: Standard
+format: pdf
+version: "2.0"
+status: effective
+effective_date: "2026-03-01"
+classification: Internal
+audience: all
+owner: Head – Master Data Management
+supersedes: SOP-MDM-010 v1.4 dated 2024-09-01
+approval:
+  - {action: Prepared by, name: Rohit Malhotra, designation: Senior Analyst – Vendor Master Data, date: "2026-02-02"}
+  - {action: Reviewed by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-02-10"}
+  - {action: Approved by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2026-02-16"}
+revision_history:
+  - {version: "1.0", date: "2023-02-01", author: R. Malhotra, change: Initial release.}
+  - {version: "1.4", date: "2024-09-01", author: R. Malhotra, change: Udyam fields added.}
+  - {version: "2.0", date: "2026-03-01", author: R. Malhotra, change: "Field dictionary restructured by account group; Aadhaar field limited to last 4 digits; duplicate-check rules (Table 5-1) revised."}
+related_documents:
+  - {id: SOP-MDM-002, title: New Vendor Onboarding (Creation) Procedure}
+  - {id: SOP-MDM-006, title: GST Registration & State-wise Vendor Requirements}
+  - {id: SOP-MDM-008, title: KYC Document Handling & Aadhaar Masking}
+
+sections:
+  - num: "1"
+    title: Purpose
+    blocks:
+      - p: >-
+          To define the format, validation and mandatory status of every vendor master field maintained through MDG,
+          the duplicate-check rules, and the data-quality rules monitored by the MDM team.
+  - num: "2"
+    title: Scope
+    blocks:
+      - p: "All vendor account groups (see SOP-MDM-002 Table 4-1) in all Indian company codes."
+  - num: "3"
+    title: General Conventions
+    blocks:
+      - bullets:
+          - "Names and addresses in UPPER CASE is not required; use the spelling on the GST certificate (or PAN where no GSTIN exists)."
+          - "No special characters other than . , - & / ( ) in names. No leading or trailing spaces."
+          - "Do not abbreviate legal-form words beyond: Pvt Ltd, Ltd, LLP, & Co."
+          - "Tax numbers are entered without spaces or hyphens."
+          - "Dates are DD.MM.YYYY in the MDG user interface."
+  - num: "4"
+    title: Field Dictionary
+    blocks:
+      - p: >-
+          Table 4-1 defines each field. Legend for the account-group columns: **M** = mandatory, **O** = optional,
+          **C** = conditional (see footnote), **—** = not used / must stay blank. ZDGS/ZDSV also cover MSME vendors.
+      - table:
+          id: "4-1"
+          caption: Vendor master field dictionary
+          font_size: 7.2
+          center_cols: [4, 5, 6, 7, 8]
+          merge_cols: [0]
+          widths: [0.9, 1.25, 1.3, 2.45, 0.5, 0.5, 0.5, 0.5, 0.5]
+          header:
+            - [{text: Section, rowspan: 2}, {text: Field, rowspan: 2}, {text: SAP table-field, rowspan: 2}, {text: Format / validation, rowspan: 2}, {text: Mandatory by account group, colspan: 5}]
+            - [ZDGS / ZDSV, ZIND, ZIMP, ZCPD, ZGOV]
+          rows:
+            - [General, Name 1 (legal name), LFA1-NAME1, "Max 35 characters. Exactly as on GST certificate, or PAN if unregistered. Continuation in Name 2.", M, M, M, M, M]
+            - [General, Name 2, LFA1-NAME2, "Max 35 characters. Continuation of the legal name only; no trade names.", O, O, O, O, O]
+            - [General, Search term, LFA1-SORTL, "Max 20 characters; first significant word of the name + city, e.g. GANESH-PUNE.", M, M, M, M, M]
+            - [General, Trade name, LFA1-NAME3, "Trade name as on GST certificate, if different from legal name.", O, O, "—", "—", "—"]
+            - [Address, Street / house number, ADRC-STREET, "Max 60 characters. Must match address proof.", M, M, M, M, M]
+            - [Address, Postal code, ADRC-POST_CODE1, "India: 6 digits, first digit 1–9 (regex ^[1-9][0-9]{5}$). Foreign: as per country.", M, M, M, M, M]
+            - [Address, City, ADRC-CITY1, "Max 40 characters.", M, M, M, M, M]
+            - [Address, Region (state), ADRC-REGION, "Two-letter state/UT code from SOP-MDM-006 Table 4-1. Must match GSTIN positions 1–2.", M, M, "—", M, M]
+            - [Address, Country, ADRC-COUNTRY, "ISO code. IN for all except import vendors.", M, M, M, M, M]
+            - [Communication, E-mail, ADR6-SMTP_ADDR, "Valid e-mail; generic mailboxes (accounts@…) preferred over personal ones. Used for PO and payment advice.", M, M, M, O, M]
+            - [Communication, Mobile number, ADR2-TEL_NUMBER, "10 digits, starting 6–9, without +91.", M, M, O, O, O]
+            - [Communication, Contact person, KNVK-NAME1, "Name and designation of the vendor's contact.", M, M, M, "—", M]
+            - [Tax, Tax Number 1 (PAN), LFA1-J_1IPANNO, "10 characters, regex ^[A-Z]{5}[0-9]{4}[A-Z]$. 4th character = holder type (C company, P individual, F firm, etc.).", M, M, "—", "C^(a)", M]
+            - [Tax, PAN holder name, LFA1-J_1IPANREF, "Name as per Income Tax records.", M, M, "—", "C^(a)", M]
+            - [Tax, Tax Number 3 (GSTIN), LFA1-STCD3, "15 characters, regex ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$; checksum and state-code checks (SOP-MDM-006 Table 3-1).", "C^(b)", "C^(b)", "—", "C^(b)", "C^(c)"]
+            - [Tax, GST category, LFA1-J_1IGTYPE, "Registered / Unregistered / Composition / SEZ / Government – unregistered / Overseas.", M, M, M, M, M]
+            - [Tax, Aadhaar (last 4 digits), ZZ_AADHAAR_L4, "4 digits only. The full Aadhaar number must never be entered (SOP-MDM-008 §5).", "—", M, "—", "C^(d)", "—"]
+            - [Tax, Withholding tax type / code, LFBW-WITHT, "Maintained by the Tax team only (e.g. 194C, 194J, 194Q).", M, M, M, O, O]
+            - [MSME, MSME indicator, LFA1-J_1ISSIST, "Yes/No. Yes requires a Udyam number.", M, M, "—", "—", "—"]
+            - [MSME, Udyam registration number, ZZ_UDYAM_NO, "Format UDYAM-XX-00-0000000 (XX = state code, 00 = district, 7 digits).", "C^(e)", "C^(e)", "—", "—", "—"]
+            - [MSME, MSME category, ZZ_MSME_CAT, "Micro / Small / Medium as on the Udyam certificate (SOP-MDM-007 Table 4-1).", "C^(e)", "C^(e)", "—", "—", "—"]
+            - [MSME, Udyam verification date, ZZ_UDYAM_VDT, "Date of verification on the Udyam portal by MDM; re-verified annually.", "C^(e)", "C^(e)", "—", "—", "—"]
+            - [Bank, Bank country, LFBK-BANKS, "IN for Indian banks.", M, M, M, "—", M]
+            - [Bank, Bank key (IFSC), LFBK-BANKL, "11 characters, regex ^[A-Z]{4}0[A-Z0-9]{6}$. For import: SWIFT/BIC (8 or 11 characters).", M, M, M, "—", M]
+            - [Bank, Bank account number, LFBK-BANKN, "India: 9–18 digits. Import: IBAN where applicable. Displayed masked except to MDM and AP Control.", M, M, M, "—", M]
+            - [Bank, Account holder name, LFBK-KOINH, "Must match the legal name; penny-drop name match ≥ 85 % (SOP-MDM-004 §5).", M, M, M, "—", M]
+            - [Bank, Bank proof type, ZZ_BANK_PROOF, "Cancelled cheque / bank letter.", M, M, M, "—", M]
+            - [Company code, Reconciliation account, LFB1-AKONT, "Derived from account group; must not be changed by the requester.", M, M, M, M, M]
+            - [Company code, Payment terms, LFB1-ZTERM, "From the standard list. MSME vendors: maximum 45 days (SOP-MDM-007 §5).", M, M, M, M, M]
+            - [Company code, Payment methods, LFB1-ZWELS, "N = NEFT/RTGS, T = telegraphic transfer (import), C = cheque (Government only).", M, M, M, M, M]
+            - [Company code, Check double invoice, LFB1-REPRF, "Always set.", M, M, M, M, M]
+            - [Purchasing, Order currency, LFM1-WAERS, "INR for domestic; foreign currency for import.", M, M, M, M, M]
+            - [Purchasing, Incoterms, LFM1-INCO1, "Mandatory for goods and import vendors (e.g. FOB, CIF, DAP).", "C^(f)", "—", M, "—", "—"]
+            - [Purchasing, GR-based invoice verification, LFM1-WEBRE, "Set for goods vendors; optional for services.", "C^(f)", O, M, O, O]
+            - [Purchasing, Purchasing group, LFM1-EKGRP, "Buyer group responsible for the vendor.", M, M, M, M, M]
+            - [Control, Group key (PAN), LFA1-KONZS, "Same as PAN; links vendor codes of one legal entity (SOP-MDM-006 §5.2).", M, M, "—", "—", M]
+            - [Control, Vendor type indicator, ZZ_VTYPE, "Domestic – Goods / Domestic – Services / Individual / Import / One-time / Government.", M, M, M, M, M]
+            - [Control, Related-party flag, ZZ_RELPARTY, "Set from Annexure E declaration.", M, M, M, M, M]
+          footnotes:
+            - {mark: a, text: "Mandatory for one-time vendors when a single payment exceeds ₹50,000 (SOP-MDM-002 Table 5-1, footnote b)."}
+            - {mark: b, text: "Mandatory when GST category is Registered, Composition or SEZ; must be blank when Unregistered."}
+            - {mark: c, text: "TDS-GSTIN for Government departments that deduct GST TDS; otherwise blank."}
+            - {mark: d, text: "Only for one-time vendors who are individuals and provide an Aadhaar copy."}
+            - {mark: e, text: "Mandatory when the MSME indicator is Yes."}
+            - {mark: f, text: "Mandatory for ZDGS (goods); optional for ZDSV (services)."}
+  - num: "5"
+    title: Duplicate Check Rules
+    blocks:
+      - p: "MDG runs the following duplicate checks on submission of a creation CR and on any change of name, PAN, GSTIN or bank account:"
+      - table:
+          id: "5-1"
+          caption: Duplicate check rules
+          header: [[Rule, Match on, Result, Action by MDM Data Steward]]
+          widths: [0.6, 2.2, 1.2, 2.6]
+          rows:
+            - [D1, Same GSTIN, Hard stop, "CR cannot be submitted. Use extension (SOP-MDM-003 §6.9) instead."]
+            - [D2, "Same PAN, different GSTIN", Warning, "Allowed if the GSTIN is from a different state (SOP-MDM-006 §5.2); otherwise reject with R03."]
+            - [D3, Same bank account number and IFSC on another vendor, Hold, "Investigate; permitted only for related legal entities with written explanation; otherwise reject with R03 and inform AP Control."]
+            - [D4, Name similarity ≥ 90 % and same postal code, Warning, "Check documents; reject with R03 if the same entity."]
+            - [D5, Same mobile number or e-mail on another vendor, Warning, "Call-back to confirm; escalate to Internal Audit if an employee contact is found."]
+  - num: "6"
+    title: Data Quality Monitoring
+    blocks:
+      - p: "The MDM team monitors the following rules monthly and corrects exceptions through change requests:"
+      - bullets:
+          - "Vendors with PAN status not “Active” or PAN–Aadhaar linkage inoperative (individuals)."
+          - "GSTIN cancelled or suspended (quarterly portal check, SOP-MDM-006 §6)."
+          - "MSME vendors with Udyam verification older than 12 months."
+          - "Vendors with no transaction for 24 months (dormancy, SOP-MDM-009 reason B01)."
+          - "Missing e-mail or contact person; generic placeholder values (e.g. test@test.com, 9999999999)."

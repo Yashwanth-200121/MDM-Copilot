@@ -1,0 +1,253 @@
+// UI blocks (ARCHITECTURE.md §9). All text is rendered as React text nodes — never as HTML.
+import { useState } from "react";
+import { AlertTriangle, BookOpen, Check, CheckCircle2, Circle, Clock, FileText, Info, Send, ShieldAlert, Undo2, X, XCircle } from "lucide-react";
+import { backend } from "../lib/api";
+import { useApp } from "../lib/context";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Any = Record<string, any>;
+
+const fmt = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+const fmtDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "");
+
+export function Block({ ui }: { ui: Any }) {
+  switch (ui?.type) {
+    case "status_timeline": return <StatusTimeline b={ui} />;
+    case "cr_list": return <CrList b={ui} />;
+    case "sources": return <Sources b={ui} />;
+    case "approval_chain": return <ApprovalChain b={ui} />;
+    case "doc_checklist": return <DocChecklist b={ui} />;
+    case "action_preview": return <ActionPreview b={ui} />;
+    case "action_result": return <ActionResult b={ui} />;
+    case "choice": return <Choice b={ui} />;
+    case "no_answer": return <NoAnswer b={ui} />;
+    case "verify_badge": return <VerifyBadge b={ui} />;
+    default: return null;
+  }
+}
+
+function Card({ icon, title, sub, children, tone }: { icon?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode; tone?: string }) {
+  return (
+    <div className={`card ${tone || ""}`}>
+      <div className="card-head">
+        {icon}
+        <div>
+          <div className="card-title">{title}</div>
+          {sub && <div className="card-sub">{sub}</div>}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- status timeline */
+const STATE_ICON: Record<string, React.ReactNode> = {
+  done: <CheckCircle2 size={18} />, current: <Clock size={18} />, upcoming: <Circle size={18} />,
+  sent_back: <Undo2 size={18} />, rejected: <XCircle size={18} />, skipped: <Circle size={18} />, withdrawn: <X size={18} />,
+};
+const STATUS_TONE: Record<string, string> = { in_approval: "amber", sent_back: "red", rejected: "red", activated: "green", approved: "green", draft: "grey", withdrawn: "grey" };
+
+function StatusTimeline({ b }: { b: Any }) {
+  const { send } = useApp();
+  return (
+    <Card icon={<FileText size={18} />} title={<>{b.cr_id} · {b.title}</>}
+      sub={<>{b.vendor_type}{b.state_code ? ` · ${b.state_code}` : ""}{b.spend_band ? ` · ${b.spend_band}` : ""} · raised by {b.requester} on {fmtDate(b.created_at)}</>}>
+      <div className={`pill ${STATUS_TONE[b.status] || ""}`}>
+        {b.status_label}{b.since_working_days != null ? ` · ${b.since_working_days} working day${b.since_working_days === 1 ? "" : "s"}` : ""}
+      </div>
+      <ol className="stepper">
+        {b.steps.map((s: Any) => (
+          <li key={s.step_no} className={`step ${s.state}`}>
+            <span className="dot">{STATE_ICON[s.state] || <Circle size={18} />}</span>
+            <div className="step-body">
+              <div className="step-label">{s.label}</div>
+              {s.who && <div className="step-who">{s.who}</div>}
+              {s.acted_by && <div className="step-deleg">{s.acted_by}</div>}
+              {s.at && <div className="step-at">{fmt(s.at)}</div>}
+              {s.since && <div className="step-at">since {fmt(s.since)}</div>}
+              {s.comment && s.state !== "done" && <div className="step-comment">{s.reason_code ? `${s.reason_code}: ` : ""}{s.comment}</div>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {b.sent_back && (
+        <div className="callout red">
+          <Undo2 size={16} /> {b.status === "rejected" ? "Rejected" : "Sent back"} by {b.sent_back.by} on {fmtDate(b.sent_back.at)}
+          {b.sent_back.reason_code ? ` (${b.sent_back.reason_code})` : ""}: {b.sent_back.comment}
+        </div>
+      )}
+      {b.events?.length > 0 && (
+        <div className="events">
+          {b.events.map((e: Any, i: number) => (
+            <span key={i} className="event">{e.kind} · {fmtDate(e.at)} · {e.by} → {e.to}</span>
+          ))}
+        </div>
+      )}
+      {b.actions?.length > 0 && (
+        <div className="actions">
+          {b.actions.map((a: Any) => (
+            <button key={a.kind} className={a.kind === "escalate" ? "btn warn" : "btn"} disabled={!a.enabled} title={a.reason || ""}
+              onClick={() => send(a.kind === "remind" ? `Remind the approver of ${b.cr_id}` : `Escalate ${b.cr_id}`)}>
+              {a.kind === "remind" ? <><Send size={14} /> Send reminder</> : <><ShieldAlert size={14} /> Escalate{a.level ? ` (L${a.level})` : ""}</>}
+            </button>
+          ))}
+          {b.actions.filter((a: Any) => !a.enabled && a.reason).map((a: Any) => (
+            <div key={a.kind + "r"} className="muted small"><Info size={12} /> {a.kind === "remind" ? "Reminder" : "Escalation"}: {a.reason}</div>
+          ))}
+        </div>
+      )}
+      <div className="source-line">Route: {b.rule_ref}</div>
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------- CR list */
+function CrList({ b }: { b: Any }) {
+  const { send } = useApp();
+  return (
+    <Card icon={<FileText size={18} />} title={b.title}>
+      {b.rows.length === 0 ? <div className="muted">Nothing here.</div> : (
+        <div className="table-wrap">
+          <table className="tbl">
+            <thead><tr><th>CR</th><th>Type</th><th>Vendor</th><th>Status</th><th>With</th><th>Working days</th></tr></thead>
+            <tbody>
+              {b.rows.map((r: Any) => (
+                <tr key={r.cr_id} onClick={() => send(`Where is ${r.cr_id}?`)} className="clickable">
+                  <td className="mono">{r.cr_id}</td><td>{r.type}</td><td>{r.vendor}</td>
+                  <td><span className={`pill small ${STATUS_TONE[r.status] || ""}`}>{r.status.replace("_", " ")}</span></td>
+                  <td>{r.with ? `${r.step} — ${r.with}` : ""}</td>
+                  <td>{r.pending_working_days ?? ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------- sources */
+function Sources({ b }: { b: Any }) {
+  const { openSource } = useApp();
+  if (!b.items?.length) return null;
+  return (
+    <div className="sources">
+      <div className="sources-head"><BookOpen size={14} /> Sources</div>
+      <div className="chips">
+        {b.items.map((s: Any) => (
+          <button key={s.id} className="chip" onClick={() => openSource(s.chunk_id)} title={s.snippet}>
+            <b>{s.id}</b> {s.doc_id} v{s.version}{s.section ? ` §${s.section.split(" ")[0]}` : ""}{s.table ? ` · ${s.table}` : ""}
+            {s.status === "superseded" && <span className="tag">superseded</span>}
+            {s.via && <span className="tag">{s.via.startsWith("cross") ? "xref" : "KG"}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- KG cards */
+function ApprovalChain({ b }: { b: Any }) {
+  return (
+    <Card icon={<CheckCircle2 size={18} />} title={b.title} sub={`${b.source}${b.cite ? ` [${b.cite}]` : ""}`}>
+      {!b.permitted ? <div className="callout red"><XCircle size={16} /> Not permitted for this vendor type.</div> : (
+        <ol className="chain">
+          <li className="chain-step first"><span>Requester submits</span></li>
+          {b.steps.map((s: Any, i: number) => (
+            <li key={i} className="chain-step">
+              <span>{s.label}</span>
+              <span className={`tag ${s.delegable ? "" : "red"}`}>{s.delegable ? "delegable" : "not delegable"}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {b.notes && <div className="muted small">{b.notes}</div>}
+      {b.footnotes?.map((f: string, i: number) => <div key={i} className="footnote">{f}</div>)}
+    </Card>
+  );
+}
+
+const REQ_ORDER: Record<string, number> = { mandatory: 0, conditional: 1, optional: 2 };
+function DocChecklist({ b }: { b: Any }) {
+  const items = [...b.items].sort((x: Any, y: Any) => REQ_ORDER[x.requirement] - REQ_ORDER[y.requirement]);
+  return (
+    <Card icon={<FileText size={18} />} title={b.title} sub={`${b.source}${b.cite ? ` [${b.cite}]` : ""}`}>
+      <ul className="checklist">
+        {items.map((it: Any, i: number) => (
+          <li key={i}>
+            <span className={`req ${it.requirement}`}>{it.requirement}</span>
+            <div>
+              <div>{it.doc}</div>
+              {it.footnotes?.map((f: string, j: number) => <div key={j} className="footnote">{f}</div>)}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------- actions */
+function ActionPreview({ b }: { b: Any }) {
+  const { user } = useApp();
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [result, setResult] = useState<Any | null>(null);
+  const act = async (what: "confirm" | "cancel") => {
+    setState("busy");
+    const r = await backend<Any>(user.email, `/api/actions/${encodeURIComponent(b.action_id)}/${what}`, { method: "POST", body: "{}" });
+    setResult(r.body?.ui || { ok: false, text: r.body?.error || `Failed (${r.status})` });
+    setState("done");
+  };
+  const title = b.kind === "remind" ? "Send reminder" : `Escalate (level ${b.level})`;
+  return (
+    <Card icon={b.kind === "remind" ? <Send size={18} /> : <ShieldAlert size={18} />} title={`${title} — ${b.cr_id}`} sub={`Rule: ${b.source}`} tone="preview">
+      <div className="kv"><span>To</span><span>{b.to.join(", ")}</span></div>
+      {b.cc?.length > 0 && <div className="kv"><span>Copy</span><span>{b.cc.join(", ")}</span></div>}
+      <div className="kv"><span>Subject</span><span>{b.subject}</span></div>
+      <pre className="message">{b.message}</pre>
+      {state !== "done" ? (
+        <div className="actions">
+          <button className="btn primary" disabled={state === "busy"} onClick={() => act("confirm")}><Check size={14} /> Confirm and send</button>
+          <button className="btn" disabled={state === "busy"} onClick={() => act("cancel")}><X size={14} /> Cancel</button>
+          <span className="muted small">Expires {fmt(b.expires_at)}</span>
+        </div>
+      ) : result && <ActionResult b={result} />}
+    </Card>
+  );
+}
+
+function ActionResult({ b }: { b: Any }) {
+  return <div className={`callout ${b.ok ? "green" : "grey"}`}>{b.ok ? <CheckCircle2 size={16} /> : <Info size={16} />} {b.text}</div>;
+}
+
+function Choice({ b }: { b: Any }) {
+  const { send } = useApp();
+  return (
+    <Card icon={<Info size={18} />} title={b.question}>
+      <div className="choices">
+        {b.options.map((o: Any) => <button key={o.id} className="btn" onClick={() => send(o.message || o.label)}>{o.label}</button>)}
+      </div>
+    </Card>
+  );
+}
+
+function NoAnswer({ b }: { b: Any }) {
+  return (
+    <div className="callout grey">
+      <Info size={16} /> {b.text}
+      {b.nearest?.length > 0 && <> Closest: {b.nearest.map((n: Any) => `${n.doc_id} ${n.section}`).join("; ")}</>}
+    </div>
+  );
+}
+
+function VerifyBadge({ b }: { b: Any }) {
+  const why = [
+    b.unknown_citations?.length ? `unknown citations ${b.unknown_citations.join(", ")}` : "",
+    b.unsupported_numbers?.length ? `numbers not found in sources: ${b.unsupported_numbers.join(", ")}` : "",
+    b.uncited ? "no citations" : "",
+  ].filter(Boolean).join("; ");
+  return <div className="callout amber small"><AlertTriangle size={14} /> Verify against the SOP before acting — {why}.</div>;
+}

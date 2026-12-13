@@ -1,0 +1,140 @@
+doc_id: SOP-MDM-003
+title: Vendor Master Change Request Procedure
+doc_type: Standard Operating Procedure
+format: docx
+version: "2.4"
+status: effective
+effective_date: "2026-04-15"
+classification: Internal
+audience: all
+owner: Head – Master Data Management
+supersedes: SOP-MDM-003 v2.3 dated 2025-10-01
+approval:
+  - {action: Prepared by, name: Rohit Malhotra, designation: Senior Analyst – Vendor Master Data, date: "2026-03-18"}
+  - {action: Reviewed by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-03-25"}
+  - {action: Approved by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2026-04-06"}
+revision_history:
+  - {version: "2.0", date: "2024-01-15", author: R. Malhotra, change: Rewritten for MDG change request types.}
+  - {version: "2.3", date: "2025-10-01", author: R. Malhotra, change: MSME status update added as separate change type.}
+  - {version: "2.4", date: "2026-04-15", author: R. Malhotra, change: "Contact details change simplified (MDM call-back only); CR status table (Table 5-1) added for tracking in MDM Copilot."}
+related_documents:
+  - {id: SOP-MDM-002, title: New Vendor Onboarding (Creation) Procedure}
+  - {id: SOP-MDM-004, title: Bank Details Change & Verification}
+  - {id: SOP-MDM-005, title: Approval Matrix & Delegation of Authority}
+  - {id: SOP-MDM-009, title: Vendor Blocking, Deactivation & Reactivation}
+  - {id: SOP-MDM-011, title: Rejection, Send-back & Escalation Handling}
+
+sections:
+  - num: "1"
+    title: Purpose
+    blocks:
+      - p: "To define how changes to existing vendor master records are requested, evidenced, approved and tracked."
+  - num: "2"
+    title: Scope
+    blocks:
+      - p: >-
+          All changes to existing vendors in MDG: general data, address, tax data, MSME data, bank data, payment terms,
+          extension to company codes or purchasing organisations, and blocking/unblocking (procedure in SOP-MDM-009).
+          New vendors follow SOP-MDM-002.
+  - num: "3"
+    title: General Rules
+    blocks:
+      - bullets:
+          - "Only the vendor's written request (letterhead, signed) or an internal requirement can trigger a change. Changes requested by phone or personal e-mail are not accepted."
+          - "One CR may contain several related changes (for example address and GSTIN). Unrelated changes require separate CRs."
+          - "Bank detail changes are always a separate CR (SOP-MDM-004)."
+          - "Approvals follow SOP-MDM-005 Table 4-1 for the change type."
+  - num: "4"
+    title: Change Types
+    blocks:
+      - table:
+          id: "4-1"
+          caption: Change types, MDG CR types and evidence
+          merge_cols: [0]
+          widths: [1, 1.6, 0.7, 1.9, 2.4]
+          header: [[Data area, Change type, MDG CR type, Fields affected, Supporting evidence]]
+          rows:
+            - [General data, Legal name change, ZV02, "Name 1–2, search term, PAN holder name", "Fresh certificate of incorporation or amended partnership deed; updated PAN and GST certificates. See SOP-MDM-005 Table 4-1 footnote d if PAN changes."]
+            - [General data, Contact details change, ZV03, "E-mail, mobile, contact person", "Vendor request on letterhead. MDM call-back to the existing registered contact (§6.6)."]
+            - [Address, Address change – same state, ZV04, "Street, city, postal code", "Address proof as per SOP-MDM-006 §4.1 and Table 4-1."]
+            - [Address, Address change – different state, ZV05, "Street, city, postal code, region, GSTIN", "Address proof for the new state plus GST certificate for the new GSTIN (process as GSTIN update in the same CR)."]
+            - [Tax data, GSTIN update / addition, ZV06, "Tax Number 3, GST category", "GST certificate (REG-06), or GST cancellation order where the vendor becomes unregistered plus Annexure C."]
+            - [Tax data, MSME / Udyam status update, ZV07, "MSME indicator, Udyam number, category", "Udyam certificate printout not older than 30 days, or vendor letter for removal of MSME status."]
+            - [Bank data, Bank details change, ZV08, "Bank key, account number, account holder", "As per SOP-MDM-004 Table 4-1."]
+            - [Commercial, Payment terms change, ZV09, "Payment terms, payment methods", "Commercial approval (e-mail from category manager). MSME limit 45 days (SOP-MDM-007 §5)."]
+            - [Organisational, Company code / purchasing org extension, ZV10, "Company code and purchasing data", "No new documents unless existing documents are older than 3 years (§6.9)."]
+            - [Status, Block / deactivation, ZV11, "Posting, purchasing and payment blocks", "As per SOP-MDM-009 Table 4-1."]
+            - [Status, Unblock / reactivation, ZV12, "Posting, purchasing and payment blocks", "As per SOP-MDM-009 §6."]
+  - num: "5"
+    title: Change Request Lifecycle and Status
+    blocks:
+      - p: >-
+          Every CR (creation or change) moves through the statuses in Table 5-1. The current status, the current
+          approver and the full history are visible in the MDG inbox and in the MDM Copilot (“Where is my CR?”).
+      - table:
+          id: "5-1"
+          caption: CR statuses
+          widths: [1.1, 3.3, 2.2]
+          header: [[Status, Meaning, Next possible statuses]]
+          rows:
+            - [Draft, "Saved by the requester, not yet submitted. Not visible to approvers.", "Submitted, Withdrawn"]
+            - [Submitted, "Submitted; duplicate checks running. Usually moves to In approval within minutes.", "In approval, Sent back"]
+            - [In approval, "Pending with an approver at one of the steps in SOP-MDM-005 Table 4-1.", "In approval (next step), Sent back, Rejected, Approved"]
+            - [Sent back, "Returned to the requester for correction with a reason code (SOP-MDM-011 Table 4-1).", "In approval (after resubmission), Withdrawn"]
+            - [Rejected, "Closed by an approver. Cannot be reopened.", "—"]
+            - [Approved, "All approval steps completed; MDG is posting the change to the vendor master.", Activated]
+            - [Activated, "Change is live in the vendor master. For bank changes the cooling period applies (SOP-MDM-004 §7).", "—"]
+            - [Withdrawn, "Withdrawn by the requester (before the MDM Data Steward step) or automatically after 15 days in Sent back.", "—"]
+  - num: "6"
+    title: Procedure by Change Type
+    sections:
+      - num: "6.1"
+        title: Bank details change
+        blocks:
+          - p: "Follow SOP-MDM-004 in full. Do not combine with any other change type."
+      - num: "6.2"
+        title: Address change within the same state
+        blocks:
+          - p: "Attach the new address proof. The GSTIN does not change; if the new address is not on the GST certificate, the vendor must first add it as an additional place of business on the GST portal."
+      - num: "6.3"
+        title: Address change to a different state
+        blocks:
+          - p: >-
+              Allowed only when the vendor has relocated its entire business. If the vendor continues to supply from
+              the old state, create a new vendor code for the new state's GSTIN instead (SOP-MDM-006 §5.2).
+      - num: "6.4"
+        title: GSTIN update
+        blocks:
+          - p: "Verify the GSTIN on the GST portal; positions 3–12 must equal the PAN on record. A changed PAN is not a GSTIN update — see SOP-MDM-005 Table 4-1 footnote d."
+      - num: "6.5"
+        title: MSME status update
+        blocks:
+          - p: "Attach the Udyam printout. If the category changes (for example Micro to Small), payment terms are reviewed by the MDM Data Steward (SOP-MDM-007 §6)."
+      - num: "6.6"
+        title: Contact details change
+        blocks:
+          - p: >-
+              The MDM Data Steward calls the contact **already on record** to confirm the change. No Reporting Manager or
+              Procurement Head approval is needed (SOP-MDM-005 Table 4-1). If the existing contact cannot be reached
+              in 3 attempts, the CR is sent back with reason R04.
+      - num: "6.7"
+        title: Legal name change
+        blocks:
+          - p: "Check whether the PAN changes. If it does, the request is a new vendor creation, not a name change."
+      - num: "6.8"
+        title: Payment terms change
+        blocks:
+          - p: "Attach the commercial approval. MDG prevents terms longer than 45 days for vendors with the MSME indicator set."
+      - num: "6.9"
+        title: Extension to company code or purchasing organisation
+        blocks:
+          - p: >-
+              No new documents are needed unless the vendor's PAN, GST or bank documents on file are older than 3 years;
+              in that case attach current copies so the MDM Data Steward can revalidate the record.
+  - num: "7"
+    title: Tracking a Change Request
+    blocks:
+      - bullets:
+          - "Requesters see their own CRs; approvers see CRs pending with them and CRs they have acted on; the MDM team sees all CRs."
+          - "The MDM Copilot shows the status, current approver (including delegate), time pending at the current step, history and comments."
+          - "Reminders and escalations follow SOP-MDM-011 §6."

@@ -1,0 +1,181 @@
+doc_id: SOP-MDM-006
+title: GST Registration & State-wise Vendor Requirements
+doc_type: Standard Operating Procedure
+format: pdf
+version: "2.3"
+status: effective
+effective_date: "2026-06-01"
+classification: Internal
+audience: all
+owner: Head – Indirect Tax (jointly with Head – MDM)
+supersedes: SOP-MDM-006 v2.2 dated 2025-11-15
+approval:
+  - {action: Prepared by, name: Pooja Venkatesh, designation: Manager – Indirect Tax, date: "2026-05-05"}
+  - {action: Reviewed by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-05-12"}
+  - {action: Approved by, name: Suresh Pillai, designation: Head – Indirect Tax, date: "2026-05-20"}
+  - {action: Approved by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2026-05-21"}
+revision_history:
+  - {version: "1.0", date: "2023-07-01", author: P. Venkatesh, change: Initial release.}
+  - {version: "2.0", date: "2025-04-01", author: P. Venkatesh, change: State table restructured by procurement cell; Ladakh and Dadra & Nagar Haveli and Daman & Diu codes updated.}
+  - {version: "2.2", date: "2025-11-15", author: P. Venkatesh, change: Shops & Establishment requirement extended to Haryana and Uttar Pradesh.}
+  - {version: "2.3", date: "2026-06-01", author: P. Venkatesh, change: "Telangana and Karnataka address proof rules clarified; GST portal re-verification moved from half-yearly to quarterly (§6)."}
+related_documents:
+  - {id: SOP-MDM-002, title: New Vendor Onboarding (Creation) Procedure}
+  - {id: SOP-MDM-009, title: Vendor Blocking, Deactivation & Reactivation}
+  - {id: SOP-MDM-010, title: Vendor Data Quality & Field Validation Standards}
+
+sections:
+  - num: "1"
+    title: Purpose
+    blocks:
+      - p: >-
+          To specify GST-related master data rules for vendors and the documents that are required in addition to
+          SOP-MDM-002 Table 5-1 depending on the state or union territory (UT) of the vendor's billing address.
+  - num: "2"
+    title: Scope
+    blocks:
+      - p: >-
+          All domestic vendors (Domestic – Goods, Domestic – Services, MSME, Individual / Proprietor, Government / PSU and
+          one-time vendors registered under GST). Import / foreign vendors are not registered under Indian GST and are out
+          of scope except §5.6.
+  - num: "3"
+    title: GSTIN Structure
+    blocks:
+      - p: "A GSTIN has 15 characters and is validated in MDG as follows:"
+      - table:
+          id: "3-1"
+          caption: Structure of the GSTIN
+          header: [[Positions, Content, Example (27AAACA1234F1Z5), Validation in MDG]]
+          widths: [0.8, 1.8, 1.4, 2.6]
+          rows:
+            - ["1–2", GST state code, "27 (Maharashtra)", "Must equal the GST state code of the vendor region in Table 4-1."]
+            - ["3–12", PAN of the vendor, AAACA1234F, "Must equal the PAN field (Tax Number 1) of the same vendor."]
+            - ["13", Entity number for the same PAN in the state, "1", "1–9 or A–Z."]
+            - ["14", Default character, Z, "Always Z."]
+            - ["15", Check character, "5", "Checksum validated by MDG; an invalid checksum blocks submission."]
+  - num: "4"
+    title: State-wise Requirements
+    sections:
+      - num: "4.1"
+        title: Standard address proofs (all states)
+        blocks:
+          - p: "Any ONE of the following is accepted as address proof for the billing address in every state, unless Table 4-1 restricts it:"
+          - bullets:
+              - "GST registration certificate (Form GST REG-06) showing the address as principal or additional place of business — accepted on its own if the address matches exactly."
+              - "Electricity, landline or broadband bill in the vendor's name, not older than 3 months."
+              - "Property tax receipt for the current financial year."
+              - "Registered rent or lease agreement together with a no-objection certificate (NOC) from the owner."
+              - "For Government / PSU vendors: a letter on departmental letterhead stating the address."
+      - num: "4.2"
+        title: Requirements by state and union territory
+        blocks:
+          - p: >-
+              Table 4-1 lists, for each state and UT, the GST state code that must match the GSTIN, the procurement cell
+              that approves vendors of that state (SOP-MDM-005, step 2), additional or restricted address proofs, and
+              requirements for service vendors. “S&E” = Shops & Establishment registration certificate; “PT” = Professional
+              Tax registration (enrolment) certificate. Footnotes form part of the table.
+          - table:
+              id: "4-1"
+              caption: State / UT-wise GST codes and additional vendor requirements
+              font_size: 7.2
+              center_cols: [1, 2]
+              widths: [1.25, 0.45, 0.55, 0.95, 2.1, 1.6, 1.9]
+              header:
+                - [{text: State / UT, rowspan: 2}, {text: Code, rowspan: 2}, {text: GST state code, rowspan: 2}, {text: Procurement cell, rowspan: 2}, {text: Additional requirements for new vendors, colspan: 2}, {text: Notes, rowspan: 2}]
+                - [Address proof, Service vendors]
+              rows:
+                - [Andaman and Nicobar Islands, AN, "35", East, "Standard list (§4.1).", "—", "Vendors on the islands are often unregistered under GST; Annexure C must state turnover."]
+                - [Andhra Pradesh, AP, "37", South, "Standard list (§4.1).", "PT certificate for proprietors.", "GSTINs starting with 36 belong to Telangana; check the region carefully for vendors in border districts."]
+                - [Arunachal Pradesh, AR, "12", East, "Standard list (§4.1).", "—", "Special category state^(a)."]
+                - [Assam, AS, "18", East, "Standard list (§4.1).", "PT certificate for proprietors.", "Special category state^(a)."]
+                - [Bihar, BR, "10", East, "Standard list (§4.1).", "PT certificate for proprietors.", "—"]
+                - [Chandigarh, CH, "04", North, "Standard list (§4.1).", "—", "Vendors located in Mohali (Punjab) or Panchkula (Haryana) must use the code of that state, not Chandigarh."]
+                - [Chhattisgarh, CG, "22", West, "Standard list (§4.1).", "—", "—"]
+                - [Dadra and Nagar Haveli and Daman and Diu, DH, "26", West, "Standard list (§4.1).", "—", "GSTINs with state code 25 (former Daman and Diu) are no longer valid; ask the vendor for the migrated GSTIN under code 26^(b)."]
+                - [Delhi, DL, "07", North, "Registered rent agreement must be accompanied by the owner's NOC and the latest property tax receipt.", "S&E certificate.", "—"]
+                - [Goa, GA, "30", West, "Standard list (§4.1).", "—", "—"]
+                - [Gujarat, GJ, "24", West, "Standard list (§4.1).", "S&E certificate; PT certificate for proprietors.", "Many vendors operate from SEZs; see footnote c."]
+                - [Haryana, HR, "06", North, "Standard list (§4.1).", "S&E certificate.", "Added in version 2.2."]
+                - [Himachal Pradesh, HP, "02", North, "Standard list (§4.1).", "—", "Special category state^(a)."]
+                - [Jammu and Kashmir, JK, "01", North, "Standard list (§4.1).", "—", "Special category UT^(a). Vendors in Ladakh must not use code 01 (see Ladakh)."]
+                - [Jharkhand, JH, "20", East, "Standard list (§4.1).", "PT certificate for proprietors.", "—"]
+                - [Karnataka, KA, "29", South, "Electricity bill or municipal (BBMP or other ULB) property tax receipt only; rent agreements are not accepted.", "S&E certificate; PT certificate for proprietors.", "Clarified in version 2.3."]
+                - [Kerala, KL, "32", South, "Standard list (§4.1).", "S&E certificate.", "—"]
+                - [Ladakh, LA, "38", North, "Standard list (§4.1).", "—", "Vendors registered before code 38 was introduced may still hold a GSTIN with code 01; such vendors must provide the GSTIN under code 38^(b)."]
+                - [Lakshadweep, LD, "31", South, "Standard list (§4.1).", "—", "—"]
+                - [Madhya Pradesh, MP, "23", West, "Standard list (§4.1).", "PT certificate for proprietors.", "—"]
+                - [Maharashtra, MH, "27", West, "Registered leave-and-licence agreement accepted instead of a rent agreement; no NOC needed if registered.", "S&E certificate (Gumasta licence); PT certificate for proprietors.", "Highest vendor volume; MDM performs a 10 % sample call-back on new vendors."]
+                - [Manipur, MN, "14", East, "Standard list (§4.1).", "—", "Special category state^(a)."]
+                - [Meghalaya, ML, "17", East, "Standard list (§4.1).", "PT certificate for proprietors.", "Special category state^(a)."]
+                - [Mizoram, MZ, "15", East, "Standard list (§4.1).", "—", "Special category state^(a)."]
+                - [Nagaland, NL, "13", East, "Standard list (§4.1).", "—", "Special category state^(a)."]
+                - [Odisha, OD, "21", East, "Standard list (§4.1).", "PT certificate for proprietors.", "—"]
+                - [Puducherry, PY, "34", South, "Standard list (§4.1).", "—", "Vendors in Yanam, Mahe and Karaikal also use code 34."]
+                - [Punjab, PB, "03", North, "Standard list (§4.1).", "—", "—"]
+                - [Rajasthan, RJ, "08", North, "Standard list (§4.1).", "—", "—"]
+                - [Sikkim, SK, "11", East, "Standard list (§4.1).", "—", "Special category state^(a)."]
+                - [Tamil Nadu, TN, "33", South, "Standard list (§4.1). Patta or property tax receipt accepted for owned premises.", "S&E certificate; PT certificate for proprietors.", "—"]
+                - [Telangana, TS, "36", South, "Electricity bill not older than 2 months (instead of 3).", "S&E certificate; PT certificate for proprietors.", "Clarified in version 2.3."]
+                - [Tripura, TR, "16", East, "Standard list (§4.1).", "PT certificate for proprietors.", "Special category state^(a)."]
+                - [Uttar Pradesh, UP, "09", North, "Standard list (§4.1).", "S&E certificate.", "Added in version 2.2. Vendors in Noida/Ghaziabad are often confused with Delhi; check the GSTIN state code."]
+                - [Uttarakhand, UK, "05", North, "Standard list (§4.1).", "—", "Special category state^(a)."]
+                - [West Bengal, WB, "19", East, "Standard list (§4.1).", "S&E certificate; PT certificate for proprietors.", "—"]
+              footnotes:
+                - {mark: a, text: "Special category states/UTs have a lower GST registration threshold. An unregistered vendor from these states must state the previous year's aggregate turnover in Annexure C; MDM Indirect Tax reviews every such declaration."}
+                - {mark: b, text: "MDG rejects a GSTIN whose state code does not match the vendor region. Do not change the vendor region to make an old GSTIN pass validation."}
+                - {mark: c, text: "In every state: if the vendor is a unit in a Special Economic Zone (SEZ), attach the SEZ Letter of Approval (LoA). SEZ supplies are zero-rated; the Tax team sets the tax code."}
+  - num: "5"
+    title: GST Master Data Rules
+    sections:
+      - num: "5.1"
+        title: GSTIN and vendor region
+        blocks:
+          - p: >-
+              The vendor region (state) in the address must correspond to the GST state code of the GSTIN. MDG enforces
+              this check on submission (SOP-MDM-010 Table 4-1, field Tax Number 3).
+      - num: "5.2"
+        title: Vendors with GSTINs in several states
+        blocks:
+          - p: >-
+              One vendor code is created per GSTIN. Vendor codes of the same legal entity are linked through the PAN
+              (Tax Number 1) and the group key. A vendor that starts supplying from a new state needs a new vendor code
+              with the GSTIN of that state, not a change of the existing vendor's address (an address change to a
+              different state is allowed only when the vendor relocates entirely — SOP-MDM-003 §6.3).
+      - num: "5.3"
+        title: Government departments and PSUs
+        blocks:
+          - p: >-
+              Government departments that are required to deduct GST TDS hold a TDS-GSTIN; enter it as Tax Number 3.
+              Departments without any GSTIN provide a declaration on departmental letterhead; GST category is set to
+              “Government – unregistered”.
+      - num: "5.4"
+        title: Composition taxpayers
+        blocks:
+          - p: >-
+              Vendors registered under the composition scheme cannot charge GST. The GST category “Composition” must be
+              selected; buyers do not get input tax credit. Annual check of the composition status is part of §6.
+      - num: "5.5"
+        title: Unregistered vendors
+        blocks:
+          - p: >-
+              Vendors not registered under GST submit Annexure C (SOP-MDM-002 Table 5-1, footnote d). Purchases from
+              unregistered vendors are monitored by the Tax team for reverse-charge applicability.
+      - num: "5.6"
+        title: Import vendors
+        blocks:
+          - p: "Import vendors have no GSTIN. Tax Number 3 must be blank and the GST category set to “Overseas”."
+  - num: "6"
+    title: Periodic GST Verification
+    blocks:
+      - p: >-
+          MDM verifies the GST status of all active vendors on the GST portal every quarter (April, July, October,
+          January). Vendors whose GSTIN is cancelled or suspended are blocked for purchasing with reason code B05
+          (SOP-MDM-009 Table 4-1) and the requester of the original CR is informed. Reactivation requires a GSTIN update
+          CR (SOP-MDM-003).
+  - num: "7"
+    title: References
+    blocks:
+      - bullets:
+          - "Central Goods and Services Tax Act, 2017 and rules"
+          - "SOP-MDM-002 New Vendor Onboarding (Creation) Procedure"
+          - "SOP-MDM-010 Vendor Data Quality & Field Validation Standards"
