@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     chat_api_version: str = "2025-04-01-preview"     # Azure only
     chat_model: str = "luna"                         # deployment / model name for GPT-6.2 luna
     chat_model_strong: str = ""                      # SOP answer synthesis; blank = chat_model
+    # Reasoning models think before the first token; "low" keeps answers fast (~1 s to first token) without losing
+    # quality on grounded SOP answers. none | low | medium | high; blank = the model's default (slower, varies).
+    chat_reasoning_effort: str = "low"
 
     # Azure OpenAI: embeddings only (chat uses CHAT_* above).
     azure_openai_endpoint: str = ""

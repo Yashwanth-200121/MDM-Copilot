@@ -11,6 +11,7 @@ from app.config import get_settings
 
 log = logging.getLogger(__name__)
 _no_temperature: set[str] = set()      # deployments that reject `temperature` (reasoning models)
+_no_reasoning: set[str] = set()        # deployments that reject `reasoning_effort` (non-reasoning models)
 
 
 def available() -> bool:
@@ -54,36 +55,44 @@ def _kwargs(dep: str, max_tokens: int) -> dict:
     kw = {"model": dep, "max_completion_tokens": max_tokens}
     if dep not in _no_temperature:
         kw["temperature"] = 0
+    effort = get_settings().chat_reasoning_effort.strip()
+    if effort and dep not in _no_reasoning:
+        kw["reasoning_effort"] = effort
     return kw
 
 
-async def stream(messages: list[dict], kind: str = "strong", max_tokens: int = 700) -> AsyncIterator[str]:
-    dep = deployment(kind)
+async def _create(dep: str, max_tokens: int, **extra):
+    """chat.completions.create, dropping parameters the deployment rejects (remembered per deployment)."""
     from openai import BadRequestError
-    try:
-        resp = await _client().chat.completions.create(messages=messages, stream=True, **_kwargs(dep, max_tokens))
-    except BadRequestError as e:
-        if "temperature" not in str(e):
-            raise
-        _no_temperature.add(dep)
-        resp = await _client().chat.completions.create(messages=messages, stream=True, **_kwargs(dep, max_tokens))
+    for _ in range(3):
+        try:
+            return await _client().chat.completions.create(**_kwargs(dep, max_tokens), **extra)
+        except BadRequestError as e:
+            msg = str(e)
+            if "temperature" in msg and dep not in _no_temperature:
+                _no_temperature.add(dep)
+            elif "reasoning_effort" in msg and dep not in _no_reasoning:
+                _no_reasoning.add(dep)
+            else:
+                raise
+    return await _client().chat.completions.create(**_kwargs(dep, max_tokens), **extra)
+
+
+async def stream(messages: list[dict], kind: str = "strong", max_tokens: int = 700) -> AsyncIterator[str]:
+    resp = await _create(deployment(kind), max_tokens, messages=messages, stream=True)
     async for chunk in resp:
         if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
             yield chunk.choices[0].delta.content
 
 
 async def complete(messages: list[dict], kind: str = "fast", max_tokens: int = 200, json_mode: bool = False) -> str:
-    dep = deployment(kind)
-    kw = _kwargs(dep, max_tokens)
-    if json_mode:
-        kw["response_format"] = {"type": "json_object"}
-    from openai import BadRequestError
-    try:
-        r = await _client().chat.completions.create(messages=messages, **kw)
-    except BadRequestError as e:
-        if "temperature" not in str(e):
-            raise
-        _no_temperature.add(dep)
-        kw.pop("temperature", None)
-        r = await _client().chat.completions.create(messages=messages, **kw)
+    extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+    r = await _create(deployment(kind), max_tokens, messages=messages, **extra)
     return r.choices[0].message.content or ""
+
+
+async def warm() -> None:
+    """One tiny call at startup so parameter probing (temperature / reasoning_effort) and the TLS connection are
+    done before the first user question."""
+    if available():
+        await complete([{"role": "user", "content": "ok"}], max_tokens=16)

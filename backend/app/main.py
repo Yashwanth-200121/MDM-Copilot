@@ -30,12 +30,22 @@ def _warm() -> None:
     log.info("warm: reranker %s", rerank.status())
 
 
+async def _warm_llm() -> None:
+    from app.llm import azure
+    try:
+        await azure.warm()
+    except Exception as e:
+        log.warning("warm-up chat model failed: %s", azure.describe_error(e))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from app.db.pg import migrate
     migrate()
     asyncio.get_running_loop().run_in_executor(None, _warm)
+    warm_llm = asyncio.create_task(_warm_llm())      # on this loop: the async client belongs to it
     yield
+    warm_llm.cancel()
 
 
 app = FastAPI(title="MDM Copilot", lifespan=lifespan)
