@@ -14,12 +14,15 @@ All company names, people, vendors and numbers in this repo are fictional ("Aran
 ## 1. The problem
 
 In a large company, creating or changing a vendor (new supplier, bank details, GST/MSME status, address and so on)
-goes through an SAP MDG-style workflow. It is governed by a dozen SOPs and work instructions. Today:
+goes through a batch workflow in the company's MDM tool (Creator → Approver (HOD) → Approver1 → Approver2 →
+Validator → Uploader, who posts it to SAP). It is governed by a dozen SOPs and work instructions. Today:
 
 - **Requesters can't find the rules.** "Which documents does a Maharashtra MSME service vendor need?" or "Who approves
   a bank change above ₹50 lakh?" means searching long PDFs/DOCX. The answer is usually in a table row with a footnote,
   or in a cross-reference to another SOP, so requests are often submitted wrong and sent back.
-- **Nobody knows where a request is.** "Where is CR-2026-003872?" means opening the MDG inbox or e-mailing the MDM team.
+- **Nobody knows where a request is.** "Where is batch 3872?" means opening View Workflow Activities or e-mailing the MDM team.
+- **Batches come in incomplete.** A forgotten document or empty mandatory field is found only at the Validator step, and
+  the batch is sent back.
   Approvers lose track of what is waiting on them, and requesters don't know when they may send a reminder or escalate.
 - **Generic chatbots are not good enough.** They guess when the SOPs are silent, they flatten tables, and they can't
   see workflow status. They also don't respect who may see which request.
@@ -49,7 +52,7 @@ Browser ──> frontend   Vite + React + CopilotKit v2                     :517
               ──> backend  FastAPI, AG-UI endpoint POST /agent          :8200  router -> status | SOP | action paths
                      ├─> Qdrant    SOP chunks: dense (1024-d) + BM25 sparse, fused with RRF       :6333
                      ├─> Neo4j     SOP structure graph + knowledge graph (approval rules, docs)    :7687 / :7474
-                     ├─> Postgres  mock MDG data (users, vendors, CRs, steps), actions, caches     :5433
+                     ├─> Postgres  mock MDM-tool data (users, vendors, batches, steps, documents, fields), actions, caches     :5433
                      ├─> Azure OpenAI  chat (fast + strong deployments) and embeddings  (optional)
                      └─> reranker  bge-reranker-v2-m3 on local GPU/CPU                  (optional)
 
@@ -176,7 +179,7 @@ python3.12 -m venv .venv && .venv/bin/python -m pip install -e ".[dev]"
 
 ### 4.6 Load the data (from `backend/`; safe to re-run)
 
-The first command creates the Postgres tables and loads the mock MDG data. The second parses the 13 SOPs, checks
+The first command creates the Postgres tables and loads the mock MDM-tool data. The second parses the 13 SOPs, checks
 every table cell against the YAML ground truth, then loads Qdrant and Neo4j. It takes about 1–2 minutes.
 
 Windows:
@@ -241,9 +244,9 @@ Use **"Signed in as"** at the top to switch persona (dev login; roles come from 
 
 | Persona | Role | Try |
 |---|---|---|
-| Ananya Shah | requester | "Where is CR-2026-003872?" → timeline → **Send reminder** → Confirm; "Escalate it" |
+| Ananya Shah | requester | "Where is batch 3872?" → timeline + missing Code of Conduct → **Send reminder** → Confirm; "Escalate it"; "What's missing in my draft?" (BATCH-2026-003888: 2 documents, 3 fields) |
 | Rahul Iyer | approver | "What's pending with me?", "Can I delegate my approvals while on leave?" |
-| Kavita Deshmukh | MDM team | "Show the MDM data steward queue", "How must an unmasked Aadhaar copy be handled?" |
+| Kavita Deshmukh | MDM team | "Show the MDM queue", "How must an unmasked Aadhaar copy be handled?" |
 
 SOP questions to try:
 - "Who approves a bank details change for an MSME vendor above ₹50 lakh?" (approval-chain card)
@@ -267,17 +270,28 @@ EMBED_DIMENSIONS=1024
 EMBED_BUDGET_USD=1.0
 ```
 
-**Or Azure OpenAI**, for embeddings plus written answers (used instead of the key above when set):
+**Or Azure OpenAI** for embeddings (used instead of the key above when set):
 
 ```
 AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com/
 AZURE_OPENAI_API_KEY=<your key>
 AZURE_OPENAI_API_VERSION=2025-04-01-preview
-AZURE_DEPLOYMENT_FAST=<fast chat deployment>
-AZURE_DEPLOYMENT_STRONG=<strong chat deployment>
 AZURE_DEPLOYMENT_EMBED=<embedding deployment, e.g. text-embedding-3-large>
 EMBED_DIMENSIONS=1024
 ```
+
+**Chat (written answers, routing) uses GPT-6.2 luna on its own key**, separate from the embedding key, so the
+vectors already stored keep coming from the same embedding provider:
+
+```
+CHAT_API_KEY=<chat key>
+CHAT_ENDPOINT=https://<your-resource>.openai.azure.com/   # blank = api.openai.com
+CHAT_API_VERSION=2025-04-01-preview                       # Azure only
+CHAT_MODEL=luna                                           # deployment / model name
+CHAT_MODEL_STRONG=                                        # blank = CHAT_MODEL for SOP answers too
+```
+
+Without `CHAT_API_KEY` the app still answers, from the knowledge graph and top passages, without the model.
 
 Then add dense vectors to the already-loaded chunks (from `backend/`), and restart the backend:
 
@@ -328,7 +342,7 @@ The backend tests need the databases running and the data loaded (§4.6). To run
 (backend running, from `backend/`):
 
 ```powershell
-.venv\Scripts\python -m tests.agui_client ananya.shah@aranya.example "Where is CR-2026-003872?"
+.venv\Scripts\python -m tests.agui_client ananya.shah@aranya.example "Where is batch 3872?"
 ```
 
 ## 8. Troubleshooting

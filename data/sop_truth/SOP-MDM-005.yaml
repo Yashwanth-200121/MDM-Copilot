@@ -18,7 +18,7 @@ approval:
 revision_history:
   - {version: "1.0", date: "2023-02-01", author: K. Deshmukh, change: Initial release.}
   - {version: "2.0", date: "2025-04-01", author: K. Deshmukh, change: Added one-time vendor and Government / PSU vendor types; Finance step introduced for bank changes.}
-  - {version: "3.0", date: "2026-04-15", author: K. Deshmukh, change: "Finance Controller threshold raised from ₹25 lakh to ₹50 lakh annual spend; contact-detail changes no longer need Reporting Manager approval; one-time vendor limit raised to ₹2 lakh."}
+  - {version: "3.0", date: "2026-04-15", author: K. Deshmukh, change: "Finance Controller threshold raised from ₹25 lakh to ₹50 lakh annual spend; contact-detail changes no longer need HOD approval; one-time vendor limit raised to ₹2 lakh."}
   - {version: "3.1", date: "2026-07-01", author: K. Deshmukh, change: "Clarified delegation restrictions (Table 5-1) and legal name change with PAN change (footnote d of Table 4-1). Editorial corrections."}
 related_documents:
   - {id: SOP-MDM-001, title: Vendor Master Data Governance Policy}
@@ -32,22 +32,21 @@ sections:
     title: Purpose
     blocks:
       - p: >-
-          This procedure defines who must approve each type of vendor master data request raised in the MDG
-          (Master Data Governance) workflow, in which sequence, and under what conditions an approver may delegate
+          This procedure defines who must approve each type of vendor master data request raised in the MDM tool workflow, in which sequence, and under what conditions an approver may delegate
           the approval to another person. It is the single authoritative approval matrix for vendor master data; where
           any other SOP describes an approval step, this document prevails.
   - num: "2"
     title: Scope
     blocks:
       - p: >-
-          The matrix applies to every change request (CR) for the vendor master in the central MDG system, covering
+          The matrix applies to every request (batch) for the vendor master in the MDM tool, covering
           vendor creation, changes to general, bank, tax and purchasing data, extension to additional company codes or
           purchasing organisations, and blocking or unblocking. Customer master and material master requests are out of
           scope and are governed by SOP-CMD-005 and SOP-MAT-005 respectively.
       - bullets:
           - All vendor types listed in SOP-MDM-002 §4 (Domestic – Goods, Domestic – Services, MSME, Individual / Proprietor, Import / Foreign, One-time vendor, Government / PSU).
           - All plants and business units in India. Overseas subsidiaries follow their local matrix.
-          - Requests raised through the MDG Fiori app, the vendor self-service portal (after internal sponsorship) and bulk upload templates approved by MDM.
+          - Requests raised through the MDM tool (web mode), the vendor self-service portal (after internal sponsorship) and bulk upload templates approved by MDM.
   - num: "3"
     title: Definitions
     blocks:
@@ -57,16 +56,17 @@ sections:
           header: [[Term, Definition]]
           widths: [1.2, 4]
           rows:
-            - [Change request (CR), "A request in MDG to create or change vendor master data. Each CR has a unique number in the format CR-YYYY-NNNNNN (for example CR-2026-004187)."]
-            - [Requester, "The employee who raises the CR. The requester is accountable for the correctness of the data and the supporting documents."]
-            - [Reporting Manager (RM), "The requester's line manager as maintained in the HR system on the date the CR is submitted."]
-            - [Procurement Head (PH), "Head of the regional procurement cell (North, South, East, West or Corporate) responsible for the plant against which the CR is raised."]
-            - [Finance Executive (FE), "A member of the Accounts Payable control team authorised to verify bank details (see Table 4-2)."]
+            - [Request (batch), "A request in the MDM tool to create or change vendor master data. Each batch has a unique number in the format BATCH-YYYY-NNNNNN (for example BATCH-2026-004187)."]
+            - [Requester (Creator), "The employee who raises the batch (CREATOR in the MDM tool). The requester is accountable for the correctness of the data and the supporting documents."]
+            - [HOD (Head of Department), "Head of the requester's department as maintained in the HR system on the date the batch is submitted (APPROVER in the MDM tool)."]
+            - [Procurement Head (PH), "Head of the regional procurement cell (North, South, East, West or Corporate) responsible for the plant against which the batch is raised (APPROVER1 in the MDM tool)."]
+            - [Finance Executive (FE), "A member of the Accounts Payable control team authorised to verify bank details (see Table 4-2). Finance is APPROVER2 in the MDM tool."]
             - [Finance Controller (FC), "The Finance Controller of the company or a person formally appointed as acting Finance Controller."]
-            - [MDM Data Steward, "A member of the central Master Data Management team who performs the final data-quality review and activates the record in MDG."]
+            - [MDM Validator, "A member of the central Master Data Management team who performs the final data-quality review of the batch (VALIDATOR in the MDM tool)."]
+            - [MDM Uploader, "A member of the MDM team who creates or changes the record in SAP after validation and closes the batch (UPLOADER in the MDM tool). The vendor code is generated at this step."]
             - [Annual spend band, "The expected purchase value from the vendor in the next 12 months as declared by the requester, or the actual spend in the last 12 months for an existing vendor, whichever is higher (see §4.4)."]
-            - [Delegate, "A person to whom an approver has assigned their MDG work items for a defined period using the MDG substitution function (see §5)."]
-            - [Send-back, "Return of a CR to the requester for correction. The CR stays open and resumes at the step that sent it back once resubmitted (see SOP-MDM-011)."]
+            - [Delegate, "A person to whom an approver has assigned their work items for a defined period using Delegate Responsibility in the MDM tool (see §5)."]
+            - [Send-back, "Return of a batch to the requester for correction. The batch stays open and resumes at the step that sent it back once resubmitted (see SOP-MDM-011)."]
   - num: "4"
     title: Approval Matrix
     sections:
@@ -74,12 +74,13 @@ sections:
         title: General principles
         blocks:
           - numbered:
-              - "Every CR is submitted by the requester and then approved **in the sequence shown** in Table 4-1. A step marked “—” is skipped. MDG routes the CR automatically; approvers cannot be added or removed manually."
-              - "The **MDM Data Steward** step is always the last step. The record is created or changed in the vendor master only after the MDM Data Steward approves (activation)."
+              - "Every batch is submitted by the requester and then approved **in the sequence shown** in Table 4-1. A step marked “—” is skipped. The MDM tool routes the batch automatically; approvers cannot be added or removed manually."
+              - "The **MDM Validator** and **MDM Uploader** steps are always the last two steps. The Validator performs the final data-quality review; the Uploader then creates or changes the record in SAP and closes the batch. Nothing is posted to SAP before the Uploader step."
+              - "In the MDM tool the route appears as CREATOR → APPROVER (HOD) → APPROVER1 (Procurement Head) → APPROVER2 (Finance) → VALIDATOR → UPLOADER. Slots marked “—” in Table 4-1 are skipped."
               - "The **Finance** step applies only to changes of bank details. No other change type requires Finance approval."
-              - "Any approver may approve, send back (return to requester with comments) or reject the CR. A rejected CR is closed and cannot be reopened; a new CR must be raised (see SOP-MDM-011 §4)."
-              - "The same person may not approve more than one step of the same CR, and nobody may approve a CR they raised. Where this would happen MDG routes the step to the approver's delegate or, if none is set, to the approver's own manager."
-              - "Where a CR combines several change types (for example an address change to a different state together with a new GSTIN), the union of the required steps applies, each step once, in the standard order."
+              - "Any approver may approve, send back (return to requester with comments) or reject the batch. A rejected batch is closed and cannot be reopened; a new batch must be raised (see SOP-MDM-011 §4)."
+              - "The same person may not approve more than one step of the same batch, and nobody may approve a batch they raised. Where this would happen the MDM tool routes the step to the approver's delegate or, if none is set, to the approver's own manager."
+              - "Where a batch combines several change types (for example an address change to a different state together with a new GSTIN), the union of the required steps applies, each step once, in the standard order."
       - num: "4.2"
         title: Approval matrix by change type
         blocks:
@@ -88,40 +89,40 @@ sections:
               determined as described in §4.4. Footnotes form part of the matrix.
           - table:
               id: "4-1"
-              caption: Approval matrix for vendor master change requests
+              caption: Approval matrix for vendor master requests
               font_size: 7.5
               merge_cols: [0]
-              center_cols: [3, 4, 5, 6]
+              center_cols: [3, 4, 5, 6, 7]
               split_rows: true
-              widths: [1.15, 1.3, 0.85, 0.8, 0.8, 0.68, 0.8, 0.85, 2.3]
+              widths: [1.1, 1.25, 0.8, 0.72, 0.85, 0.72, 0.72, 0.72, 0.8, 1.85]
               header:
-                - [{text: Change type, rowspan: 2}, {text: Vendor type, rowspan: 2}, {text: Annual spend band, rowspan: 2}, {text: Approval steps (in sequence after submission), colspan: 4}, {text: Delegation permitted, rowspan: 2}, {text: Notes, rowspan: 2}]
-                - ["1. Reporting Manager", "2. Procurement Head", "3. Finance", "4. MDM Data Steward"]
+                - [{text: Change type, rowspan: 2}, {text: Vendor type, rowspan: 2}, {text: Annual spend band, rowspan: 2}, {text: Approval steps (in sequence after submission), colspan: 5}, {text: Delegation permitted, rowspan: 2}, {text: Notes, rowspan: 2}]
+                - ["1. Approver (HOD)", "2. Approver1 (Procurement Head)", "3. Approver2 (Finance)", "4. Validator (MDM)", "5. Uploader (MDM)"]
               rows:
-                - [Vendor creation, Domestic – Goods, "< ₹50 lakh", Y, Y, "—", Y, "Yes", "Document requirements: SOP-MDM-002 Table 5-1."]
-                - [Vendor creation, Domestic – Goods, "≥ ₹50 lakh", Y, Y, "—", Y, "Yes, except step 2", "Procurement Head must personally approve; a delegate cannot approve step 2."]
-                - [Vendor creation, Domestic – Services, "< ₹50 lakh", Y, Y, "—", Y, "Yes", "Shops & Establishment registration may be required by state; see SOP-MDM-006 Table 4-1."]
-                - [Vendor creation, Domestic – Services, "≥ ₹50 lakh", Y, Y, "—", Y, "Yes, except step 2", "As above. Procurement Head must personally approve."]
-                - [Vendor creation, MSME (Udyam registered), Any, Y, Y, "—", Y, "Yes", "MDM Data Steward verifies the Udyam number on the Udyam portal before activation. Payment terms must not exceed 45 days (SOP-MDM-007 §5)."]
-                - [Vendor creation, Individual / Proprietor, Any, Y, Y, "—", Y, "Yes", "Only masked Aadhaar may be attached (SOP-MDM-008 §5). PAN of the individual is mandatory."]
-                - [Vendor creation, Import / Foreign, Any, Y, Y, "—", Y, "No", "Tax residency certificate and Form 10F are reviewed by the MDM Data Steward with the Indirect Tax team before activation."]
-                - [Vendor creation, One-time vendor, "< ₹2 lakh", Y, "—", "—", Y, "Yes", "Maximum 3 invoices in any 12-month period. Bank details are not stored; payment against invoice only."]
-                - [Vendor creation, One-time vendor, "≥ ₹2 lakh", "N/A^(c)", "N/A^(c)", "N/A^(c)", "N/A^(c)", "—", "Not permitted as a one-time vendor."]
-                - [Vendor creation, Government / PSU, Any, Y, Y, "—", Y, "Yes", "GST registration may be under TDS-GSTIN; see SOP-MDM-006 §5.3."]
-                - [Bank details change, All domestic vendor types^(a), "< ₹50 lakh", Y, Y, "FE", Y, "Yes, except step 3", "Penny-drop validation and call-back are mandatory before the Finance step (SOP-MDM-004 §5). New bank details are held for 2 working days after activation."]
-                - [Bank details change, All domestic vendor types^(a), "≥ ₹50 lakh", Y, Y, "FC", Y, "No", "Finance Controller approval in person. Cooling period of 2 working days applies (SOP-MDM-004 §7)."]
-                - [Bank details change, Import / Foreign, Any, Y, Y, "FC", Y, "No", "Bank confirmation letter with SWIFT/BIC and IBAN (where applicable) on bank letterhead required."]
-                - [Bank details change, One-time vendor, Any, "N/A^(b)", "N/A^(b)", "N/A^(b)", "N/A^(b)", "—", "Not permitted."]
-                - [Address change – same state, All vendor types, Any, Y, "—", "—", Y, "Yes", "GSTIN does not change. Address proof as per SOP-MDM-006 Table 4-1."]
-                - [Address change – different state, All domestic vendor types^(a), Any, Y, Y, "—", Y, "Yes", "A new GSTIN for the new state is mandatory; process together with a GSTIN update in the same CR."]
-                - [GSTIN update / addition, All domestic vendor types^(a), Any, Y, Y, "—", Y, "Yes", "GSTIN state code must match the vendor region (SOP-MDM-010 Table 4-1, field Tax Number 3)."]
-                - [Legal name change, All vendor types, Any, Y, Y, "—", Y, "Yes^(d)", "Supporting evidence: fresh certificate of incorporation / amended partnership deed and updated PAN and GST certificates."]
-                - [MSME / Udyam status update, All domestic vendor types^(a), Any, Y, "—", "—", Y, "Yes", "Includes addition of Udyam number, change of MSME category and removal of MSME status."]
-                - [Contact details change, All vendor types, Any, "—", "—", "—", Y, "Yes", "E-mail and phone changes are verified by the MDM Data Steward through a call-back to the existing registered contact (SOP-MDM-003 §6.6)."]
-                - [Payment terms change, All vendor types, Any, Y, Y, "—", Y, "Yes", "For MSME vendors, terms beyond 45 days from acceptance are not permitted (SOP-MDM-007 §5)."]
-                - [Company code / purchasing org extension, All vendor types, Any, Y, "—", "—", Y, "Yes", "No new documents needed unless the existing documents are older than 3 years (SOP-MDM-003 §6.9)."]
-                - [Block / deactivation, All vendor types, Any, Y, Y, "—", Y, "Yes", "MDM may apply an immediate block on suspected fraud and obtain approvals afterwards (SOP-MDM-009 §5.2)."]
-                - [Unblock / reactivation, All vendor types, Any, Y, Y, "—", Y, "Yes, except step 2^(e)", "Revalidation of PAN, GSTIN and bank details is required if the vendor was blocked for more than 12 months (SOP-MDM-009 §6)."]
+                - ["Vendor creation", "Domestic – Goods", "< ₹50 lakh", "Y", "Y", "—", "Y", "Y", "Yes", "Document requirements: SOP-MDM-002 Table 5-1."]
+                - ["Vendor creation", "Domestic – Goods", "≥ ₹50 lakh", "Y", "Y", "—", "Y", "Y", "Yes, except step 2", "Procurement Head must personally approve; a delegate cannot approve step 2."]
+                - ["Vendor creation", "Domestic – Services", "< ₹50 lakh", "Y", "Y", "—", "Y", "Y", "Yes", "Shops & Establishment registration may be required by state; see SOP-MDM-006 Table 4-1."]
+                - ["Vendor creation", "Domestic – Services", "≥ ₹50 lakh", "Y", "Y", "—", "Y", "Y", "Yes, except step 2", "As above. Procurement Head must personally approve."]
+                - ["Vendor creation", "MSME (Udyam registered)", "Any", "Y", "Y", "—", "Y", "Y", "Yes", "MDM Validator verifies the Udyam number on the Udyam portal before the batch goes to the Uploader. Payment terms must not exceed 45 days (SOP-MDM-007 §5)."]
+                - ["Vendor creation", "Individual / Proprietor", "Any", "Y", "Y", "—", "Y", "Y", "Yes", "Only masked Aadhaar may be attached (SOP-MDM-008 §5). PAN of the individual is mandatory."]
+                - ["Vendor creation", "Import / Foreign", "Any", "Y", "Y", "—", "Y", "Y", "No", "Tax residency certificate and Form 10F are reviewed by the MDM Validator with the Indirect Tax team before the Uploader step."]
+                - ["Vendor creation", "One-time vendor", "< ₹2 lakh", "Y", "—", "—", "Y", "Y", "Yes", "Maximum 3 invoices in any 12-month period. Bank details are not stored; payment against invoice only."]
+                - ["Vendor creation", "One-time vendor", "≥ ₹2 lakh", "N/A^(c)", "N/A^(c)", "N/A^(c)", "N/A^(c)", "N/A^(c)", "—", "Not permitted as a one-time vendor."]
+                - ["Vendor creation", "Government / PSU", "Any", "Y", "Y", "—", "Y", "Y", "Yes", "GST registration may be under TDS-GSTIN; see SOP-MDM-006 §5.3."]
+                - ["Bank details change", "All domestic vendor types^(a)", "< ₹50 lakh", "Y", "Y", "FE", "Y", "Y", "Yes, except step 3", "Penny-drop validation and call-back are mandatory before the Finance step (SOP-MDM-004 §5). New bank details are held for 2 working days after the batch is closed."]
+                - ["Bank details change", "All domestic vendor types^(a)", "≥ ₹50 lakh", "Y", "Y", "FC", "Y", "Y", "No", "Finance Controller approval in person. Cooling period of 2 working days applies (SOP-MDM-004 §7)."]
+                - ["Bank details change", "Import / Foreign", "Any", "Y", "Y", "FC", "Y", "Y", "No", "Bank confirmation letter with SWIFT/BIC and IBAN (where applicable) on bank letterhead required."]
+                - ["Bank details change", "One-time vendor", "Any", "N/A^(b)", "N/A^(b)", "N/A^(b)", "N/A^(b)", "N/A^(b)", "—", "Not permitted."]
+                - ["Address change – same state", "All vendor types", "Any", "Y", "—", "—", "Y", "Y", "Yes", "GSTIN does not change. Address proof as per SOP-MDM-006 Table 4-1."]
+                - ["Address change – different state", "All domestic vendor types^(a)", "Any", "Y", "Y", "—", "Y", "Y", "Yes", "A new GSTIN for the new state is mandatory; process together with a GSTIN update in the same batch."]
+                - ["GSTIN update / addition", "All domestic vendor types^(a)", "Any", "Y", "Y", "—", "Y", "Y", "Yes", "GSTIN state code must match the vendor region (SOP-MDM-010 Table 4-1, field Tax Number 3)."]
+                - ["Legal name change", "All vendor types", "Any", "Y", "Y", "—", "Y", "Y", "Yes^(d)", "Supporting evidence: fresh certificate of incorporation / amended partnership deed and updated PAN and GST certificates."]
+                - ["MSME / Udyam status update", "All domestic vendor types^(a)", "Any", "Y", "—", "—", "Y", "Y", "Yes", "Includes addition of Udyam number, change of MSME category and removal of MSME status."]
+                - ["Contact details change", "All vendor types", "Any", "—", "—", "—", "Y", "Y", "Yes", "E-mail and phone changes are verified by the MDM Validator through a call-back to the existing registered contact (SOP-MDM-003 §6.6)."]
+                - ["Payment terms change", "All vendor types", "Any", "Y", "Y", "—", "Y", "Y", "Yes", "For MSME vendors, terms beyond 45 days from acceptance are not permitted (SOP-MDM-007 §5)."]
+                - ["Company code / purchasing org extension", "All vendor types", "Any", "Y", "—", "—", "Y", "Y", "Yes", "No new documents needed unless the existing documents are older than 3 years (SOP-MDM-003 §6.9)."]
+                - ["Block / deactivation", "All vendor types", "Any", "Y", "Y", "—", "Y", "Y", "Yes", "MDM may apply an immediate block on suspected fraud and obtain approvals afterwards (SOP-MDM-009 §5.2)."]
+                - ["Unblock / reactivation", "All vendor types", "Any", "Y", "Y", "—", "Y", "Y", "Yes, except step 2^(e)", "Revalidation of PAN, GSTIN and bank details is required if the vendor was blocked for more than 12 months (SOP-MDM-009 §6)."]
               footnotes:
                 - {mark: a, text: "“All domestic vendor types” means Domestic – Goods, Domestic – Services, MSME (Udyam registered), Individual / Proprietor and Government / PSU. One-time vendors are excluded unless shown separately."}
                 - {mark: b, text: "Bank details of a one-time vendor are never stored in the vendor master. If the vendor needs to be paid to a different account, raise a new one-time vendor creation request."}
@@ -132,8 +133,8 @@ sections:
         title: Finance approval levels
         blocks:
           - p: >-
-              For bank details changes, the Finance step is performed at the level shown in Table 4-2. MDG determines the
-              level from the annual spend band recorded on the CR.
+              For bank details changes, the Finance step is performed at the level shown in Table 4-2. The MDM tool determines the
+              level from the annual spend band recorded on the batch.
           - table:
               id: "4-2"
               caption: Finance approver levels for bank details changes
@@ -147,11 +148,11 @@ sections:
         blocks:
           - p: >-
               For a new vendor the requester declares the expected spend for the next 12 months on the vendor request form
-              (VR-01, field 14). For an existing vendor MDG uses the higher of (a) actual spend in the last 12 months from
-              purchase-order history and (b) the declared expected spend. Splitting requirements across vendors or CRs to
+              (VR-01, field 14). For an existing vendor the MDM tool uses the higher of (a) actual spend in the last 12 months from
+              purchase-order history and (b) the declared expected spend. Splitting requirements across vendors or batches to
               stay below a threshold is a breach of this SOP and will be reported to Internal Audit.
           - note: >-
-              The ₹50 lakh threshold was ₹25 lakh in version 2.0 of this SOP. CRs submitted before 15 April 2026 continue
+              The ₹50 lakh threshold was ₹25 lakh in version 2.0 of this SOP. batches submitted before 15 April 2026 continue
               under the earlier thresholds.
   - num: "5"
     title: Delegation of Authority
@@ -160,9 +161,9 @@ sections:
         title: Principles
         blocks:
           - bullets:
-              - "An approver who will be unavailable for more than **2 working days** (leave, travel, training) must set an MDG substitution (delegation) before going on leave."
+              - "An approver who will be unavailable for more than **2 working days** (leave, travel, training) must set a delegation (User Workspace › Delegate Responsibility) in the MDM tool before going on leave."
               - "Delegation transfers the work items; it does not transfer accountability. The approver remains accountable for decisions taken by the delegate."
-              - "A delegate must not approve a CR they raised or a CR for which they already approved another step (§4.1 rule 5)."
+              - "A delegate must not approve a batch they raised or a batch for which they already approved another step (§4.1 rule 5)."
               - "Delegation restrictions in Table 4-1 (column “Delegation permitted”) and Table 5-1 always apply."
       - num: "5.2"
         title: Who may act as delegate
@@ -174,30 +175,30 @@ sections:
               widths: [1.2, 2.2, 0.8, 2.6]
               header: [[Approver role, Permitted delegate, Maximum period, Restrictions]]
               rows:
-                - [Reporting Manager, "A manager of the same or higher grade in the same department, or the Reporting Manager's own manager", 30 days, "None beyond §4.1."]
+                - [HOD, "A manager of the same or higher grade in the same department, or the HOD's own manager", 30 days, "None beyond §4.1."]
                 - [Procurement Head, "Another regional Procurement Head or the Deputy General Manager – Procurement of the same region", 30 days, "Cannot be delegated for vendor creation with annual spend ≥ ₹50 lakh, or for unblocking reason codes B04/B05."]
                 - [Finance Executive – AP Control, Another Finance Executive of AP Control, 30 days, "None beyond §4.1."]
                 - [Finance Controller, Not permitted, "—", "See Table 4-2 for the acting Finance Controller arrangement."]
-                - [MDM Data Steward, Any other MDM Data Steward (pool assignment), No limit, "The MDM team lead reassigns work items when a steward is absent; no formal substitution is needed."]
+                - [MDM Validator / MDM Uploader, Any other MDM Validator or Uploader (pool assignment), No limit, "The MDM team lead reassigns work items when a validator or uploader is absent; no formal delegation is needed. Validator and Uploader of one batch must be different people."]
       - num: "5.3"
-        title: Recording a delegation in MDG
+        title: Recording a delegation in the MDM tool
         blocks:
           - numbered:
-              - "In the MDG inbox open Settings › Substitution › Add substitute."
+              - "In the MDM tool open User Workspace › Delegate Responsibility."
               - "Select the delegate, the start and end dates, and the profile “Vendor Master Approvals”."
               - "Inform the delegate and your manager by e-mail. MDM may ask for this e-mail during audits."
               - "Work items pending at the start of the delegation move to the delegate automatically; work items arriving during the period go directly to the delegate."
           - note: >-
-              If an approver is on unplanned leave and no substitution was set, the requester may ask MDM to reassign the
+              If an approver is on unplanned leave and no delegation was set, the requester may ask MDM to reassign the
               work item to the approver's manager (SOP-MDM-011 §6). Reminders and escalations are always sent to whoever
               currently holds the work item, including a delegate.
   - num: "6"
     title: Segregation of Duties
     blocks:
       - bullets:
-          - "Requesters cannot approve any step of their own CR."
-          - "MDM Data Stewards cannot raise vendor creation or bank change CRs except on behalf of the Corporate function with written instruction from the Head – MDM."
-          - "Finance Executives cannot approve bank changes for vendors they have processed payments for in the last 30 days; such CRs are routed to another Finance Executive."
+          - "Requesters cannot approve any step of their own batch."
+          - "MDM Validators cannot raise vendor creation or bank change batches except on behalf of the Corporate function with written instruction from the Head – MDM."
+          - "Finance Executives cannot approve bank changes for vendors they have processed payments for in the last 30 days; such batches are routed to another Finance Executive."
           - "Users holding both requester and approver roles are reviewed quarterly by Internal Audit."
   - num: "7"
     title: Exceptions
@@ -210,8 +211,8 @@ sections:
     title: Records
     blocks:
       - p: >-
-          MDG retains the complete workflow log of every CR (approver, delegate, action, timestamp and comments) for
-          8 years. Approval evidence outside MDG (e-mails) must be attached to the CR.
+          The MDM tool retains the complete workflow log of every batch (approver, delegate, action, timestamp and comments) for
+          8 years. Approval evidence outside the MDM tool (e-mails) must be attached to the batch.
   - num: "9"
     title: References
     blocks:

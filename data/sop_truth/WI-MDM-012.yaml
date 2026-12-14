@@ -39,7 +39,7 @@ sections:
             - [Which documents a new vendor needs, SOP-MDM-002, "§5, Table 5-1"]
             - [Extra documents for a particular state, SOP-MDM-006, "§4, Table 4-1"]
             - [Who approves my request, SOP-MDM-005, "§4, Table 4-1"]
-            - [What each CR status means, SOP-MDM-003, "§5, Table 5-1"]
+            - [What each batch status means, SOP-MDM-003, "§5, Table 5-1"]
             - [Bank details changes, SOP-MDM-004, All]
             - [Why my request was sent back, SOP-MDM-011, "§4, Table 4-1"]
             - [Reminders and escalation, SOP-MDM-011, "§6, Table 6-1"]
@@ -61,7 +61,7 @@ sections:
         title: The vendor sent a full Aadhaar copy. Can I upload it and ask MDM to mask it?
         blocks:
           - p: >-
-              No. Only masked copies may be uploaded; a CR with an unmasked copy is sent back with reason R06 and the
+              No. Only masked copies may be uploaded; a batch with an unmasked copy is sent back with reason R06 and the
               file is deleted (SOP-MDM-008 §6). Ask the vendor to download a masked Aadhaar from the UIDAI portal.
       - num: "2.3"
         title: When can I use a one-time vendor?
@@ -73,7 +73,7 @@ sections:
       - num: "2.4"
         title: The vendor already exists in another plant. Do I create it again?
         blocks:
-          - p: "No. Raise a company code / purchasing organisation extension (SOP-MDM-003 §6.9). Only the Reporting Manager and the MDM Data Steward approve an extension."
+          - p: "No. Raise a company code / purchasing organisation extension (SOP-MDM-003 §6.9). Only the HOD and the MDM Validator approve an extension."
       - num: "2.5"
         title: How long does creation take?
         blocks:
@@ -89,7 +89,7 @@ sections:
         title: My approver is on leave. What happens to my request?
         blocks:
           - p: >-
-              If the approver set a delegation in MDG, the request moves automatically to the delegate and you will see
+              If the approver set a delegation in the MDM tool, the request moves automatically to the delegate and you will see
               the delegate's name in the MDM Copilot. If no delegation was set, ask the MDM team to reassign the work item
               to the approver's manager (SOP-MDM-005 §5.3). Some steps cannot be delegated — for example the Finance
               Controller step and the Procurement Head step for new vendors with spend of ₹50 lakh or more.
@@ -103,7 +103,7 @@ sections:
       - num: "4.1"
         title: How do I know where my request is?
         blocks:
-          - p: "Ask the MDM Copilot “Where is CR-2026-…?” or open the MDG inbox. You will see the status (SOP-MDM-003 Table 5-1), the current approver, how long it has been pending and the history."
+          - p: "Ask the MDM Copilot “Where is BATCH-2026-…?” or open View Workflow Activities in the MDM tool. You will see the status (SOP-MDM-003 Table 5-1), the current approver, how long it has been pending and the history."
       - num: "4.2"
         title: My request was sent back. Do I have to start again?
         blocks:
@@ -114,25 +114,25 @@ sections:
       - num: "4.3"
         title: When can I send a reminder?
         blocks:
-          - p: "At any time while the CR is in approval, at most once per approval step in 24 hours (SOP-MDM-011 Table 6-1). The reminder goes to whoever holds the work item, including a delegate."
+          - p: "At any time while the batch is in approval, at most once per approval step in 24 hours (SOP-MDM-011 Table 6-1). The reminder goes to whoever holds the work item, including a delegate."
       - num: "4.4"
         title: When can I escalate?
         blocks:
           - p: >-
-              When the CR has been pending at the same step for at least 5 working days and you have already sent at
-              least one reminder for that step. The escalation goes to the approver's manager with the MDM Data Steward
+              When the batch has been pending at the same step for at least 5 working days and you have already sent at
+              least one reminder for that step. The escalation goes to the approver's manager with the MDM Validator
               lead in copy. You must give the business impact (maximum 300 characters).
       - num: "4.5"
         title: Can the MDM Copilot approve my request?
         blocks:
-          - p: "No. The Copilot answers questions about the SOPs, shows CR status and can send reminders and escalations after you confirm. Approvals happen only in MDG (SOP-MDM-001 §6)."
+          - p: "No. The Copilot answers questions about the SOPs, shows batch status and can send reminders and escalations after you confirm. Approvals happen only in the MDM tool (SOP-MDM-001 §6)."
   - num: "5"
     title: Bank and Tax Questions
     sections:
       - num: "5.1"
         title: The vendor's bank changed. Why is payment still on hold after approval?
         blocks:
-          - p: "New bank details have a 2-working-day cooling period after activation (SOP-MDM-004 §7). Payments are released after that if the vendor does not object."
+          - p: "New bank details have a 2-working-day cooling period after the batch is closed (SOP-MDM-004 §7). Payments are released after that if the vendor does not object."
       - num: "5.2"
         title: The vendor moved from Pune to Ahmedabad. Is that an address change?
         blocks:

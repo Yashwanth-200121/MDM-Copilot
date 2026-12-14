@@ -34,7 +34,7 @@ def test_parse_matches_truth(parsed, name):
 def test_multipage_table_stitched(parsed):
     t = parsed["SOP-MDM-005_v3.1.pdf"].tables["4-1"]
     assert len(t.rows) == 24 and t.page_start < t.page_end
-    assert t.header[3] == "Approval steps (in sequence after submission) › 1. Reporting Manager"
+    assert t.header[3] == "Approval steps (in sequence after submission) › 1. Approver (HOD)"
     assert set(t.footnotes) == {"a", "b", "c", "d", "e"}
 
 
@@ -52,7 +52,7 @@ def test_chunks(parsed):
     groups = [c for c in rows.chunks if c["kind"] == "table_rows" and c["table_id"].endswith("T4-1")]
     assert sum(c["row_end"] - c["row_start"] + 1 for c in groups) == 24
     for c in groups:                                   # every group repeats the full header
-        assert "1. Reporting Manager" in c["content"]
+        assert "1. Approver (HOD)" in c["content"] and "5. Uploader (MDM)" in c["content"]
     name_row = next(c for c in rows.chunks if c["kind"] == "table_row" and "Legal name change" in c["content"])
     assert "[d]" in name_row["content"] and "NOT a name change" in name_row["content"]   # footnote travels with row
     assert all(c["token_count"] <= 900 for c in rows.chunks)

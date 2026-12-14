@@ -1,4 +1,5 @@
-"""CR + workflow rows -> status_timeline / cr_list UI blocks (ARCHITECTURE.md §9) and a one-line template summary."""
+"""Batch + workflow rows -> status_timeline / cr_list UI blocks (ARCHITECTURE.md §9) and a one-line template summary.
+Steps use the MDM tool slot names: Creator -> Approver (HOD) -> Approver1 -> Approver2 -> Validator -> Uploader."""
 from __future__ import annotations
 
 from app import clock
@@ -6,9 +7,10 @@ from app.actions.service import check
 from app.guardrails.pii import guard_text
 from app.scope import Scope
 
-STATUS_LABEL = {"draft": "Draft (not submitted)", "in_approval": "In approval", "sent_back": "Sent back to you for rework",
-                "rejected": "Rejected", "approved": "Approved — being activated", "activated": "Completed and active in MDG",
-                "withdrawn": "Withdrawn"}
+STATUS_LABEL = {"draft": "Draft (not submitted)", "submitted": "Submitted", "in_approval": "In progress",
+                "sent_back": "Sent back to you for rework", "rejected": "Rejected",
+                "closed": "Batch closed — created / updated in SAP", "withdrawn": "Withdrawn"}
+MASTER_LABEL = {"VENDOR": "Vendor master"}
 STEP_STATE = {"submitted": "done", "resubmitted": "done", "approved": "done", "pending": "current", "waiting": "upcoming",
               "sent_back": "sent_back", "rejected": "rejected", "skipped": "skipped", "withdrawn": "withdrawn"}
 
@@ -33,7 +35,7 @@ def build_timeline(scope: Scope, data: dict) -> dict:
         acted = s["acted_by_id"]
         delegate = bool(acted and s["approver_id"] and acted != s["approver_id"])
         st = STEP_STATE.get(s["state"], s["state"])
-        item = {"step_no": no, "label": "Submitted" if no == 0 else s["step_label"], "role": s["step_role"],
+        item = {"step_no": no, "label": "Creator — submitted" if no == 0 else s["step_label"], "role": s["step_role"],
                 "who": _name(users, s["approver_id"]), "state": st, "at": _iso(s["acted_at"]),
                 "since": _iso(s["entered_at"]) if st == "current" else None}
         if delegate:
@@ -59,13 +61,16 @@ def build_timeline(scope: Scope, data: dict) -> dict:
     status_label = STATUS_LABEL.get(cr["status"], cr["status"])
     if cr["status"] == "in_approval":
         holder = _name(users, cr["current_holder_id"])
-        status_label = f"Pending with {cr['current_step_label']} — {holder}"
+        status_label = f"In progress — with {cr['current_step_label']}: {holder}"
     sent_back = next(({"by": _name(users, s["acted_by_id"]), "at": _iso(s["acted_at"]), "reason_code": s["reason_code"],
                        "comment": guard_text(s["comment"] or "", scope.role)}
                       for s in reversed(data["steps"]) if s["state"] in ("sent_back", "rejected")), None)
     actions = [check(scope, data, k).public() for k in ("remind", "escalate")] if cr["status"] == "in_approval" else []
     vendor = cr["vendor_name"] + (f" ({cr['vendor_code']})" if cr["vendor_code"] else "")
+    if cr["status"] == "closed":
+        status_label += f" on {cr['closed_at'].astimezone(clock.IST):%d %b %Y}" if cr["closed_at"] else ""
     block = {"type": "status_timeline", "cr_id": cr["cr_id"], "title": f"{cr['change_type_label']} — {vendor}",
+             "master": MASTER_LABEL.get(cr.get("master_entity") or "VENDOR", cr.get("master_entity")),
              "status": cr["status"], "status_label": status_label, "since_working_days": since_wd,
              "requester": _name(users, cr["requester_id"]), "created_at": _iso(cr["created_at"]),
              "vendor_type": cr["vendor_type_label"], "state_code": cr["state_code"], "spend_band": cr["spend_band"],
@@ -80,7 +85,8 @@ def summary(block: dict) -> str:
     st = block["status"]
     if st == "in_approval":
         cur = next((s for s in block["steps"] if s["state"] == "current"), None)
-        s = f"{block['cr_id']} is {block['status_label'][0].lower() + block['status_label'][1:]}"
+        holder = block["status_label"].split(": ", 1)[-1]
+        s = f"{block['cr_id']} is in progress, lying with {holder} at {cur['label'] if cur else 'the current step'}"
         if block["since_working_days"] is not None:
             s += f" for {block['since_working_days']} working day{'s' if block['since_working_days'] != 1 else ''}"
         s += "."
@@ -89,7 +95,9 @@ def summary(block: dict) -> str:
             s += f" Last reminder: {rem[-1]['at'][:10]} by {rem[-1]['by']}."
         nxt = [x["label"] for x in block["steps"] if x["state"] == "upcoming"]
         if nxt:
-            s += " Next: " + " → ".join(nxt) + "."
+            s += " Next: " + " → ".join(nxt) + ", then the batch is closed."
+        else:
+            s += " This is the last step: the Uploader posts it to SAP and closes the batch."
         if cur and cur.get("acted_by"):
             s += f" The step is {cur['acted_by']}."
         return s

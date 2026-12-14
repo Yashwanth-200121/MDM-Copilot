@@ -1,5 +1,6 @@
-"""Change-request lookups (ARCHITECTURE.md §5). Role scope is applied in SQL from the signed Scope — never from model
-text. A CR the caller may not see is reported exactly like a CR that does not exist (no existence leak)."""
+"""Batch (request) lookups (ARCHITECTURE.md §5). A batch is stored as an mdg_change_request row; cr_id holds the batch
+ID. Role scope is applied in SQL from the signed Scope — never from model text. A batch the caller may not see is
+reported exactly like a batch that does not exist (no existence leak)."""
 from __future__ import annotations
 
 import re
@@ -9,13 +10,22 @@ from psycopg.rows import dict_row
 from app.db.pg import connect
 from app.scope import Scope
 
-CR_ID_RE = re.compile(r"\bCR[-\s]?(\d{4})[-\s]?(\d{4,6})\b", re.I)
+# BATCH-2026-003872, batch 2026-3872, CR-2026-003872 (old wording) ...
+BATCH_ID_RE = re.compile(r"\b(?:BATCH|CR)[-\s]?(?:ID[-\s:#]*)?(\d{4})[-\s]?(\d{4,6})\b", re.I)
+# ... or the short form users type: "batch 3872", "batch id 3872", "request no. 3872"
+SHORT_ID_RE = re.compile(r"\b(?:batch|request|req)(?:[\s.]*(?:id|no|number|#))?[\s.:#-]*(\d{4,6})\b", re.I)
+BATCH_YEAR = 2026          # year of the mock batch numbers (data/mock/meta.json as_of)
 VENDOR_CODE_RE = re.compile(r"\bV\d{7}\b", re.I)
 OPEN = ("in_approval", "sent_back", "draft")
 
 
 def normalize_cr_id(text: str) -> list[str]:
-    return [f"CR-{a}-{int(b):06d}" for a, b in CR_ID_RE.findall(text or "")]
+    """Batch IDs mentioned in a message, normalised to BATCH-YYYY-NNNNNN."""
+    text = text or ""
+    ids = [f"BATCH-{a}-{int(b):06d}" for a, b in BATCH_ID_RE.findall(text)]
+    if not ids:
+        ids = [f"BATCH-{BATCH_YEAR}-{int(n):06d}" for n in SHORT_ID_RE.findall(text) if not n.startswith(str(BATCH_YEAR)) or len(n) < 6]
+    return list(dict.fromkeys(ids))
 
 
 def visible_sql(scope: Scope, alias: str = "cr") -> tuple[str, dict]:
@@ -48,8 +58,9 @@ def get_cr(scope: Scope, cr_id: str) -> dict | None:
         steps = conn.execute("SELECT * FROM mdg_cr_step WHERE cr_id=%s ORDER BY seq", (cr_id,)).fetchall()
         reminders = conn.execute("SELECT * FROM mdg_reminder WHERE cr_id=%s ORDER BY sent_at", (cr_id,)).fetchall()
         escalations = conn.execute("SELECT * FROM mdg_escalation WHERE cr_id=%s ORDER BY raised_at", (cr_id,)).fetchall()
-        docs = conn.execute("SELECT doc_type, file_name, status FROM mdg_cr_document WHERE cr_id=%s ORDER BY id",
+        docs = conn.execute("SELECT doc_type, doc_name, uploaded_by, file_name, status FROM mdg_cr_document WHERE cr_id=%s ORDER BY id",
                             (cr_id,)).fetchall()
+        fields = conn.execute("SELECT attribute_group, field, value FROM mdg_cr_field WHERE cr_id=%s", (cr_id,)).fetchall()
         vendor = None
         if cr["vendor_code"]:
             vendor = conn.execute("""SELECT vendor_code, name, status, pan_masked, bank_account_masked, gstin
@@ -68,20 +79,23 @@ def get_cr(scope: Scope, cr_id: str) -> dict | None:
                                          ORDER BY valid_from DESC LIMIT 1""",
                                       (cr["current_approver_id"], cr["current_holder_id"])).fetchone()
     return {"cr": cr, "steps": steps, "reminders": reminders, "escalations": escalations, "documents": docs,
-            "vendor": vendor, "users": users, "delegation": delegation}
+            "fields": fields, "vendor": vendor, "users": users, "delegation": delegation}
 
 
 def list_crs(scope: Scope, mode: str = "auto", limit: int = 50) -> tuple[str, list[dict]]:
-    """mode: auto | mine | pending_with_me | queue | open"""
+    """mode: auto | mine | pending_with_me | queue | open | drafts"""
     if mode == "auto":
         mode = {"requester": "mine", "approver": "pending_with_me", "mdm_team": "queue"}[scope.role]
     where, p = visible_sql(scope)
     p = {**p, "me": scope.user_id, "lim": limit}
     cond, title = {
-        "mine": ("cr.requester_id = %(me)s", "Your change requests"),
+        "mine": ("cr.requester_id = %(me)s", "Your batches"),
         "pending_with_me": ("cr.current_holder_id = %(me)s AND cr.status = 'in_approval'", "Pending with you"),
-        "queue": ("cr.status = 'in_approval' AND cr.current_step_label = 'MDM Data Steward'", "MDM data steward queue"),
-        "open": ("cr.status IN ('in_approval','sent_back')", "Open change requests"),
+        "queue": ("cr.status = 'in_approval' AND EXISTS (SELECT 1 FROM mdg_cr_step q WHERE q.cr_id = cr.cr_id "
+                  "AND q.step_no = cr.current_step AND q.state = 'pending' AND q.step_role IN ('validator','uploader'))",
+                  "MDM queue (Validator and Uploader)"),
+        "open": ("cr.status IN ('in_approval','sent_back')", "Open batches"),
+        "drafts": ("cr.requester_id = %(me)s AND cr.status = 'draft'", "Your drafts"),
     }[mode]
     with connect() as conn:
         conn.row_factory = dict_row

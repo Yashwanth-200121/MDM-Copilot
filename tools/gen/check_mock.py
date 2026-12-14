@@ -6,7 +6,7 @@ import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-from approval_rules import STEP_LABELS, find_rule, load_rules, procurement_cells
+from approval_rules import find_rule, load_rules, procurement_cells
 from common import ROOT
 from gen_mock_crs import gstin_checksum, working_days_between
 
@@ -29,6 +29,9 @@ def main():
     for s in steps:
         by_cr[s["cr_id"]].append(s)
     vend_by_name = {v["name"]: v for v in vendors}
+    summary = (M / "SUMMARY.md").read_text(encoding="utf-8")
+    gap_part = summary.split("## Deliberately incomplete batches", 1)[1].split("## Security", 1)[0]
+    gap_ids = {ln.split("|")[1].strip() for ln in gap_part.splitlines() if ln.startswith("| BATCH-")}
 
     def deleg_ok(approver, actor, at):
         for d in dels:
@@ -66,8 +69,16 @@ def main():
                 errs.append(f"{cid}: current step/approver mismatch")
         elif pending:
             errs.append(f"{cid}: status {c['status']} has pending step")
-        if c["status"] == "activated" and any(s["state"] not in ("approved", "sent_back") for s in wf):
-            errs.append(f"{cid}: activated but not all approved")
+        if c["status"] == "closed" and any(s["state"] not in ("approved", "sent_back") for s in wf):
+            errs.append(f"{cid}: closed but not all steps approved")
+        if c["status"] == "closed" and c["change_type"] == "CREATE" and not c["vendor_code"]:
+            errs.append(f"{cid}: closed creation without vendor code")
+        if wf and c["status"] == "closed" and wf[-1]["step_role"] != "uploader":
+            errs.append(f"{cid}: closed but last step is not the Uploader")
+        # the Validator would not pass a batch with gaps
+        if any(s["step_role"] == "validator" and s["state"] == "approved" for s in wf):
+            if cid in gap_ids:
+                errs.append(f"{cid}: incomplete batch passed the Validator")
         last = None
         approvers_acted = []
         for s in ss:
@@ -81,7 +92,7 @@ def main():
                 last = t
             if s["step_no"] > 0 and s["state"] in ("approved", "sent_back", "rejected"):
                 if s["approver_id"] == c["requester_id"] or s["acted_by_id"] == c["requester_id"]:
-                    errs.append(f"{cid}: requester approved own CR")
+                    errs.append(f"{cid}: requester approved own batch")
                 if s["acted_by_id"] != s["approver_id"]:
                     if s["step_no"] in c["non_delegable_steps"]:
                         errs.append(f"{cid}: non-delegable step {s['step_no']} acted by delegate")
@@ -139,7 +150,7 @@ def main():
         print("\n".join(errs[:80]))
         print(f"{len(errs)} problems")
         sys.exit(1)
-    print(f"OK: {len(crs)} CRs, {len(steps)} steps, {len(vendors)} vendors consistent with SOP-MDM-005/006/011")
+    print(f"OK: {len(crs)} batches, {len(steps)} steps, {len(vendors)} vendors consistent with SOP-MDM-005/006/011")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Load data/mock/*.json into the mdg_* tables (replacing existing mock data).
+"""Load data/mock/*.json into the mdg_* tables (replacing existing mock data). A change-request row is a batch.
 
 All dates/timestamps are shifted by a whole number of weeks so that the generator's as_of lands in the current week
 (weekdays stay weekdays; the demo always looks "live"). Override with --shift-days N.
@@ -59,9 +59,10 @@ def seed(shift_days: int | None = None) -> dict:
     as_of = datetime.fromisoformat(meta["as_of"])
     delta = timedelta(days=shift_days) if shift_days is not None else compute_shift(as_of)
     data = {n: [shift_row(r, delta) for r in load(f"{n}.json")] for n in
-            ("users", "delegations", "vendors", "change_requests", "cr_steps", "cr_documents", "reminders", "escalations")}
+            ("users", "delegations", "vendors", "change_requests", "cr_steps", "cr_documents", "cr_fields", "reminders",
+             "escalations")}
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("TRUNCATE mdg_escalation, mdg_reminder, mdg_cr_document, mdg_cr_step, mdg_change_request, "
+        cur.execute("TRUNCATE mdg_escalation, mdg_reminder, mdg_cr_field, mdg_cr_document, mdg_cr_step, mdg_change_request, "
                     "mdg_vendor, mdg_delegation, notification_outbox, action, mdg_user CASCADE")
         insert(cur, "mdg_user", data["users"], ["user_id", "name", "email", "role", "title", "department", "plant",
                "state_code", "manager_id", "approver_roles", "finance_level", "procurement_cell", "on_leave_from", "on_leave_to"])
@@ -77,10 +78,11 @@ def seed(shift_days: int | None = None) -> dict:
                "requester_id", "created_at", "submitted_at", "priority", "status", "current_step", "current_step_label",
                "current_approver_id", "current_holder_id", "current_holder_is_delegate", "pending_since", "last_action_at",
                "closed_at", "cooling_period_until", "rule_ref", "approval_route", "non_delegable_steps", "block_reason",
-               "justification", "sendback_count"])
+               "justification", "sendback_count", "master_entity", "company"])
         insert(cur, "mdg_cr_step", data["cr_steps"], ["cr_id", "seq", "step_no", "step_role", "step_label", "finance_level",
                "approver_id", "acted_by_id", "delegation_id", "state", "entered_at", "acted_at", "comment", "reason_code"])
-        insert(cur, "mdg_cr_document", data["cr_documents"], ["cr_id", "doc_type", "file_name", "status"])
+        insert(cur, "mdg_cr_document", data["cr_documents"], ["cr_id", "doc_type", "doc_name", "uploaded_by", "file_name", "status"])
+        insert(cur, "mdg_cr_field", data["cr_fields"], ["cr_id", "attribute_group", "field", "value"])
         insert(cur, "mdg_reminder", data["reminders"], ["reminder_id", "cr_id", "step_no", "sent_by", "sent_to", "sent_at", "channel"])
         insert(cur, "mdg_escalation", data["escalations"], ["escalation_id", "cr_id", "step_no", "level", "raised_by",
                "escalated_to", "cc", "reason", "raised_at"])

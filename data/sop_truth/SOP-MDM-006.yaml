@@ -41,18 +41,18 @@ sections:
   - num: "3"
     title: GSTIN Structure
     blocks:
-      - p: "A GSTIN has 15 characters and is validated in MDG as follows:"
+      - p: "A GSTIN has 15 characters and is validated in the MDM tool as follows:"
       - table:
           id: "3-1"
           caption: Structure of the GSTIN
-          header: [[Positions, Content, Example (27AAACA1234F1Z5), Validation in MDG]]
+          header: [[Positions, Content, Example (27AAACA1234F1Z5), Validation in the MDM tool]]
           widths: [0.8, 1.8, 1.4, 2.6]
           rows:
             - ["1–2", GST state code, "27 (Maharashtra)", "Must equal the GST state code of the vendor region in Table 4-1."]
             - ["3–12", PAN of the vendor, AAACA1234F, "Must equal the PAN field (Tax Number 1) of the same vendor."]
             - ["13", Entity number for the same PAN in the state, "1", "1–9 or A–Z."]
             - ["14", Default character, Z, "Always Z."]
-            - ["15", Check character, "5", "Checksum validated by MDG; an invalid checksum blocks submission."]
+            - ["15", Check character, "5", "Checksum validated by the MDM tool; an invalid checksum blocks submission."]
   - num: "4"
     title: State-wise Requirements
     sections:
@@ -122,7 +122,7 @@ sections:
                 - [West Bengal, WB, "19", East, "Standard list (§4.1).", "S&E certificate; PT certificate for proprietors.", "—"]
               footnotes:
                 - {mark: a, text: "Special category states/UTs have a lower GST registration threshold. An unregistered vendor from these states must state the previous year's aggregate turnover in Annexure C; MDM Indirect Tax reviews every such declaration."}
-                - {mark: b, text: "MDG rejects a GSTIN whose state code does not match the vendor region. Do not change the vendor region to make an old GSTIN pass validation."}
+                - {mark: b, text: "The MDM tool rejects a GSTIN whose state code does not match the vendor region. Do not change the vendor region to make an old GSTIN pass validation."}
                 - {mark: c, text: "In every state: if the vendor is a unit in a Special Economic Zone (SEZ), attach the SEZ Letter of Approval (LoA). SEZ supplies are zero-rated; the Tax team sets the tax code."}
   - num: "5"
     title: GST Master Data Rules
@@ -131,7 +131,7 @@ sections:
         title: GSTIN and vendor region
         blocks:
           - p: >-
-              The vendor region (state) in the address must correspond to the GST state code of the GSTIN. MDG enforces
+              The vendor region (state) in the address must correspond to the GST state code of the GSTIN. The MDM tool enforces
               this check on submission (SOP-MDM-010 Table 4-1, field Tax Number 3).
       - num: "5.2"
         title: Vendors with GSTINs in several states
@@ -170,8 +170,8 @@ sections:
       - p: >-
           MDM verifies the GST status of all active vendors on the GST portal every quarter (April, July, October,
           January). Vendors whose GSTIN is cancelled or suspended are blocked for purchasing with reason code B05
-          (SOP-MDM-009 Table 4-1) and the requester of the original CR is informed. Reactivation requires a GSTIN update
-          CR (SOP-MDM-003).
+          (SOP-MDM-009 Table 4-1) and the requester of the original batch is informed. Reactivation requires a GSTIN update
+          batch (SOP-MDM-003).
   - num: "7"
     title: References
     blocks:

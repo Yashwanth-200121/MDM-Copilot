@@ -103,3 +103,7 @@ html, body, #root { height: 100%; margin: 0; }
 .kv span:first-child { color: var(--mdm-muted); }
 .message { white-space: pre-wrap; font: 13px/1.5 "Segoe UI", system-ui, sans-serif; background: var(--mdm-grey-bg); padding: 10px; border-radius: 8px; }
 .choices { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.card.warn { border-color: #f1c27d; }
+.subhead { font-size: 12px; font-weight: 600; color: var(--mdm-muted); text-transform: uppercase; letter-spacing: .03em; margin: 10px 0 2px; }
+.to-check { margin-top: 8px; font-size: 13px; }
+.to-check summary { cursor: pointer; color: var(--mdm-muted); }

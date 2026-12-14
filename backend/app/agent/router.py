@@ -1,6 +1,6 @@
 """Rules-first router (ARCHITECTURE.md §2.1). Deterministic for the common shapes; luna is asked only when the rules
-cannot decide between SOP and request tracking. Follow-ups ("remind them", "and escalate it") reuse the last CR id
-found earlier in the conversation."""
+cannot decide between SOP and request tracking. Follow-ups ("remind them", "and escalate it", "what's missing?")
+reuse the last batch ID found earlier in the conversation."""
 from __future__ import annotations
 
 import json
@@ -9,13 +9,18 @@ from dataclasses import dataclass, field
 
 from app.tracking.queries import VENDOR_CODE_RE, normalize_cr_id
 
-LIST_RE = re.compile(r"\b(pending (with|on) me|waiting (for|on) me|my (requests|crs|change requests|queue|approvals)|"
-                     r"(what|which)( crs?| requests?)? (is|are) pending|to approve|my pending|show (me )?my|"
-                     r"(list|show) (all )?(open|pending) (crs|requests))\b", re.I)
+LIST_RE = re.compile(r"\b(pending (with|on) me|waiting (for|on) me|my (requests|batches|crs|change requests|queue|approvals|drafts)|"
+                     r"(what|which)( crs?| requests?| batch(es)?)? (is|are) pending|to approve|my pending|show (me )?my|"
+                     r"(list|show) (all )?(open|pending) (crs|requests|batches))\b", re.I)
+# "what's missing in my batch?", "is my draft complete?", "did I attach everything?"
+CHECK_RE = re.compile(r"\b(missing|incomplete|is (it|this|my \w+) complete|complete\?|anything (else )?(left|pending|missing)|"
+                      r"what else (do i|should i|to)|ready to submit|did i (attach|upload|miss|forget)|forgot|"
+                      r"check (my |this |the )?(batch|draft|request|documents|docs|attachments|fields)|"
+                      r"all (the )?(documents|docs|fields|attachments))\b", re.I)
 REMIND_RE = re.compile(r"\b(remind|reminder|nudge|chase|follow[- ]?up with)\b", re.I)
 ESCALATE_RE = re.compile(r"\bescalat\w*\b", re.I)
 STATUS_WORDS = re.compile(r"\b(status|where is|where's|track|progress|stuck|update on|what happened|why (was|is)|"
-                          r"sent back|rejected|who has|pending with)\b", re.I)
+                          r"sent back|rejected|who has|pending with|lying with|delayed|closed by|when will .{0,30}clos\w*)\b", re.I)
 SOP_WORDS = re.compile(r"\b(sop|policy|procedure|document|documents|docs|required|requirement|need|approv\w*|matrix|gst\w*|"
                        r"pan|udyam|msme|bank proof|cheque|allowed|can i|how (do|to|should)|rule|section|table|§|"
                        r"delegat\w*|threshold|lakh|kyc|aadha?ar|mask\w*|penny|block\w*|unblock\w*|reason code|"
@@ -27,7 +32,7 @@ SOP_PHRASING = re.compile(r"\b(rules? for|how (does|do|can)|policy on|is it allo
 
 @dataclass
 class Route:
-    intent: str                       # status | status_list | search | remind | escalate | sop | smalltalk | help
+    intent: str                       # status | status_list | search | check | remind | escalate | sop | smalltalk | help
     cr_ids: list[str] = field(default_factory=list)
     vendor_query: str | None = None
     reason: str = "rules"
@@ -51,8 +56,10 @@ def route(text: str, history: list[dict]) -> Route:
     asks_rule = bool(SOP_PHRASING.search(t))
     if REMIND_RE.search(t) and not asks_rule:
         return Route("remind", ids or [x for x in [last_cr_id(history)] if x])
-    if ESCALATE_RE.search(t) and not asks_rule and (ids or re.search(r"\b(it|this|them|that|my|the cr|request)\b", t, re.I)):
+    if ESCALATE_RE.search(t) and not asks_rule and (ids or re.search(r"\b(it|this|them|that|my|the cr|request|batch)\b", t, re.I)):
         return Route("escalate", ids or [x for x in [last_cr_id(history)] if x])
+    if CHECK_RE.search(t) and not asks_rule and not re.search(r"\b(what (happens|if)|if (a|an|the|my|any))\b", t, re.I):
+        return Route("check", ids or [x for x in [last_cr_id(history)] if x])
     if ids:
         return Route("status", ids)
     if VENDOR_CODE_RE.search(t):
@@ -61,7 +68,7 @@ def route(text: str, history: list[dict]) -> Route:
         return Route("status_list")
     if STATUS_WORDS.search(t) and not asks_rule and not SOP_WORDS.search(t):
         return Route("search", vendor_query=_vendor_phrase(t))
-    if STATUS_WORDS.search(t) and re.search(r"\b(my|our) (request|cr|vendor)\b", t, re.I):
+    if STATUS_WORDS.search(t) and re.search(r"\b(my|our) (request|batch|cr|vendor)\b", t, re.I):
         return Route("search", vendor_query=_vendor_phrase(t))
     if re.search(r"\b(it|this one|that one)\b", t, re.I) and STATUS_WORDS.search(t) and last_cr_id(history):
         return Route("status", [last_cr_id(history)])
@@ -70,15 +77,16 @@ def route(text: str, history: list[dict]) -> Route:
 
 def _vendor_phrase(t: str) -> str:
     q = re.sub(STATUS_WORDS, " ", t)
-    q = re.sub(r"\b(of|for|the|my|our|request|cr|change|vendor|is|what|where|creation|with|a|an|please|show|me)\b", " ", q,
+    q = re.sub(r"\b(of|for|the|my|our|request|batch|cr|change|vendor|is|what|where|creation|with|a|an|please|show|me|lying)\b", " ", q,
                flags=re.I)
     return re.sub(r"[^\w&.\- ]", " ", q).strip()
 
 
-CLASSIFY_PROMPT = """Classify the user's message for an SAP MDG vendor-master assistant. Reply with JSON only:
-{"intent": "sop" | "status" | "status_list" | "remind" | "escalate" | "smalltalk", "vendor": string|null}
-sop = question about SOPs/policy/approval rules/required documents. status = about a specific change request.
-status_list = list of the user's requests or what is pending with them."""
+CLASSIFY_PROMPT = """Classify the user's message for a vendor master data (MDM tool) assistant. Reply with JSON only:
+{"intent": "sop" | "status" | "status_list" | "check" | "remind" | "escalate" | "smalltalk", "vendor": string|null}
+sop = question about SOPs/policy/approval rules/required documents in general. status = about a specific batch
+(request). status_list = list of the user's batches or what is pending with them. check = whether the user's own
+batch or draft is missing documents or fields."""
 
 
 async def classify(text: str) -> Route | None:
@@ -92,7 +100,7 @@ async def classify(text: str) -> Route | None:
     except Exception:
         return None
     intent = d.get("intent")
-    if intent not in ("sop", "status", "status_list", "remind", "escalate", "smalltalk"):
+    if intent not in ("sop", "status", "status_list", "check", "remind", "escalate", "smalltalk"):
         return None
     if intent == "status":
         return Route("search", vendor_query=d.get("vendor") or _vendor_phrase(text), reason="luna")

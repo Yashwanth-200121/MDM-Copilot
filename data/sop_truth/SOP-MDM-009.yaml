@@ -49,26 +49,26 @@ sections:
           header: [[Code, Reason, Who may initiate, Block applied, Notes and unblock conditions]]
           rows:
             - [B01, Dormant — no transaction for 24 months, MDM (semi-annual run), "Purchasing + posting", "Unblock on business request with fresh revalidation (§6). Dormancy period was 18 months before version 1.5."]
-            - [B02, Duplicate vendor, MDM Data Steward, "Posting", "The surviving vendor code is recorded in the CR. A duplicate is never unblocked; open items are transferred."]
+            - [B02, Duplicate vendor, MDM Validator, "Posting", "The surviving vendor code is recorded in the batch. A duplicate is never unblocked; open items are transferred."]
             - [B03, Vendor request or business closure, Requester, "Purchasing + posting", "Unblock allowed if the vendor resumes business and provides fresh documents."]
             - [B04, Suspected fraud, "MDM, AP Control or Internal Audit", "Purchasing + payment + posting", "MDM may block immediately and obtain approvals afterwards (§5.2). Unblock only after Internal Audit closure; not delegable (SOP-MDM-005 Table 4-1 footnote e)."]
             - [B05, Statutory non-compliance (GSTIN cancelled or suspended; PAN inoperative; emergency creation not regularised), MDM, "Purchasing (+ payment if PAN inoperative)", "Unblock via GSTIN update or after PAN is operative. Not delegable."]
             - [B06, Quality or performance issues, Requester or Quality, "Purchasing", "Requires a vendor development plan agreed by the Procurement Head."]
             - [B07, Legal dispute, Legal, "Purchasing + payment", "Unblock only on written clearance from Legal."]
-            - [B08, Entity change (new PAN), MDM Data Steward, "Purchasing + posting", "Old code blocked when the new entity is created (SOP-MDM-005 Table 4-1 footnote d). Never unblocked."]
+            - [B08, Entity change (new PAN), MDM Validator, "Purchasing + posting", "Old code blocked when the new entity is created (SOP-MDM-005 Table 4-1 footnote d). Never unblocked."]
   - num: "5"
     title: Blocking Procedure
     sections:
       - num: "5.1"
         title: Standard block
         blocks:
-          - p: "Raise a block CR (MDG CR type ZV11) with the reason code and evidence. Approvals: Reporting Manager, Procurement Head, MDM Data Steward (SOP-MDM-005 Table 4-1)."
+          - p: "Raise a block batch (request type ZV11) with the reason code and evidence. Approvals: HOD, Procurement Head, MDM Validator (SOP-MDM-005 Table 4-1)."
       - num: "5.2"
         title: Immediate block on suspected fraud
         blocks:
           - p: >-
-              On suspicion of fraud (for example a fraudulent bank change request, SOP-MDM-004 §8) the MDM Data Steward
-              applies an immediate block with reason B04 and raises the block CR within 1 working day; the CR is then
+              On suspicion of fraud (for example a fraudulent bank request, SOP-MDM-004 §8) the MDM Validator
+              applies an immediate block with reason B04 and raises the block batch within 1 working day; the batch is then
               approved post facto. AP Control stops all payment runs for the vendor.
       - num: "5.3"
         title: Dormancy run
@@ -78,11 +78,11 @@ sections:
     title: Reactivation
     blocks:
       - numbered:
-          - "Raise an unblock CR (MDG CR type ZV12) with the business justification."
-          - "If the vendor has been blocked for more than 12 months, attach current PAN verification, GST certificate (or Annexure C) and bank proof; the MDM Data Steward revalidates them as for a new vendor, including penny-drop (SOP-MDM-004 §5.1)."
-          - "Approvals: Reporting Manager, Procurement Head (cannot be delegated), MDM Data Steward. For reason codes B04 and B05 no step can be delegated."
+          - "Raise an unblock batch (request type ZV12) with the business justification."
+          - "If the vendor has been blocked for more than 12 months, attach current PAN verification, GST certificate (or Annexure C) and bank proof; the MDM Validator revalidates them as for a new vendor, including penny-drop (SOP-MDM-004 §5.1)."
+          - "Approvals: HOD, Procurement Head (cannot be delegated), MDM Validator. For reason codes B04 and B05 no step can be delegated."
           - "Vendors blocked with B02 or B08 cannot be reactivated."
   - num: "7"
     title: Records
     blocks:
-      - p: "Block and unblock CRs, evidence and Internal Audit clearances are retained for 8 years."
+      - p: "Block and unblock batches, evidence and Internal Audit clearances are retained for 8 years."

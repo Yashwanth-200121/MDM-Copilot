@@ -27,7 +27,7 @@ sections:
     title: Purpose
     blocks:
       - p: >-
-          To define the format, validation and mandatory status of every vendor master field maintained through MDG,
+          To define the format, validation and mandatory status of every vendor master field maintained through the MDM tool,
           the duplicate-check rules, and the data-quality rules monitored by the MDM team.
   - num: "2"
     title: Scope
@@ -41,7 +41,7 @@ sections:
           - "No special characters other than . , - & / ( ) in names. No leading or trailing spaces."
           - "Do not abbreviate legal-form words beyond: Pvt Ltd, Ltd, LLP, & Co."
           - "Tax numbers are entered without spaces or hyphens."
-          - "Dates are DD.MM.YYYY in the MDG user interface."
+          - "Dates are DD.MM.YYYY in the MDM tool user interface."
   - num: "4"
     title: Field Dictionary
     blocks:
@@ -107,14 +107,14 @@ sections:
   - num: "5"
     title: Duplicate Check Rules
     blocks:
-      - p: "MDG runs the following duplicate checks on submission of a creation CR and on any change of name, PAN, GSTIN or bank account:"
+      - p: "The MDM tool runs the following duplicate checks on submission of a creation batch and on any change of name, PAN, GSTIN or bank account:"
       - table:
           id: "5-1"
           caption: Duplicate check rules
-          header: [[Rule, Match on, Result, Action by MDM Data Steward]]
+          header: [[Rule, Match on, Result, Action by MDM Validator]]
           widths: [0.6, 2.2, 1.2, 2.6]
           rows:
-            - [D1, Same GSTIN, Hard stop, "CR cannot be submitted. Use extension (SOP-MDM-003 §6.9) instead."]
+            - [D1, Same GSTIN, Hard stop, "Batch cannot be submitted. Use extension (SOP-MDM-003 §6.9) instead."]
             - [D2, "Same PAN, different GSTIN", Warning, "Allowed if the GSTIN is from a different state (SOP-MDM-006 §5.2); otherwise reject with R03."]
             - [D3, Same bank account number and IFSC on another vendor, Hold, "Investigate; permitted only for related legal entities with written explanation; otherwise reject with R03 and inform AP Control."]
             - [D4, Name similarity ≥ 90 % and same postal code, Warning, "Check documents; reject with R03 if the same entity."]
@@ -122,7 +122,7 @@ sections:
   - num: "6"
     title: Data Quality Monitoring
     blocks:
-      - p: "The MDM team monitors the following rules monthly and corrects exceptions through change requests:"
+      - p: "The MDM team monitors the following rules monthly and corrects exceptions through requests:"
       - bullets:
           - "Vendors with PAN status not “Active” or PAN–Aadhaar linkage inoperative (individuals)."
           - "GSTIN cancelled or suspended (quarterly portal check, SOP-MDM-006 §6)."

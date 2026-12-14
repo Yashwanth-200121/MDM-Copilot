@@ -54,13 +54,13 @@
   "name": "Kavita Deshmukh",
   "email": "kavita.deshmukh@aranya.example",
   "role": "mdm_team",
-  "title": "Lead – Vendor Master Data (Data Steward lead)",
+  "title": "Lead – Vendor Master Data (Validator lead)",
   "department": "MDM",
   "plant": "Corporate – Mumbai",
   "state_code": "MH",
   "manager_id": "U003",
   "approver_roles": [
-   "mdm_steward"
+   "validator"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -72,13 +72,13 @@
   "name": "Rohit Malhotra",
   "email": "rohit.malhotra@aranya.example",
   "role": "mdm_team",
-  "title": "Senior Analyst – Vendor Master Data",
+  "title": "Senior Analyst – Vendor Master Data (Validator)",
   "department": "MDM",
   "plant": "Shared Services – Pune",
   "state_code": "MH",
   "manager_id": "U004",
   "approver_roles": [
-   "mdm_steward"
+   "validator"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -90,13 +90,13 @@
   "name": "Ishita Banerjee",
   "email": "ishita.banerjee@aranya.example",
   "role": "mdm_team",
-  "title": "Analyst – Vendor Master Data",
+  "title": "Analyst – Vendor Master Data (Validator)",
   "department": "MDM",
   "plant": "Shared Services – Pune",
   "state_code": "MH",
   "manager_id": "U004",
   "approver_roles": [
-   "mdm_steward"
+   "validator"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -108,13 +108,49 @@
   "name": "Vikram Joshi",
   "email": "vikram.joshi@aranya.example",
   "role": "mdm_team",
-  "title": "Analyst – Vendor Master Data",
+  "title": "Analyst – Vendor Master Data (Validator)",
   "department": "MDM",
   "plant": "Shared Services – Pune",
   "state_code": "MH",
   "manager_id": "U004",
   "approver_roles": [
-   "mdm_steward"
+   "validator"
+  ],
+  "finance_level": null,
+  "procurement_cell": null,
+  "on_leave_from": null,
+  "on_leave_to": null
+ },
+ {
+  "user_id": "U008",
+  "name": "Swati Kamble",
+  "email": "swati.kamble@aranya.example",
+  "role": "mdm_team",
+  "title": "Executive – MDM Upload to SAP (Uploader)",
+  "department": "MDM",
+  "plant": "Shared Services – Pune",
+  "state_code": "MH",
+  "manager_id": "U004",
+  "approver_roles": [
+   "uploader"
+  ],
+  "finance_level": null,
+  "procurement_cell": null,
+  "on_leave_from": null,
+  "on_leave_to": null
+ },
+ {
+  "user_id": "U009",
+  "name": "Imtiaz Ansari",
+  "email": "imtiaz.ansari@aranya.example",
+  "role": "mdm_team",
+  "title": "Executive – MDM Upload to SAP (Uploader)",
+  "department": "MDM",
+  "plant": "Shared Services – Pune",
+  "state_code": "MH",
+  "manager_id": "U004",
+  "approver_roles": [
+   "uploader"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -354,13 +390,13 @@
   "name": "Prakash Nair",
   "email": "prakash.nair@aranya.example",
   "role": "approver",
-  "title": "Maintenance Manager",
+  "title": "HOD – Maintenance",
   "department": "Maintenance",
   "plant": "Pune Plant",
   "state_code": "MH",
   "manager_id": "U030",
   "approver_roles": [
-   "reporting_manager"
+   "hod"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -372,13 +408,13 @@
   "name": "Sunita Rao",
   "email": "sunita.rao@aranya.example",
   "role": "approver",
-  "title": "Stores & Purchase Manager",
+  "title": "HOD – Stores & Purchase",
   "department": "Purchase",
   "plant": "Pune Plant",
   "state_code": "MH",
   "manager_id": "U030",
   "approver_roles": [
-   "reporting_manager"
+   "hod"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -390,13 +426,13 @@
   "name": "Kiran Mehta",
   "email": "kiran.mehta@aranya.example",
   "role": "approver",
-  "title": "Purchase Manager",
+  "title": "HOD – Purchase",
   "department": "Purchase",
   "plant": "Ahmedabad Plant",
   "state_code": "GJ",
   "manager_id": "U030",
   "approver_roles": [
-   "reporting_manager"
+   "hod"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -408,13 +444,13 @@
   "name": "Venkat Subramanian",
   "email": "venkat.subramanian@aranya.example",
   "role": "approver",
-  "title": "Projects Manager",
+  "title": "HOD – Projects",
   "department": "Projects",
   "plant": "Chennai Plant",
   "state_code": "TN",
   "manager_id": "U031",
   "approver_roles": [
-   "reporting_manager"
+   "hod"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -426,13 +462,13 @@
   "name": "Deepa Hegde",
   "email": "deepa.hegde@aranya.example",
   "role": "approver",
-  "title": "R&D Operations Manager",
+  "title": "HOD – R&D Operations",
   "department": "R&D",
   "plant": "Bengaluru R&D Centre",
   "state_code": "KA",
   "manager_id": "U031",
   "approver_roles": [
-   "reporting_manager"
+   "hod"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -444,13 +480,13 @@
   "name": "Ritu Sharma",
   "email": "ritu.sharma@aranya.example",
   "role": "approver",
-  "title": "Administration Manager",
+  "title": "HOD – Administration",
   "department": "Administration",
   "plant": "Gurugram Plant",
   "state_code": "HR",
   "manager_id": "U032",
   "approver_roles": [
-   "reporting_manager"
+   "hod"
   ],
   "finance_level": null,
   "procurement_cell": null,
@@ -462,13 +498,13 @@
   "name": "Abhijit Sen",
   "email": "abhijit.sen@aranya.example",
   "role": "approver",
-  "title": "Logistics Manager",
+  "title": "HOD – Logistics",
   "department": "Logistics",
   "plant": "Kolkata Plant",
   "state_code": "WB",
   "manager_id": "U032",
   "approver_roles": [
-   "reporting_manager"
+   "hod"
   ],
   "finance_level": null,
   "procurement_cell": null,

@@ -39,9 +39,10 @@ _LABEL_TO_VT = {v: k for k, v in VENDOR_TYPES.items()}
 DOMESTIC = {"DOM_GOODS", "DOM_SERV", "MSME", "INDIV", "GOVT"}
 ALL_TYPES = set(VENDOR_TYPES)
 
-STEP_ROLES = ["reporting_manager", "procurement_head", "finance", "mdm_steward"]
-STEP_LABELS = {"reporting_manager": "Reporting Manager", "procurement_head": "Procurement Head",
-               "finance": "Finance", "mdm_steward": "MDM Data Steward"}
+STEP_ROLES = ["hod", "procurement_head", "finance", "validator", "uploader"]
+# slot names as in the MDM tool workflow: CREATOR -> APPROVER -> APPROVER1 -> APPROVER2 -> VALIDATOR -> UPLOADER
+STEP_LABELS = {"hod": "Approver (HOD)", "procurement_head": "Approver1 (Procurement Head)",
+               "finance": "Approver2 (Finance)", "validator": "Validator (MDM)", "uploader": "Uploader (MDM)"}
 LAKH = 100_000
 
 
@@ -95,13 +96,13 @@ def load_rules() -> list[Rule]:
         permitted = not plain(r[3]).startswith("N/A")
         steps = []
         if permitted:
-            for n, (role, cell) in enumerate(zip(STEP_ROLES, r[3:7]), start=1):
+            for n, (role, cell) in enumerate(zip(STEP_ROLES, r[3:8]), start=1):
                 v = plain(cell).strip()
                 if v == "—":
                     continue
                 steps.append((n, role, v if role == "finance" else None))
-        nd = _delegation(r[7], [s[0] for s in steps]) if permitted else set()
-        rules.append(Rule(ct, _vendor_set(r[1]), lo, hi, permitted, steps, nd, i, plain(r[8])))
+        nd = _delegation(r[8], [s[0] for s in steps]) if permitted else set()
+        rules.append(Rule(ct, _vendor_set(r[1]), lo, hi, permitted, steps, nd, i, plain(r[9])))
     return rules
 
 

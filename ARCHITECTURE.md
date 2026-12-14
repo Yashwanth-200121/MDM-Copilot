@@ -6,19 +6,19 @@ before changing its consumers.
 
 ## 0. Goal and non-goals
 
-One chat window for vendor master data (SAP MDG-like, India) that does two things well:
+One chat window for vendor master data in the company's MDM tool (batches; India) that does two things well:
 
 1. **SOP Q&A** — "Which documents does a Maharashtra MSME service vendor need?", "Who approves a bank change above ₹50 L?",
    "Can I submit without a cancelled cheque?" Answers are grounded in the SOP corpus, cite document + section + table,
    and say "not covered by the SOPs" instead of guessing.
-2. **Request tracking** — "Where is CR-2026-004187?", "What's pending with me?", "Why was my request sent back?" rendered as a
+2. **Batch tracking** — "Where is batch 4187?", "What's missing in my draft?", "What's pending with me?", "Why was my request sent back?" rendered as a
    Flipkart-style timeline card, plus **Send reminder** / **Escalate** through a propose → preview → confirm card.
 
 Non-negotiable: **accuracy and latency together** (first token < 1.5 s, full SOP answer < 4 s, status card < 1.5 s).
 We get there with deterministic fast paths, parallel retrieval, streaming and caching — not by dropping quality steps.
 
 Out of scope (hackathon): pre-submission document checking (OCR/validation of uploaded proofs), customer master,
-languages other than English, real SAP/MDG integration, real SSO (Keycloak), SLA tracking (none exist today).
+languages other than English, real MDM-tool / SAP integration, real SSO (Keycloak), SLA tracking (none exist today).
 
 Deliberately **not** built: text-to-SQL, specialist sub-agents, a semantic layer, analytics/dashboards. The model never
 writes queries; every lookup is a curated, deterministic tool. Building blocks used: CopilotKit v2 frontend shell +
@@ -82,6 +82,10 @@ streamed token by token. Details in §6 and §7.
 Pure SQL (§5.3) → `status_timeline` UIBlock emitted immediately as a tool result (the card renders before any text).
 A one-line summary ("Pending with Procurement Head R. Iyer for 6 days; reminder sent yesterday.") comes from a template;
 luna rephrases only when the user asked a "why" question (rejection comment, delegation). Role scope enforced in SQL.
+For an open batch the **missing-items check** (`tracking/checklist.py`) runs alongside: the batch's attached documents
+and form fields are compared with the KG requirements for its change type and vendor type, and any gap is shown as a
+`missing_items` card plus one sentence ("as per the SOP you also need to upload …"). "What's missing?" / "is my draft
+complete?" routes to the check alone (intent `check`). No model involved.
 
 ### 2.4 Action path
 `propose_reminder(cr_id)` / `propose_escalation(cr_id, reason)` → eligibility checks → frozen pending action →
@@ -171,12 +175,14 @@ Only `status='effective'` documents are retrievable; superseded versions stay fo
 
 ### 4.2 Knowledge graph (Neo4j, curated from SOP tables)
 Small, exact and auditable; every fact has a `SOURCED_FROM` edge to the `TableRow` it came from. Nodes: ApprovalRule,
-ApprovalStep, Role, ChangeType, VendorType, DocRequirement, DocumentType, State. The relational sketch below is the logical shape.
+ApprovalStep, Role, ChangeType, VendorType, DocRequirement (creation: SOP-MDM-002 T5-1; changes: SOP-MDM-003 T4-2,
+vendor type '*'), FieldRequirement (SOP-MDM-010 T4-1: field, attribute group, mandatory/conditional per account group),
+DocumentType, State. The relational sketch below is the logical shape.
 ```sql
 kg_approval_rule(rule_id pk, change_type text,   -- create | bank_change | address_change | gst_change | block | unblock | ...
   vendor_type text,                               -- domestic_goods | domestic_service | msme | import | individual | one_time | '*'
   condition jsonb,                                -- {"amount_inr_gte": 5000000} / {"field": "bank"} / {} ; evaluated in code
-  step_order int, approver_role text,             -- requester | reporting_manager | procurement_head | finance | mdm_steward
+  step_order int, approver_role text,             -- hod | procurement_head | finance | validator | uploader
   mandatory bool, can_delegate bool,
   source_table_id text, source_row int, source_section_id text)
 kg_doc_requirement(req_id pk, change_type text, vendor_type text,
@@ -191,26 +197,27 @@ kg_role(code pk, name text, description text, source_section_id text)
 Built by `kg/extract.py` from `sop_table.rows` with column mappings declared per table (not by an LLM), then checked
 row-for-row against `data/sop_truth/*.yaml`. A mismatch fails ingestion.
 
-### 4.3 Mock MDG data (`mdg_*`)
+### 4.3 Mock MDM-tool data (`mdg_*`; a batch is an `mdg_change_request` row)
 ```sql
 mdg_user(user_id pk, name, email, role,          -- requester | approver | mdm_team
-  approver_roles text[],                          -- e.g. {reporting_manager} / {procurement_head} / {finance} / {mdm_steward}
+  approver_roles text[],                          -- e.g. {hod} / {procurement_head} / {finance} / {validator} / {uploader}
   manager_id fk, plant text, state_code text, department text, on_leave_from date, on_leave_to date)
 mdg_delegation(delegator_id, delegate_id, valid_from, valid_to, reason)
 mdg_vendor(vendor_code pk 'V1000234', name, vendor_type, state_code, gstin, pan, pan_masked,  -- PAN shown to non-MDM as XXXXX1234F
   msme_category, udyam_no, bank_account, bank_account_masked, ifsc, aadhaar_last4, status, block_reason)
   -- per SOP-MDM-008 Table 5-1: PAN/account stored in full, masked on display for requester/approver; Aadhaar last 4 only
-mdg_change_request(cr_id pk 'CR-2026-004187', cr_type,  -- create | change | block | unblock | extend (company code/purch. org)
+mdg_change_request(cr_id pk 'BATCH-2026-004187', master_entity 'VENDOR', company 'AIL', cr_type,  -- create | change | block | unblock | extend (company code/purch. org)
   change_fields text[],                            -- {bank} {address} {gst} ...
   vendor_code fk null, vendor_name, vendor_type, state_code,
   requester_id fk, created_at timestamptz, priority text,
-  status text,                                     -- draft | submitted | in_approval | sent_back | rejected | approved | activated | withdrawn
+  status text,                                     -- draft | submitted | in_approval ("In progress") | sent_back | rejected | closed | withdrawn
   current_step int, current_approver_id fk null, current_actor_is_delegate bool,
   last_action_at timestamptz, closed_at timestamptz null, amount_band text null, notes text)
 mdg_cr_step(cr_id fk, step_no int, step_role text, approver_id fk, acted_by_id fk null,  -- acted_by ≠ approver ⇒ delegated
   state text,                                      -- pending | approved | rejected | sent_back | skipped | waiting
   entered_at, acted_at null, comment text null)
-mdg_cr_document(cr_id fk, doc_type text, file_name text, status text)  -- metadata only, masked numbers
+mdg_cr_document(cr_id fk, doc_type, doc_name, uploaded_by, file_name, status)  -- metadata only; uploaded_by requester | mdm
+mdg_cr_field(cr_id fk, attribute_group, field, value)  -- creation form values (masked); blank = not filled in
 mdg_reminder(id pk, cr_id, step_no, sent_by, sent_to, sent_at, channel)  -- written only by action confirm
 mdg_escalation(id pk, cr_id, step_no, raised_by, escalated_to, reason, raised_at)
 notification_outbox(id pk, kind, to_user, subject, body, created_at)    -- demo "email"; nothing leaves the box
@@ -234,7 +241,8 @@ Tools never accept user/role arguments: scope comes from the run context.
 | `sop_search(query, filters?)` | sop | §6 retrieval; returns ranked passages with `source_id` S1..Sn | none |
 | `get_approval_chain(change_type, vendor_type?, amount_inr?, fields?)` | sop | KG rules → ordered steps + who can delegate + citations | none |
 | `get_required_documents(change_type, vendor_type, state?, msme?)` | sop | KG requirements → checklist (mandatory/conditional + footnotes) + citations | none |
-| `get_cr_status(cr_id)` | status | CR + steps + delegations + reminders → `status_timeline` | none |
+| `get_cr_status(cr_id)` | status | batch + steps + delegations + reminders → `status_timeline` | none |
+| `check_missing_items(cr_id)` | status | batch documents/fields vs KG requirements → `missing_items` | none |
 | `list_my_crs(filter?)` | status | requester: own; approver: pending with me (incl. as delegate); mdm_team: queue | none |
 | `search_crs(vendor_name?, vendor_code?, status?, state?)` | status | scoped search; ambiguous → `choice` block | none |
 | `propose_reminder(cr_id)` | action | eligibility → pending action → `action_preview` | none |
@@ -315,7 +323,7 @@ Rules (assumed, recorded in `docs/DECISIONS.md`; to be confirmed):
   when a delegation is active.
 - **Escalate**: CR pending at the same step ≥ `ESCALATE_AFTER_DAYS` (default 5 working days — there are no SLAs, so this is a
   configurable policy, not an SLA) and at least one reminder already sent for that step; goes to the current approver's
-  manager, and the MDM data steward is copied. Requester or MDM team only. Reason text required (≤ 300 chars, spotlighted).
+  manager, and the Validator lead is copied. Requester or MDM team only. Reason text required (≤ 300 chars, spotlighted).
 - Approvers cannot remind/escalate their own pending step.
 - Flow: tool proposes → `action` row frozen (CR id, step, recipients, message text, expiry 10 min) → `action_preview` card →
   `POST /api/actions/{id}/confirm` re-runs eligibility with the confirming user's scope → writes `mdg_reminder`/`mdg_escalation`
@@ -326,18 +334,24 @@ Rules (assumed, recorded in `docs/DECISIONS.md`; to be confirmed):
 ```json
 {"type":"sources","items":[{"id":"S1","doc_id":"SOP-MDM-005","doc_title":"Approval Matrix & DoA","version":"3.1",
   "section":"4.2 Bank detail changes","table":"Table 4-1","pages":"7–9","chunk_id":"...","snippet":"..."}]}
-{"type":"status_timeline","cr_id":"CR-2026-004187","title":"Bank details change — Shree Ganesh Traders (V1000234)",
-  "status":"in_approval","status_label":"Pending with Procurement Head","since_days":6,
-  "steps":[{"label":"Submitted","role":"requester","who":"A. Shah","state":"done","at":"2026-12-02T10:14:00+05:30"},
-           {"label":"Reporting manager","who":"P. Nair","acted_by":"K. Rao (delegate)","state":"done","at":"..."},
-           {"label":"Procurement head","who":"R. Iyer","state":"current","since":"..."},
-           {"label":"Finance","state":"upcoming"},{"label":"MDM data steward","state":"upcoming"}],
+{"type":"status_timeline","cr_id":"BATCH-2026-004187","title":"Bank details change — Shree Ganesh Traders (V1000234)",
+  "status":"in_approval","status_label":"In progress — with Approver1 (Procurement Head): R. Iyer","since_days":6,
+  "steps":[{"label":"Creator — submitted","role":"creator","who":"A. Shah","state":"done","at":"2026-12-02T10:14:00+05:30"},
+           {"label":"Approver (HOD)","who":"P. Nair","acted_by":"K. Rao (delegate)","state":"done","at":"..."},
+           {"label":"Approver1 (Procurement Head)","who":"R. Iyer","state":"current","since":"..."},
+           {"label":"Approver2 (Finance)","state":"upcoming"},{"label":"Validator (MDM)","state":"upcoming"},
+           {"label":"Uploader (MDM)","state":"upcoming"}],
   "events":[{"kind":"reminder","at":"...","by":"A. Shah"}],
   "sent_back":{"by":"...","at":"...","comment":"..."} ,
   "actions":[{"kind":"remind","enabled":true},{"kind":"escalate","enabled":false,"reason":"Available after 5 working days"}]}
 {"type":"cr_list","title":"Pending with you (7)","columns":[...],"rows":[...],"total_rows":7}
 {"type":"approval_chain","title":"Bank detail change — MSME vendor, > ₹50 L","steps":[{"role":"...","delegable":true,"note":"..."}],"citations":["S2"]}
 {"type":"doc_checklist","title":"New domestic service vendor — Maharashtra","items":[{"doc":"PAN","requirement":"mandatory","note":"","cite":"S1"}]}
+{"type":"missing_items","cr_id":"BATCH-2026-003888","complete":false,
+  "missing_docs":[{"doc":"Related-party / conflict-of-interest declaration (Annexure E)","source":"SOP-MDM-002 Table 5-1 row 21"}],
+  "problem_docs":[],"missing_fields":[{"group":"Communication","field":"Mobile number","source":"SOP-MDM-010 Table 4-1 row 14"}],
+  "to_check":[{"item":"Shops & Establishment registration","why":"..."}],"attached":["..."],
+  "sources":["SOP-MDM-002 Table 5-1","SOP-MDM-010 Table 4-1"]}
 {"type":"action_preview","action_id":"a_…","kind":"remind","cr_id":"...","to":["R. Iyer"],"cc":[],"message":"...","expires_at":"..."}
 {"type":"action_result","action_id":"a_…","ok":true,"text":"Reminder sent to R. Iyer at 14:32."}
 {"type":"choice","question":"Which vendor did you mean?","options":[{"id":"V1000234","label":"..."}]}
@@ -370,8 +384,9 @@ stepper on desktop / vertical on narrow, clickable `[Sn]` chips opening `SourceD
 ## 11. Configuration (`.env.example` lists all; secrets only in local `.env`, never committed)
 
 ```
-AZURE_OPENAI_ENDPOINT=  AZURE_OPENAI_API_KEY=  AZURE_OPENAI_API_VERSION=
-AZURE_DEPLOYMENT_FAST=luna        AZURE_DEPLOYMENT_STRONG=terra     AZURE_DEPLOYMENT_EMBED=text-embedding-3-large
+CHAT_API_KEY=  CHAT_ENDPOINT=  CHAT_API_VERSION=  CHAT_MODEL=luna  CHAT_MODEL_STRONG=   (chat: own key, GPT-6.2 luna)
+AZURE_OPENAI_ENDPOINT=  AZURE_OPENAI_API_KEY=  AZURE_OPENAI_API_VERSION=  AZURE_DEPLOYMENT_EMBED=text-embedding-3-large
+OPENAI_API_KEY=  OPENAI_EMBED_MODEL=text-embedding-3-large   (embeddings when Azure is not set)
 EMBED_DIMENSIONS=1024
 PG_DSN=postgresql://mdm:mdm@127.0.0.1:5433/mdm_copilot  QDRANT_URL=http://127.0.0.1:6333  NEO4J_URI=bolt://127.0.0.1:7687 NEO4J_PASSWORD=
 RERANKER_MODEL=BAAI/bge-reranker-v2-m3 (or a local folder)  RERANKER_DEVICE=auto  RERANKER_ALLOW_DOWNLOAD=false  RERANK_TIMEOUT_MS=600  RAG_MIN_SCORE=0.15
@@ -455,7 +470,7 @@ SOP-MDM-005 (v2.0) alongside v3.1, a footnote that reverses a cell's meaning, an
 
 Mock CRs (~250): seeded generator over ~40 users (requesters, approvers per role, MDM team, 2 on leave with delegates),
 ~180 vendors across 15 states and all vendor types; CR status mix ≈ 35 % in approval, 10 % sent back, 8 % rejected,
-40 % approved/activated, 7 % draft/withdrawn; ages 0–60 days; steps replayed from the KG chain; realistic comments
+40 % batch closed, 7 % draft/withdrawn; a few batches deliberately missing a document or field; ages 0–60 days; steps replayed from the KG chain; realistic comments
 (including two with injection-style text for security evals); a handful of CRs per demo persona for a scripted demo.
 
 ## 15. Build order (after this doc is approved)

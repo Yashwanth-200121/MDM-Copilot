@@ -1,6 +1,6 @@
 // UI blocks (ARCHITECTURE.md §9). All text is rendered as React text nodes — never as HTML.
 import { useState } from "react";
-import { AlertTriangle, BookOpen, Check, CheckCircle2, Circle, Clock, FileText, Info, Send, ShieldAlert, Undo2, X, XCircle } from "lucide-react";
+import { AlertTriangle, BookOpen, Check, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, Info, Send, ShieldAlert, Undo2, X, XCircle } from "lucide-react";
 import { backend } from "../lib/api";
 import { useApp } from "../lib/context";
 
@@ -18,6 +18,7 @@ export function Block({ ui }: { ui: Any }) {
     case "sources": return <Sources b={ui} />;
     case "approval_chain": return <ApprovalChain b={ui} />;
     case "doc_checklist": return <DocChecklist b={ui} />;
+    case "missing_items": return <MissingItems b={ui} />;
     case "action_preview": return <ActionPreview b={ui} />;
     case "action_result": return <ActionResult b={ui} />;
     case "choice": return <Choice b={ui} />;
@@ -47,13 +48,14 @@ const STATE_ICON: Record<string, React.ReactNode> = {
   done: <CheckCircle2 size={18} />, current: <Clock size={18} />, upcoming: <Circle size={18} />,
   sent_back: <Undo2 size={18} />, rejected: <XCircle size={18} />, skipped: <Circle size={18} />, withdrawn: <X size={18} />,
 };
-const STATUS_TONE: Record<string, string> = { in_approval: "amber", sent_back: "red", rejected: "red", activated: "green", approved: "green", draft: "grey", withdrawn: "grey" };
+const STATUS_TONE: Record<string, string> = { in_approval: "amber", submitted: "amber", sent_back: "red", rejected: "red", closed: "green", draft: "grey", withdrawn: "grey" };
+const STATUS_SHORT: Record<string, string> = { in_approval: "in progress", sent_back: "sent back", closed: "batch closed" };
 
 function StatusTimeline({ b }: { b: Any }) {
   const { send } = useApp();
   return (
     <Card icon={<FileText size={18} />} title={<>{b.cr_id} · {b.title}</>}
-      sub={<>{b.vendor_type}{b.state_code ? ` · ${b.state_code}` : ""}{b.spend_band ? ` · ${b.spend_band}` : ""} · raised by {b.requester} on {fmtDate(b.created_at)}</>}>
+      sub={<>{b.master ? `${b.master} · ` : ""}{b.vendor_type}{b.state_code ? ` · ${b.state_code}` : ""}{b.spend_band ? ` · ${b.spend_band}` : ""} · raised by {b.requester} on {fmtDate(b.created_at)}</>}>
       <div className={`pill ${STATUS_TONE[b.status] || ""}`}>
         {b.status_label}{b.since_working_days != null ? ` · ${b.since_working_days} working day${b.since_working_days === 1 ? "" : "s"}` : ""}
       </div>
@@ -103,7 +105,7 @@ function StatusTimeline({ b }: { b: Any }) {
   );
 }
 
-/* ---------------------------------------------------------------- CR list */
+/* ---------------------------------------------------------------- batch list */
 function CrList({ b }: { b: Any }) {
   const { send } = useApp();
   return (
@@ -111,12 +113,12 @@ function CrList({ b }: { b: Any }) {
       {b.rows.length === 0 ? <div className="muted">Nothing here.</div> : (
         <div className="table-wrap">
           <table className="tbl">
-            <thead><tr><th>CR</th><th>Type</th><th>Vendor</th><th>Status</th><th>With</th><th>Working days</th></tr></thead>
+            <thead><tr><th>Batch ID</th><th>Type</th><th>Vendor</th><th>Status</th><th>With</th><th>Working days</th></tr></thead>
             <tbody>
               {b.rows.map((r: Any) => (
                 <tr key={r.cr_id} onClick={() => send(`Where is ${r.cr_id}?`)} className="clickable">
                   <td className="mono">{r.cr_id}</td><td>{r.type}</td><td>{r.vendor}</td>
-                  <td><span className={`pill small ${STATUS_TONE[r.status] || ""}`}>{r.status.replace("_", " ")}</span></td>
+                  <td><span className={`pill small ${STATUS_TONE[r.status] || ""}`}>{STATUS_SHORT[r.status] || r.status.replace("_", " ")}</span></td>
                   <td>{r.with ? `${r.step} — ${r.with}` : ""}</td>
                   <td>{r.pending_working_days ?? ""}</td>
                 </tr>
@@ -155,7 +157,7 @@ function ApprovalChain({ b }: { b: Any }) {
     <Card icon={<CheckCircle2 size={18} />} title={b.title} sub={`${b.source}${b.cite ? ` [${b.cite}]` : ""}`}>
       {!b.permitted ? <div className="callout red"><XCircle size={16} /> Not permitted for this vendor type.</div> : (
         <ol className="chain">
-          <li className="chain-step first"><span>Requester submits</span></li>
+          <li className="chain-step first"><span>Creator submits</span></li>
           {b.steps.map((s: Any, i: number) => (
             <li key={i} className="chain-step">
               <span>{s.label}</span>
@@ -186,6 +188,50 @@ function DocChecklist({ b }: { b: Any }) {
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------- missing-items check */
+function MissingItems({ b }: { b: Any }) {
+  const n = b.missing_docs.length + b.problem_docs.length + b.missing_fields.length;
+  return (
+    <Card icon={<ClipboardCheck size={18} />} tone={n ? "warn" : ""}
+      title={n ? `${b.cr_id} · ${n} item${n === 1 ? "" : "s"} missing` : `${b.cr_id} · nothing missing`}
+      sub={`Checked against ${b.sources.join(", ")}`}>
+      {n === 0 && <div className="callout green"><CheckCircle2 size={16} /> All mandatory documents and fields are in, as per the SOP.</div>}
+      {(b.missing_docs.length > 0 || b.problem_docs.length > 0) && <div className="subhead">Documents to upload</div>}
+      <ul className="checklist">
+        {b.missing_docs.map((d: Any, i: number) => (
+          <li key={"d" + i}><span className="req mandatory">missing</span>
+            <div><div>{d.doc}</div>{d.note && <div className="footnote">{d.note}</div>}<div className="footnote">{d.source}</div></div></li>
+        ))}
+        {b.problem_docs.map((d: Any, i: number) => (
+          <li key={"p" + i}><span className="req mandatory">re-upload</span>
+            <div><div>{d.doc}</div><div className="footnote">{d.problem} · {d.source}</div></div></li>
+        ))}
+      </ul>
+      {b.missing_fields.length > 0 && <>
+        <div className="subhead">Fields to fill in</div>
+        <ul className="checklist">
+          {b.missing_fields.map((f: Any, i: number) => (
+            <li key={"f" + i}><span className="req mandatory">empty</span>
+              <div><div>{f.field} <span className="muted">· {f.group}</span></div><div className="footnote">{f.source}</div></div></li>
+          ))}
+        </ul>
+      </>}
+      {b.to_check?.length > 0 && (
+        <details className="to-check">
+          <summary>{b.to_check.length} conditional item{b.to_check.length === 1 ? "" : "s"} to confirm yourself</summary>
+          <ul className="checklist">
+            {b.to_check.map((t: Any, i: number) => (
+              <li key={"c" + i}><span className="req conditional">if applies</span>
+                <div><div>{t.item}</div>{t.why && <div className="footnote">{t.why}</div>}</div></li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {b.attached?.length > 0 && <div className="source-line">Attached: {b.attached.join(" · ")}</div>}
     </Card>
   );
 }

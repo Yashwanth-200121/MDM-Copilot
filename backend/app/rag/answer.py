@@ -8,14 +8,17 @@ from dataclasses import dataclass, field
 
 from app.guardrails.injection import CANARY, spotlight
 from app.kg import query as kgq
+from app.kg.extract import CHANGE_TYPES
+
+CHANGE_LABEL = {v: k for k, v in CHANGE_TYPES.items()}
 from app.rag.retrieve import Passage, Retrieval, retrieve
 from app.rag.synonyms import QueryInfo, analyse
 from app.stores import qdrant_store as qs
 
 APPROVAL_Q = re.compile(r"\b(approv\w*|sign[- ]?off|who (signs|needs to)|route|workflow|steps?|delegat\w*|matrix)\b", re.I)
 DOCS_Q = re.compile(r"\b(documents?|docs|paperwork|proofs?|checklist|attach\w*|required|need|mandatory|submit without)\b", re.I)
-ROLE_LABEL = {"reporting_manager": "Reporting Manager", "procurement_head": "Procurement Head", "finance": "Finance",
-              "mdm_steward": "MDM Data Steward"}
+ROLE_LABEL = {"hod": "Approver (HOD)", "procurement_head": "Approver1 (Procurement Head)", "finance": "Approver2 (Finance)",
+              "validator": "Validator (MDM)", "uploader": "Uploader (MDM)"}
 FACT_SOURCES_MAX = 3
 
 
@@ -42,6 +45,9 @@ def _kg(info: QueryInfo, q: str) -> dict:
     if DOCS_Q.search(q) and (("CREATE" in info.change_types) or not info.change_types) and info.vendor_types:
         out["docs"] = kgq.required_documents(info.vendor_types[0])
         out["docs_vt"] = info.vendor_types[0]
+    elif DOCS_Q.search(q) and info.change_types and info.change_types[0] != "CREATE":
+        out["docs"] = kgq.required_documents(None, info.change_types[0])     # SOP-MDM-003 Table 4-2
+        out["docs_ct"] = info.change_types[0]
     if info.states:
         st = kgq.state_info(info.states[0])
         if st:
@@ -104,17 +110,21 @@ async def run_sop(q: str, role: str, include_superseded: bool = False) -> SopRes
                              f"steps after submission: {chain}. Delegation: {r['delegation_text']}. Notes: {r['notes']}. "
                              + " ".join(f"Footnote [{f['mark']}]: {f['text']}" for f in r["footnotes"])
                              + (f" [{sid}]" if sid else ""))
-    if "docs" in kg:
-        vt_label = kgq.vendor_types().get(kg["docs_vt"], kg["docs_vt"])
-        sid_any = next((p.source_id for p in ret.passages if p.table_id and p.table_id.endswith("#T5-1")
-                        and p.doc_id == "SOP-MDM-002"), None)
+    if "docs" in kg and kg["docs"]:
+        change = "docs_ct" in kg
+        doc_id, tno = ("SOP-MDM-003", "4-2") if change else ("SOP-MDM-002", "5-1")
+        vt_label = None if change else kgq.vendor_types().get(kg["docs_vt"], kg["docs_vt"])
+        what = CHANGE_LABEL.get(kg["docs_ct"], kg["docs_ct"]).lower() if change else f"new {vt_label} vendor"
+        sid_any = next((p.source_id for p in ret.passages if p.table_id and p.table_id.endswith(f"#T{tno}")
+                        and p.doc_id == doc_id), None)
         items = [{"doc": d["document"], "requirement": d["requirement"], "note": d["notes"],
                   "footnotes": [f"[{f['mark']}] {f['text']}" for f in d["footnotes"]]}
                  for d in kg["docs"] if d["requirement"] != "not_applicable"]
-        res.blocks.append({"type": "doc_checklist", "title": f"New vendor documents — {vt_label}", "items": items,
-                           "source": "SOP-MDM-002 Table 5-1", "cite": sid_any})
+        title = f"Documents to attach — {what}" if change else f"New vendor documents — {vt_label}"
+        res.blocks.append({"type": "doc_checklist", "title": title, "items": items,
+                           "source": f"{doc_id} Table {tno}", "cite": sid_any})
         for it in items:
-            res.facts.append(f"Document for new {vt_label} vendor: {it['doc']} is {it['requirement']}"
+            res.facts.append(f"Document for {what}: {it['doc']} is {it['requirement']}"
                              + (f" ({'; '.join(it['footnotes'])})" if it["footnotes"] else "")
                              + (f" [{sid_any}]" if sid_any else ""))
     if "state" in kg:
@@ -139,7 +149,8 @@ def sources_block(ret: Retrieval) -> dict:
          "snippet": (p.content[:220] + "…") if len(p.content) > 220 else p.content} for p in ret.passages]}
 
 
-SYSTEM = f"""You are MDM Copilot, the assistant for Aranya Industries' vendor master data (SAP MDG) SOPs.
+SYSTEM = f"""You are MDM Copilot, the assistant for Aranya Industries' vendor master data SOPs. Requests are raised as
+batches in the MDM tool and flow Creator -> Approver (HOD) -> Approver1 -> Approver2 -> Validator -> Uploader (SAP).
 Answer ONLY from the KG FACTS and SOURCES given in the user turn. Rules:
 - Cite every claim with the source label in square brackets, e.g. [S2]. Use only labels that exist.
 - KG FACTS are exact extracts of SOP tables; prefer them for approval chains and document checklists.
@@ -197,5 +208,5 @@ def fallback_answer(res: SopResult) -> str:
         for p in res.retrieval.passages[:3]:
             txt = re.sub(r"\s+", " ", p.content)[:350]
             lines.append(f"- {txt} [{p.source_id}]")
-    lines.append("\n_(Answer composed without the language model: Azure OpenAI is not configured yet.)_")
+    lines.append("\n_(Answer composed without the language model: no chat API key (CHAT_API_KEY) is set yet.)_")
     return "\n".join(lines)

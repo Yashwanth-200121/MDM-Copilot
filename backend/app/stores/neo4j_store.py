@@ -138,7 +138,7 @@ def link_corpus() -> dict:
 def load_kg(kg: dict) -> dict:
     from app.kg.extract import CHANGE_TYPES, STEP_ROLES, VENDOR_TYPES
     run("MATCH (n) WHERE n:ApprovalRule OR n:ApprovalStep OR n:DocRequirement OR n:State OR n:ChangeType "
-        "OR n:VendorType OR n:Role OR n:DocumentType DETACH DELETE n")
+        "OR n:VendorType OR n:Role OR n:DocumentType OR n:FieldRequirement DETACH DELETE n")
     run("UNWIND $x AS c CREATE (:ChangeType {code:c.code, label:c.label})",
         x=[{"code": v, "label": k} for k, v in CHANGE_TYPES.items()])
     run("UNWIND $x AS v CREATE (:VendorType {code:v.code, label:v.label})",
@@ -175,11 +175,25 @@ def load_kg(kg: dict) -> dict:
                    source_table_id:r.source_table_id, source_row:r.source_row})
            CREATE (q)-[:OF_DOCUMENT]->(dt)
            WITH q, r
-           MATCH (v:VendorType {code:r.vendor_type}), (ct:ChangeType {code:r.change_type})
-           CREATE (q)-[:FOR_VENDOR]->(v), (q)-[:FOR_CHANGE]->(ct)
+           MATCH (ct:ChangeType {code:r.change_type}) CREATE (q)-[:FOR_CHANGE]->(ct)
+           WITH q, r
+           MATCH (v:VendorType) WHERE r.vendor_type = '*' OR v.code = r.vendor_type
+           CREATE (q)-[:FOR_VENDOR]->(v)
            WITH q, r
            OPTIONAL MATCH (row:TableRow {row_id: r.source_table_id + ':' + toString(r.source_row)})
            FOREACH (_ IN CASE WHEN row IS NULL THEN [] ELSE [1] END | CREATE (q)-[:SOURCED_FROM]->(row))""", reqs=reqs)
+    frs = [{**{k: v for k, v in r.items() if k != "footnotes"},
+            "footnotes_json": json.dumps(r["footnotes"], ensure_ascii=False)} for r in kg.get("field_requirements", [])]
+    run("""UNWIND $frs AS r
+           CREATE (f:FieldRequirement {req_id:r.req_id, attribute_group:r.attribute_group, field:r.field,
+                   sap_field:r.sap_field, format:r.format, account_group:r.account_group, requirement:r.requirement,
+                   cell_value:r.cell_value, footnotes_json:r.footnotes_json, source_table_id:r.source_table_id,
+                   source_row:r.source_row})
+           WITH f, r
+           UNWIND r.vendor_types AS vt MATCH (v:VendorType {code:vt}) CREATE (f)-[:FOR_VENDOR]->(v)
+           WITH DISTINCT f, r
+           OPTIONAL MATCH (row:TableRow {row_id: r.source_table_id + ':' + toString(r.source_row)})
+           FOREACH (_ IN CASE WHEN row IS NULL THEN [] ELSE [1] END | CREATE (f)-[:SOURCED_FROM]->(row))""", frs=frs)
     sts = [{**{k: v for k, v in r.items() if k != "footnotes"},
             "footnotes_json": json.dumps(r["footnotes"], ensure_ascii=False)} for r in kg["states"]]
     run("""UNWIND $sts AS s
@@ -190,8 +204,11 @@ def load_kg(kg: dict) -> dict:
     c = run("""MATCH (a:ApprovalRule) WITH count(a) AS rules
                MATCH (q:DocRequirement) WITH rules, count(q) AS reqs
                MATCH (s:State) WITH rules, reqs, count(s) AS states
-               OPTIONAL MATCH (x)-[:SOURCED_FROM]->(:TableRow) RETURN rules, reqs, states, count(x) AS sourced""")[0]
-    return {"approval_rules": c["rules"], "doc_requirements": c["reqs"], "states": c["states"], "sourced": c["sourced"]}
+               OPTIONAL MATCH (f:FieldRequirement) WITH rules, reqs, states, count(f) AS fields
+               OPTIONAL MATCH (x)-[:SOURCED_FROM]->(:TableRow)
+               RETURN rules, reqs, states, fields, count(x) AS sourced""")[0]
+    return {"approval_rules": c["rules"], "doc_requirements": c["reqs"], "field_requirements": c["fields"],
+            "states": c["states"], "sourced": c["sourced"]}
 
 
 def counts() -> dict:

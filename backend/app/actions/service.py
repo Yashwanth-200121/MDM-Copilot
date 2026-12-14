@@ -60,7 +60,7 @@ def check(scope: Scope, data: dict, kind: str) -> Eligibility:
     now = clock.now()
     e = Eligibility(kind, False, step_no=cr["current_step"])
     if cr["status"] != "in_approval" or not cr["current_holder_id"]:
-        e.reason = "Only a CR that is in approval with a current approver can be reminded or escalated."
+        e.reason = "Only a batch that is in progress with a current approver can be reminded or escalated."
         return e
     is_requester = cr["requester_id"] == scope.user_id
     if scope.user_id in (cr["current_holder_id"], cr["current_approver_id"]):
@@ -68,7 +68,7 @@ def check(scope: Scope, data: dict, kind: str) -> Eligibility:
         return e
     if kind == "remind":
         if not (is_requester or scope.role == "mdm_team"):
-            e.reason = "Only the requester of this CR or the MDM team can send a reminder."
+            e.reason = "Only the requester of this batch or the MDM team can send a reminder."
             return e
         step_reminders = [r for r in data["reminders"] if r["step_no"] == cr["current_step"]]
         last = max((r["sent_at"] for r in step_reminders), default=None)
@@ -84,7 +84,7 @@ def check(scope: Scope, data: dict, kind: str) -> Eligibility:
         return e
     # escalation
     if not (is_requester or scope.role == "mdm_team"):
-        e.reason = "Only the requester of this CR or the MDM team can escalate."
+        e.reason = "Only the requester of this batch or the MDM team can escalate."
         return e
     with connect() as conn:
         conn.row_factory = dict_row
@@ -110,7 +110,7 @@ def check(scope: Scope, data: dict, kind: str) -> Eligibility:
             if not mgr:
                 e.reason = "The current approver has no manager on record; contact the MDM team."
                 return e
-            lead = _title_user(conn, "%Data Steward lead%")
+            lead = _title_user(conn, "%Validator lead%")
             e.ok, e.level, e.to, e.cc = True, 1, [_pub(mgr)], [_pub(lead)] if lead else []
             return e
         if level == 2:
@@ -134,7 +134,7 @@ def _message(kind: str, cr: dict, e: Eligibility, sender: Scope, reason: str | N
     if kind == "remind":
         return (f"Reminder: {what} is waiting for your approval",
                 f"Hello {e.to[0]['name']},\n\n{what} has been pending with you at step "
-                f"'{cr['current_step_label']}'. Please review it in MDG.\n\nSent by {sender.name} via MDM Copilot.")
+                f"'{cr['current_step_label']}'. Please review it in the MDM tool (View Workflow Activities).\n\nSent by {sender.name} via MDM Copilot.")
     return (f"Escalation (level {e.level}): {what}",
             f"Hello {e.to[0]['name']},\n\n{what} has been pending at step '{cr['current_step_label']}'.\n"
             f"Reason: {reason}\n\nRaised by {sender.name} via MDM Copilot ({SOURCE}).")
@@ -188,7 +188,7 @@ def confirm(scope: Scope, action_id: str) -> dict:
         with connect() as conn:
             conn.execute("UPDATE action SET state='failed', result=%s WHERE action_id=%s",
                          (Jsonb({"reason": e.reason if e else "not visible"}), action_id))
-        return {"ok": False, "status": 409, "text": "Not sent: the CR changed since the preview. " + (e.reason if e else "")}
+        return {"ok": False, "status": 409, "text": "Not sent: the batch changed since the preview. " + (e.reason if e else "")}
     now = clock.now()
     with connect() as conn:
         if a["kind"] == "remind":

@@ -13,11 +13,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
+    # Chat LLM (GPT-6.2 luna) with its OWN key, kept apart from the embedding key so the vectors already in
+    # Qdrant/Neo4j keep using the same embedding provider. CHAT_ENDPOINT: an Azure OpenAI resource URL
+    # (https://<res>.openai.azure.com/) or any OpenAI-compatible base URL; blank = api.openai.com.
+    chat_api_key: SecretStr = SecretStr("")
+    chat_endpoint: str = ""
+    chat_api_version: str = "2025-04-01-preview"     # Azure only
+    chat_model: str = "luna"                         # deployment / model name for GPT-6.2 luna
+    chat_model_strong: str = ""                      # SOP answer synthesis; blank = chat_model
+
+    # Azure OpenAI: embeddings only (chat uses CHAT_* above).
     azure_openai_endpoint: str = ""
     azure_openai_api_key: SecretStr = SecretStr("")
     azure_openai_api_version: str = "2025-04-01-preview"
-    azure_deployment_fast: str = "luna"
-    azure_deployment_strong: str = "terra"
     azure_deployment_embed: str = "text-embedding-3-large"
     embed_dimensions: int = 1024
     # Direct OpenAI (platform.openai.com) for embeddings, used when Azure is not configured.
@@ -47,6 +55,15 @@ class Settings(BaseSettings):
 
     audit_dir: str = "./audit"
     log_level: str = "INFO"
+
+    @property
+    def chat_configured(self) -> bool:
+        return bool(self.chat_api_key.get_secret_value() and "<" not in self.chat_endpoint)
+
+    @property
+    def chat_is_azure(self) -> bool:
+        e = self.chat_endpoint.lower()
+        return ".azure.com" in e and "/openai/v1" not in e
 
     @property
     def azure_configured(self) -> bool:

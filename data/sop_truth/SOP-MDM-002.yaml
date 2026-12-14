@@ -15,7 +15,7 @@ approval:
   - {action: Reviewed by, name: Suresh Pillai, designation: Head – Indirect Tax, date: "2026-04-20"}
   - {action: Approved by, name: Meera Kulkarni, designation: Head – Master Data Management, date: "2026-04-24"}
 revision_history:
-  - {version: "3.0", date: "2023-02-01", author: R. Malhotra, change: Procedure moved to MDG workflow.}
+  - {version: "3.0", date: "2023-02-01", author: R. Malhotra, change: Procedure moved to the MDM tool workflow.}
   - {version: "4.0", date: "2025-04-01", author: R. Malhotra, change: Added One-time vendor and Government / PSU types; Udyam replaces Udyog Aadhaar.}
   - {version: "4.1", date: "2025-10-01", author: R. Malhotra, change: Masked Aadhaar only; full Aadhaar copies are no longer accepted.}
   - {version: "4.2", date: "2026-05-01", author: R. Malhotra, change: "Document matrix (Table 5-1) revised: MSME status declaration (Annexure D) mandatory for all domestic vendors; related-party declaration extended to one-time vendors."}
@@ -31,7 +31,7 @@ sections:
     title: Purpose
     blocks:
       - p: >-
-          To define how a new vendor is requested, documented, approved and activated in the vendor master so that every
+          To define how a new vendor is requested, documented, approved and created in the vendor master so that every
           vendor record is complete, compliant with Indian tax and MSME regulations, free of duplicates and supported by
           verifiable documents.
   - num: "2"
@@ -45,15 +45,15 @@ sections:
     title: Roles
     blocks:
       - p: >-
-          Roles and responsibilities (Requester, Reporting Manager, Procurement Head, Finance, MDM Data Steward) are
+          Roles and responsibilities (Requester, HOD, Procurement Head, Finance, MDM Validator) are
           defined in SOP-MDM-001 §5. Approval sequence and delegation are defined only in SOP-MDM-005.
   - num: "4"
     title: Vendor Types
     blocks:
-      - p: "Select the vendor type on the request form. The vendor type drives the MDG account group, the documents required (Table 5-1) and the approval route (SOP-MDM-005 Table 4-1)."
+      - p: "Select the vendor type on the request form. The vendor type drives the MDM tool account group, the documents required (Table 5-1) and the approval route (SOP-MDM-005 Table 4-1)."
       - table:
           id: "4-1"
-          caption: Vendor types and MDG account groups
+          caption: Vendor types and SAP account groups
           header: [[Vendor type, Account group, Number range, Use for]]
           widths: [1.4, 1.2, 0.9, 3.2]
           rows:
@@ -71,7 +71,7 @@ sections:
         title: Document matrix
         blocks:
           - p: >-
-              Table 5-1 lists the documents to be attached to a vendor creation CR. Legend: **M** = mandatory,
+              Table 5-1 lists the documents to be attached to a vendor creation batch. Legend: **M** = mandatory,
               **C** = conditional (see footnote or notes), **O** = optional, **—** = not applicable. State-specific
               requirements in SOP-MDM-006 Table 4-1 apply **in addition** to this table.
           - table:
@@ -91,7 +91,7 @@ sections:
                 - [GST non-registration declaration (Annexure C), C, C, C, C, "—", C, "—", "Only where the vendor is not registered under GST. Signed on letterhead, valid for the current financial year; must state aggregate turnover of the previous year."]
                 - [Udyam Registration Certificate, "—", "—", M, O, "—", "—", "—", "Udyam number format UDYAM-XX-00-0000000. Printout from the Udyam portal not older than 30 days. A proprietor with Udyam registration should be created as MSME."]
                 - [MSME status declaration (Annexure D), M, M, "—", M, "—", "—", "—", "Vendor declares that it is not registered under Udyam, or provides the Udyam number. Required so that MSMED Act payment rules can be applied correctly."]
-                - [Aadhaar of proprietor / individual — masked copy only, "—", "—", "C^(g)", M, "—", "C^(g)", "—", "First 8 digits must be masked (XXXX XXXX 1234). A CR with an unmasked Aadhaar copy is sent back and the file is deleted (SOP-MDM-008 §5)."]
+                - [Aadhaar of proprietor / individual — masked copy only, "—", "—", "C^(g)", M, "—", "C^(g)", "—", "First 8 digits must be masked (XXXX XXXX 1234). A batch with an unmasked Aadhaar copy is sent back and the file is deleted (SOP-MDM-008 §5)."]
                 - [Certificate of incorporation / partnership deed / LLP agreement, M, M, "C^(h)", "—", "—", "—", "—", "For companies: certificate of incorporation. For firms: registered partnership deed. For LLPs: LLP agreement and incorporation certificate."]
                 - [Cancelled cheque with printed name, M, M, M, M, "—", "—", M, "The cheque must show the vendor’s name and account number in print. If not printed, a bank confirmation letter (next row) is mandatory instead."]
                 - [Bank confirmation letter on bank letterhead, C, C, C, C, M, "—", C, "Signed and stamped by the branch manager, dated within 3 months, showing account holder name, account number and IFSC (domestic) or SWIFT/BIC and IBAN (import)."]
@@ -141,42 +141,42 @@ sections:
         title: Pre-checks by the requester
         blocks:
           - numbered:
-              - "Search the vendor master in MDG by PAN, GSTIN and name (Fiori app “Search Vendor”). If the vendor already exists, use an extension or change request (SOP-MDM-003) instead of a new vendor."
+              - "Search the vendor master in the MDM tool (User Workspace › View Data) by PAN, GSTIN and name. If the vendor already exists, use an extension or change request (SOP-MDM-003) instead of a new vendor."
               - "Confirm that the purchase need is approved and the expected annual spend is known."
               - "Collect the documents in Table 5-1 and SOP-MDM-006 Table 4-1 from the vendor."
               - "For MSME vendors, check the Udyam registration on the Udyam portal and note the category (Micro, Small or Medium)."
       - num: "6.2"
-        title: Raising the CR in MDG
+        title: Raising the batch in the MDM tool
         blocks:
           - numbered:
-              - "Open MDG › Vendor › Create Vendor (CR type ZV01) and select the vendor type."
-              - "Fill all mandatory fields as per SOP-MDM-010 Table 4-1. Tax numbers must be entered without spaces."
-              - "Attach the documents in the order of Table 5-1."
+              - "Open the MDM tool › Manage Master Data › Web Mode › Create Master Data (request type ZV01). Select company, Master Entity Type “Master”, Master Entity “VENDOR” and the attribute group, then select the vendor type. Bulk requests use Excel Mode with the MDM template (View Templates)."
+              - "Fill all mandatory fields as per SOP-MDM-010 Table 4-1 (fields marked * in the MDM tool). Tax numbers must be entered without spaces. Conditional fields (for example GSTIN, Udyam number) are not enforced by the form; check them against SOP-MDM-010 Table 4-1."
+              - "Attach the documents in the order of Table 5-1. A batch can be saved as a draft (View Drafts) until all documents are available."
               - "Enter the expected annual spend (₹) and the business justification."
-              - "Submit. MDG assigns a CR number (CR-YYYY-NNNNNN) and routes the CR as per SOP-MDM-005 Table 4-1."
+              - "Submit. The MDM tool assigns a batch ID (BATCH-YYYY-NNNNNN) and routes the batch as per SOP-MDM-005 Table 4-1."
       - num: "6.3"
         title: Duplicate check
         blocks:
           - p: >-
-              On submission, MDG runs the duplicate check rules of SOP-MDM-010 §5. A CR flagged as a potential
-              duplicate is held at the MDM Data Steward step until the steward confirms or rejects the match. Confirmed
+              On submission, the MDM tool runs the duplicate check rules of SOP-MDM-010 §5. A batch flagged as a potential
+              duplicate is held at the MDM Validator step until the validator confirms or rejects the match. Confirmed
               duplicates are rejected with reason code R03 (SOP-MDM-011 Table 4-1).
       - num: "6.4"
         title: Import / foreign vendors
         blocks:
           - bullets:
               - "Currency, Incoterms and the bank's SWIFT/BIC are mandatory."
-              - "TRC, Form 10F and the No-PE declaration are reviewed by the MDM Data Steward together with the Indirect Tax team before activation."
+              - "TRC, Form 10F and the No-PE declaration are reviewed by the MDM Validator together with the Indirect Tax team before the batch moves to the Uploader."
               - "Withholding tax code is set by the Tax team; requesters must not select it."
       - num: "6.5"
         title: Approval
         blocks:
           - p: >-
-              Approvals follow SOP-MDM-005 Table 4-1 strictly. The approver sees the CR in their MDG inbox and in the
-              MDM Copilot. Approvers check business need and documents; the MDM Data Steward performs the data-quality
-              review (§6.6) and activates the record.
+              Approvals follow SOP-MDM-005 Table 4-1 strictly. The approver sees the batch in View Workflow Activities list in the MDM tool and in the
+              MDM Copilot. Approvers check business need and documents; the MDM Validator performs the data-quality
+              review (§6.6) and the MDM Uploader creates the vendor in SAP.
       - num: "6.6"
-        title: MDM Data Steward review checklist
+        title: MDM Validator review checklist
         blocks:
           - numbered:
               - "PAN and GSTIN verified on the respective government portals; screenshots attached."
@@ -186,31 +186,31 @@ sections:
               - "Aadhaar copy is masked; no unnecessary personal data is attached."
               - "All mandatory fields complete and formatted as per SOP-MDM-010."
       - num: "6.7"
-        title: Activation and notification
+        title: Upload to SAP, batch closure and notification
         blocks:
           - p: >-
-              On approval by the MDM Data Steward the vendor is activated and the vendor code is e-mailed to the
-              requester. Purchase orders can be created immediately; payments to new bank details are released only after
+              After the MDM Validator approves, the MDM Uploader creates the vendor in SAP and closes the batch; the vendor
+              code is e-mailed to the requester. Purchase orders can be created immediately; payments to new bank details are released only after
               the cooling period in SOP-MDM-004 §7.
   - num: "7"
     title: Indicative Processing Times
     blocks:
       - p: >-
-          There are no contractual service levels for vendor creation. Under normal conditions a complete CR is
-          processed within 5–7 working days end to end. Requesters may send a reminder or escalate a CR that has been
+          There are no contractual service levels for vendor creation. Under normal conditions a complete batch is
+          processed within 5–7 working days end to end. Requesters may send a reminder or escalate a batch that has been
           pending with the same approver as described in SOP-MDM-011 §6.
   - num: "8"
     title: Emergency Creation
     blocks:
       - p: >-
           For plant breakdowns or statutory emergencies, the Plant Head may request emergency creation by e-mail to the
-          MDM team lead. MDM creates the vendor with posting block for payments only; the regular CR with all documents
+          MDM team lead. MDM creates the vendor with posting block for payments only; the regular batch with all documents
           and approvals must be completed within 5 working days, failing which the vendor is blocked (reason code B05,
           SOP-MDM-009).
   - num: "9"
     title: Records
     blocks:
-      - p: "All documents are stored with the CR in MDG and retained for 8 years after the vendor is blocked for deletion."
+      - p: "All documents are stored with the batch in the MDM tool and retained for 8 years after the vendor is blocked for deletion."
 annexures:
   - num: "Annexure A"
     title: Forms referred to in this procedure

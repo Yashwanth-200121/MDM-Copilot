@@ -1,5 +1,6 @@
-"""Azure OpenAI chat: luna (fast) and terra (strong). Thin async wrapper over the openai SDK — no framework in the
-hot path. When Azure is not configured, callers fall back to deterministic answers (`available()` is False)."""
+"""Chat LLM: GPT-6.2 luna, on its own key (CHAT_API_KEY), separate from the embedding key. Thin async wrapper over
+the openai SDK — no framework in the hot path. Works with an Azure OpenAI resource or an OpenAI-compatible endpoint.
+When no chat key is set, callers fall back to deterministic answers (`available()` is False)."""
 from __future__ import annotations
 
 import logging
@@ -13,20 +14,24 @@ _no_temperature: set[str] = set()      # deployments that reject `temperature` (
 
 
 def available() -> bool:
-    return get_settings().azure_configured
+    return get_settings().chat_configured
 
 
 @lru_cache
 def _client():
-    from openai import AsyncAzureOpenAI
     s = get_settings()
-    return AsyncAzureOpenAI(azure_endpoint=s.azure_openai_endpoint, api_key=s.azure_openai_api_key.get_secret_value(),
-                            api_version=s.azure_openai_api_version, max_retries=1, timeout=30)
+    key = s.chat_api_key.get_secret_value()
+    if s.chat_is_azure:
+        from openai import AsyncAzureOpenAI
+        return AsyncAzureOpenAI(azure_endpoint=s.chat_endpoint, api_key=key, api_version=s.chat_api_version,
+                                max_retries=1, timeout=30)
+    from openai import AsyncOpenAI
+    return AsyncOpenAI(api_key=key, base_url=s.chat_endpoint or None, max_retries=1, timeout=30)
 
 
 def deployment(kind: str) -> str:
     s = get_settings()
-    return s.azure_deployment_strong if kind == "strong" else s.azure_deployment_fast
+    return (s.chat_model_strong or s.chat_model) if kind == "strong" else s.chat_model
 
 
 def _kwargs(dep: str, max_tokens: int) -> dict:

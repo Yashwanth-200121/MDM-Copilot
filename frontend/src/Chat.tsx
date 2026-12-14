@@ -7,10 +7,10 @@ import { AppContext } from "./lib/context";
 import { Block } from "./blocks/Blocks";
 
 const SUGGESTIONS: Record<DevUser["role"], string[]> = {
-  requester: ["What's pending?", "Where is CR-2026-003872?", "Who approves a bank details change for an MSME vendor above ₹50 lakh?",
+  requester: ["What's pending?", "Where is batch 3872?", "Is anything missing in my draft?", "Who approves a bank details change for an MSME vendor above ₹50 lakh?",
     "Which documents does a new MSME vendor need?", "Can I submit a new vendor without a GST certificate?"],
   approver: ["What's pending with me?", "Can I delegate my approvals while on leave?", "Who approves a legal name change?"],
-  mdm_team: ["Show the MDM data steward queue", "What are the rejection reason codes?", "How must an unmasked Aadhaar copy be handled?"],
+  mdm_team: ["Show the MDM queue", "What are the rejection reason codes?", "How must an unmasked Aadhaar copy be handled?"],
 };
 
 type ToolProps = { name: string; status: string; result?: string };
@@ -62,7 +62,7 @@ export function Chat({ user }: { user: DevUser }) {
             agentId={AGENT_ID}
             className="chat-inner"
             labels={{
-              chatInputPlaceholder: "Ask about an SOP, or a change request (e.g. CR-2026-003872)…",
+              chatInputPlaceholder: "Ask about an SOP, or a batch (e.g. batch 3872)…",
               welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your change requests.`,
             } as never}
           />

@@ -1,6 +1,6 @@
 """Tiny AG-UI client for smoke tests and evals: signs scope headers like the Node runtime and prints the events.
 
-python -m tests.agui_client ananya.shah@aranya.example "Where is CR-2026-003872?"
+python -m tests.agui_client ananya.shah@aranya.example "Where is batch 3872?"
 """
 from __future__ import annotations
 

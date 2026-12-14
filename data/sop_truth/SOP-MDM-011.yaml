@@ -26,21 +26,21 @@ sections:
     title: Purpose
     blocks:
       - p: >-
-          To ensure that change requests that cannot be approved are returned or closed consistently with a clear
-          reason, that requesters can correct and resubmit quickly, and that CRs that are stuck with an approver are
+          To ensure that requests that cannot be approved are returned or closed consistently with a clear
+          reason, that requesters can correct and resubmit quickly, and that batches that are stuck with an approver are
           followed up in a fair and traceable way.
   - num: "2"
     title: Scope
     blocks:
-      - p: "All vendor master CRs in MDG at every approval step defined in SOP-MDM-005."
+      - p: "All vendor master batches in the MDM tool at every approval step defined in SOP-MDM-005."
   - num: "3"
     title: Send-back versus Rejection
     blocks:
       - bullets:
-          - "**Send back** when the CR can be fixed by the requester (missing or expired document, data entry error, unclear justification). The CR status becomes “Sent back” and the CR stays open."
-          - "**Reject** when the CR must not proceed at all (duplicate vendor, prohibited vendor, fraud indicators, request not justified). The CR status becomes “Rejected” and the CR is closed permanently."
+          - "**Send back** when the batch can be fixed by the requester (missing or expired document, data entry error, unclear justification). The batch status becomes “Sent back” and the batch stays open."
+          - "**Reject** when the batch must not proceed at all (duplicate vendor, prohibited vendor, fraud indicators, request not justified). The batch status becomes “Rejected” and the batch is closed permanently."
           - "Every send-back and rejection must carry a reason code from Table 4-1 and a free-text comment that tells the requester exactly what to do."
-          - "An approver must not reject a CR only because a document is missing; use send-back."
+          - "An approver must not reject a batch only because a document is missing; use send-back."
   - num: "4"
     title: Reason Codes
     blocks:
@@ -58,7 +58,7 @@ sections:
             - [R06, Unmasked Aadhaar attached, Send back, "Replace with a masked copy. The unmasked file is deleted by MDM (SOP-MDM-008 §6)."]
             - [R07, Bank name mismatch / penny-drop failed, Send back, "Provide a fresh bank confirmation letter (SOP-MDM-004 §5.1)."]
             - [R09, Business justification unclear, Send back, "Add expected spend and purpose of the vendor."]
-            - [R10, Wrong vendor type or change type, Send back, "Correct the vendor type / CR type. Note: resubmission restarts approval from step 1 (§5)."]
+            - [R10, Wrong vendor type or change type, Send back, "Correct the vendor type / batch type. Note: resubmission restarts approval from step 1 (§5)."]
             - [R03, Duplicate vendor, Reject, "Use the existing vendor code shown in the comment; raise an extension if needed."]
             - [R08, Fraud indicator / frozen account, Reject, "No action; AP Control and Internal Audit will contact the requester."]
             - [R11, Vendor on internal debarment list, Reject, "No action; contact Procurement Excellence."]
@@ -67,25 +67,25 @@ sections:
     title: Resubmission after Send-back
     blocks:
       - numbered:
-          - "The requester corrects the CR within 15 calendar days. CRs not resubmitted within 15 days are withdrawn automatically by MDG and must be raised again."
-          - "On resubmission the CR resumes at the approval step that sent it back; steps already approved are not repeated."
-          - "Exception: if bank details or the vendor type were changed during the correction, the CR restarts from step 1 of the approval route."
-          - "Each send-back is visible in the CR history; a CR sent back three times is reviewed by the MDM team lead before it can proceed."
+          - "The requester corrects the batch within 15 calendar days. batches not resubmitted within 15 days are withdrawn automatically by the MDM tool and must be raised again."
+          - "On resubmission the batch resumes at the approval step that sent it back; steps already approved are not repeated."
+          - "Exception: if bank details or the vendor type were changed during the correction, the batch restarts from step 1 of the approval route."
+          - "Each send-back is visible in the batch history; a batch sent back three times is reviewed by the MDM team lead before it can proceed."
   - num: "6"
     title: Reminders and Escalation
     blocks:
       - p: >-
-          There are no service-level agreements for vendor master approvals. To avoid CRs remaining idle, the following
-          follow-up rules apply. Reminders and escalations can be sent from MDG or the MDM Copilot; both are recorded
-          in the CR history.
+          There are no service-level agreements for vendor master approvals. To avoid batches remaining idle, the following
+          follow-up rules apply. Reminders and escalations can be sent from the MDM tool or the MDM Copilot; both are recorded
+          in the batch history.
       - table:
           id: "6-1"
           caption: Reminder and escalation rules
           header: [[Action, Who may send, When allowed, Sent to, Copy to]]
           widths: [1, 1.3, 2.2, 1.6, 1.2]
           rows:
-            - [Reminder, "Requester of the CR, or MDM team", "CR is in approval with the current approver; at most one reminder per approval step in any 24 hours.", "Current approver of the step (the delegate if a delegation is active)", "—"]
-            - [Escalation level 1, "Requester of the CR, or MDM team", "CR has been pending at the same step for at least 5 working days AND at least one reminder was sent for that step.", "Manager of the current approver", "MDM Data Steward lead"]
+            - [Reminder, "Requester of the batch, or MDM team", "Batch is in approval with the current approver; at most one reminder per approval step in any 24 hours.", "Current approver of the step (the delegate if a delegation is active)", "—"]
+            - [Escalation level 1, "Requester of the batch, or MDM team", "Batch has been pending at the same step for at least 5 working days AND at least one reminder was sent for that step.", "Manager of the current approver", "MDM Validator lead"]
             - [Escalation level 2, MDM team only, "Further 5 working days pending after level 1.", "Head – MDM", "Head – Procurement Excellence"]
       - bullets:
           - "An approver cannot send a reminder or escalation for a step that is pending with themselves."
@@ -95,9 +95,9 @@ sections:
     title: Withdrawal
     blocks:
       - p: >-
-          The requester may withdraw a CR at any time before the MDM Data Steward step. After that, only the MDM team can
-          withdraw it. Withdrawn CRs are closed with status “Withdrawn” and cannot be reopened.
+          The requester may withdraw a batch at any time before the MDM Validator step. After that, only the MDM team can
+          withdraw it. Withdrawn batches are closed with status “Withdrawn” and cannot be reopened.
   - num: "8"
     title: Records
     blocks:
-      - p: "Reason codes, comments, reminders and escalations are retained with the CR history for 8 years."
+      - p: "Reason codes, comments, reminders and escalations are retained with the batch history for 8 years."

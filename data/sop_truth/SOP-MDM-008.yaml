@@ -32,7 +32,7 @@ sections:
   - num: "2"
     title: Scope
     blocks:
-      - p: "All KYC documents attached to vendor CRs, for every vendor type. Applies to requesters, approvers, the MDM team, AP Control and the MDM Copilot."
+      - p: "All KYC documents attached to vendor batches, for every vendor type. Applies to requesters, approvers, the MDM team, AP Control and the MDM Copilot."
   - num: "3"
     title: Legal Basis
     blocks:
@@ -63,7 +63,7 @@ sections:
     title: Masking and Display Rules
     blocks:
       - p: >-
-          A full Aadhaar number must never be stored in MDG, attachments, e-mails, chat tools or spreadsheets. Only the
+          A full Aadhaar number must never be stored in the MDM tool, attachments, e-mails, chat tools or spreadsheets. Only the
           last 4 digits are kept in the vendor master (field ZZ_AADHAAR_L4). Table 5-1 defines how sensitive data
           elements are stored and shown to each role, including in the MDM Copilot.
       - table:
@@ -84,8 +84,8 @@ sections:
     title: Handling an Unmasked Aadhaar Copy
     blocks:
       - numbered:
-          - "Any approver or MDM Data Steward who finds an unmasked Aadhaar copy must send the CR back with reason code R06 (SOP-MDM-011 Table 4-1)."
-          - "The MDM Data Steward deletes the file from the CR attachment and from any e-mail within 1 working day and records the deletion in the CR history."
+          - "Any approver or MDM Validator who finds an unmasked Aadhaar copy must send the batch back with reason code R06 (SOP-MDM-011 Table 4-1)."
+          - "The MDM Validator deletes the file from the batch attachment and from any e-mail within 1 working day and records the deletion in the batch history."
           - "The requester obtains a masked copy from the vendor (the vendor can download a masked Aadhaar from the UIDAI portal)."
   - num: "7"
     title: Incidents

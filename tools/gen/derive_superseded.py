@@ -1,7 +1,7 @@
 """Derive the superseded SOP-MDM-005 v2.0 truth file from v3.1 (a deliberate retrieval trap).
 
 Differences in v2.0: Finance Controller / Procurement Head threshold ₹25 lakh (not ₹50 lakh), one-time vendor limit
-₹1 lakh (not ₹2 lakh), contact details change needs the Reporting Manager, no footnote d (PAN change), no §4.4 note.
+₹1 lakh (not ₹2 lakh), contact details change needs the HOD, no footnote d (PAN change), no §4.4 note.
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ def main():
             for r in t["rows"]:
                 if r[0] == "Contact details change":
                     r[3] = "Y"
-                    r[8] = "E-mail and phone changes are verified by the MDM Data Steward through a call-back."
+                    r[9] = "E-mail and phone changes are verified by the MDM Validator through a call-back."
             t["footnotes"] = [f for f in t["footnotes"] if f["mark"] != "d"]
     for s in doc["sections"]:
         for sub in s.get("sections", []) or []:

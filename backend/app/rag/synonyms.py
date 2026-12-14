@@ -36,7 +36,12 @@ SYNONYMS: list[tuple[str, str]] = [
     (r"\b(name change|rename|legal name)\b", "legal name change"),
     (r"\bpayment terms?\b", "payment terms"),
     (r"\b(extend|extension|company code|purchasing org)\b", "company code purchasing org extension"),
-    (r"\bcr\b", "change request"),
+    (r"\bcr\b", "batch request"),
+    (r"\bbatch(es)?\b", "batch request"),
+    (r"\b(hod|head of (the )?department|reporting manager|line manager)\b", "HOD approver"),
+    (r"\b(validat\w*|data steward|steward)\b", "MDM Validator"),
+    (r"\b(upload\w*|sap)\b", "MDM Uploader SAP"),
+    (r"\b(mandatory|required) fields?\b|\bfield dictionary\b|\battributes?\b", "field dictionary mandatory account group"),
 ]
 
 STATES = {

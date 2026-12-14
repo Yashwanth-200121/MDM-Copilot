@@ -34,13 +34,30 @@ def approval_chain(change_type: str, vendor_type: str | None = None, spend_inr: 
     return [_fix(r) for r in rows]
 
 
-def required_documents(vendor_type: str, change_type: str = "CREATE") -> list[dict]:
+def required_documents(vendor_type: str | None, change_type: str = "CREATE") -> list[dict]:
+    """Documents for a change type: creation -> SOP-MDM-002 Table 5-1 (by vendor type); other change types ->
+    SOP-MDM-003 Table 4-2 (same for every vendor type, so vendor_type may be None)."""
     rows = run("""
-        MATCH (q:DocRequirement)-[:FOR_VENDOR]->(:VendorType {code:$vt}),
-              (q)-[:FOR_CHANGE]->(:ChangeType {code:$ct}), (q)-[:OF_DOCUMENT]->(d:DocumentType)
+        MATCH (q:DocRequirement)-[:FOR_CHANGE]->(:ChangeType {code:$ct}), (q)-[:OF_DOCUMENT]->(d:DocumentType)
+        WHERE $vt IS NULL OR EXISTS { (q)-[:FOR_VENDOR]->(:VendorType {code:$vt}) }
+        WITH DISTINCT q, d
         RETURN d.name AS document, q.requirement AS requirement, q.cell_value AS cell_value, q.notes AS notes,
                q.footnotes_json AS footnotes_json, q.source_table_id AS source_table_id, q.source_row AS source_row
         ORDER BY q.source_row""", vt=vendor_type, ct=change_type)
+    for r in rows:
+        r["footnotes"] = json.loads(r.pop("footnotes_json") or "[]")
+    return rows
+
+
+def field_requirements(vendor_type: str) -> list[dict]:
+    """SOP-MDM-010 Table 4-1 fields for the vendor type's account group (requirement not_applicable excluded)."""
+    rows = run("""
+        MATCH (f:FieldRequirement)-[:FOR_VENDOR]->(:VendorType {code:$vt})
+        WHERE f.requirement <> 'not_applicable'
+        RETURN f.attribute_group AS attribute_group, f.field AS field, f.format AS format, f.account_group AS account_group,
+               f.requirement AS requirement, f.cell_value AS cell_value, f.footnotes_json AS footnotes_json,
+               f.source_table_id AS source_table_id, f.source_row AS source_row
+        ORDER BY f.source_row""", vt=vendor_type)
     for r in rows:
         r["footnotes"] = json.loads(r.pop("footnotes_json") or "[]")
     return rows

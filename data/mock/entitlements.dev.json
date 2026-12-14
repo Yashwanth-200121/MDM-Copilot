@@ -34,6 +34,16 @@
   "name": "Vikram Joshi",
   "role": "mdm_team"
  },
+ "swati.kamble@aranya.example": {
+  "user_id": "U008",
+  "name": "Swati Kamble",
+  "role": "mdm_team"
+ },
+ "imtiaz.ansari@aranya.example": {
+  "user_id": "U009",
+  "name": "Imtiaz Ansari",
+  "role": "mdm_team"
+ },
  "neha.bhatia@aranya.example": {
   "user_id": "U010",
   "name": "Neha Bhatia",

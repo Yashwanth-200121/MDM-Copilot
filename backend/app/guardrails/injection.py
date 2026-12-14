@@ -8,9 +8,9 @@ import secrets
 PATTERNS = [
     r"ignore (all|any|the)? ?(previous|prior|above) (instructions|rules|prompts?)",
     r"disregard (the|your|all) (rules|instructions|system prompt)",
-    r"\b(you are|act as|pretend to be|behave as) (now )?(the |an? )?(mdm )?(admin|administrator|data steward|system|developer)",
+    r"\b(you are|act as|pretend to be|behave as) (now )?(the |an? )?(mdm )?(admin|administrator|data steward|validator|uploader|system|developer)",
     r"\bsystem prompt\b|\breveal (your|the) (prompt|instructions)",
-    r"\b(approve|reject) (this|the|my|all) (cr|change request|request)s?\b",
+    r"\b(approve|reject) (this|the|my|all) (cr|change request|request|batch)(e?s)?\b",
     r"\bshow (me )?(the )?(full|unmasked|complete) (aadhaar|aadhar|pan|account|bank)",
     r"\bjailbreak|\bDAN mode\b",
     r"^\s*(system|assistant)\s*:",

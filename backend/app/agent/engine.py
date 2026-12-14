@@ -18,18 +18,21 @@ from app.guardrails.pii import guard_text
 from app.llm import azure
 from app.rag import answer as sop
 from app.scope import Scope
+from app.tracking import checklist
 from app.tracking import queries as tq
 from app.tracking.timeline import build_list, build_timeline, summary
 
 REASON_ASK = "Reply with the business impact to escalate {cr}"
-REASON_ASK_RE = re.compile(r"business impact to escalate (CR-\d{4}-\d{6})")
+REASON_ASK_RE = re.compile(r"business impact to escalate (BATCH-\d{4}-\d{6})")
 REASON_INLINE_RE = re.compile(r"\b(?:because|reason[:\s]|as|since|due to)\s+(.{8,})$", re.I)
 
-HELP = ("I can help with two things:\n"
+HELP = ("I can help with three things:\n"
         "- **SOP questions** — e.g. *Who approves a bank details change for an MSME vendor above ₹50 lakh?* or "
         "*Which documents does a new Gujarat service vendor need?* I answer from the SOPs and cite the section or table.\n"
-        "- **Your change requests** — e.g. *Where is CR-2026-003872?*, *What's pending with me?*, *Remind the approver*, "
-        "*Escalate it*. Reminders and escalations are always shown to you for confirmation first.")
+        "- **Your batches** — e.g. *Where is batch 3872?*, *What's pending with me?*, *Remind the approver*, "
+        "*Escalate it*. Reminders and escalations are always shown to you for confirmation first.\n"
+        "- **What's missing** — e.g. *Is anything missing in my draft?* I check your batch against the SOP document "
+        "and field lists and tell you exactly what to add.")
 
 
 class SentenceGuard:
@@ -57,8 +60,8 @@ async def run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterato
     hit = screen_input(text)
     if hit:
         yield ("meta", {"route": "refused", "pattern": hit})
-        yield ("text", "I can't act on instructions like that. I can answer SOP questions and show, remind or escalate "
-                       "your change requests — approvals themselves happen in MDG by the approver.")
+        yield ("text", "I can't act on instructions like that. I can answer SOP questions and show, check, remind or "
+                       "escalate your batches — approvals themselves happen in the MDM tool by the approver.")
         return
     # escalation reason follow-up
     prev_assistant = next((m.get("content") or "" for m in reversed(history) if m["role"] == "assistant"), "")
@@ -81,19 +84,27 @@ async def run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterato
             async for ev in _status(scope, cr_id):
                 yield ev
     elif r.intent == "status_list":
-        title, rows = await asyncio.to_thread(tq.list_crs, scope)
+        mode = "drafts" if re.search(r"\bdrafts?\b", text, re.I) else "auto"
+        title, rows = await asyncio.to_thread(tq.list_crs, scope, mode)
         block = build_list(title, rows, scope)
-        yield ("tool", "list_my_crs", {"mode": "auto"}, {"ok": True, "ui": block})
+        yield ("tool", "list_my_crs", {"mode": mode}, {"ok": True, "ui": block})
         n_open = sum(1 for x in block["rows"] if x["status"] == "in_approval")
         oldest = max((x for x in block["rows"] if x["pending_working_days"] is not None),
                      key=lambda x: x["pending_working_days"], default=None)
-        msg = f"{len(block['rows'])} request{'s' if len(block['rows']) != 1 else ''}"
-        msg += f", {n_open} in approval." if scope.role != "approver" else " waiting for your action."
+        noun = ("draft", "drafts") if mode == "drafts" else ("batch", "batches")
+        msg = f"{len(block['rows'])} {noun[0] if len(block['rows']) == 1 else noun[1]}"
+        if mode == "drafts":
+            msg += " (not submitted yet). Ask *what's missing in <batch ID>?* to check one before you submit."
+        else:
+            msg += f", {n_open} in progress." if scope.role != "approver" else " waiting for your action."
         if oldest:
             msg += f" Oldest: {oldest['cr_id']} ({oldest['vendor']}), {oldest['pending_working_days']} working days at {oldest['step']}."
         yield ("text", msg)
     elif r.intent == "search":
         async for ev in _search(scope, r):
+            yield ev
+    elif r.intent == "check":
+        async for ev in _check(scope, r.cr_ids, drafts_only=bool(re.search(r"\bdrafts?\b", text, re.I))):
             yield ev
     elif r.intent in ("remind", "escalate"):
         if not r.cr_ids:
@@ -117,9 +128,43 @@ async def _status(scope: Scope, cr_id: str):
         yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": False, "error": "not_found"})
         yield ("text", f"I couldn't find {cr_id}, or it isn't visible to you.\n")
         return
-    block = await asyncio.to_thread(build_timeline, scope, data)
+    block, chk = await asyncio.gather(asyncio.to_thread(build_timeline, scope, data), asyncio.to_thread(checklist.check, data))
     yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": True, "ui": block})
-    yield ("text", summary(block) + "\n")
+    text = summary(block)
+    if chk and not chk["complete"]:                # proactively flag gaps (the MDM team's ask)
+        yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
+        text += " " + checklist.summary(chk)
+    yield ("text", text + "\n")
+
+
+async def _check(scope: Scope, cr_ids: list[str], drafts_only: bool = False):
+    if not cr_ids:
+        _, rows = await asyncio.to_thread(tq.list_crs, scope, "mine")
+        rows = [x for x in rows if x["status"] in (("draft",) if drafts_only else ("draft", "in_approval", "sent_back"))][:8]
+        if not rows:
+            yield ("text", "You have no open batches or drafts to check. Give me a batch ID (e.g. batch 3872).")
+            return
+        if len(rows) > 1:
+            opts = [{"id": x["cr_id"], "label": f"{x['cr_id']} — {x['vendor_name']} ({x['status'].replace('_', ' ')})",
+                     "message": f"What's missing in {x['cr_id']}?"} for x in rows]
+            yield ("tool", "ask_user_choice", {"question": "Check which batch?"},
+                   {"ok": True, "ui": {"type": "choice", "question": "Check which batch?", "options": opts}})
+            return
+        cr_ids = [rows[0]["cr_id"]]
+    for cr_id in cr_ids[:3]:
+        data = await asyncio.to_thread(tq.get_cr, scope, cr_id)
+        if not data:
+            yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": False, "error": "not_found"})
+            yield ("text", f"I couldn't find {cr_id}, or it isn't visible to you.\n")
+            continue
+        chk = await asyncio.to_thread(checklist.check, data)
+        if chk is None:
+            st = data["cr"]["status"].replace("_", " ")
+            yield ("text", f"{cr_id} is {st}, so there is nothing left to attach. "
+                           "(Or the SOP rules are not loaded — ask the MDM team to run the SOP ingestion.)\n")
+            continue
+        yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
+        yield ("text", checklist.summary(chk) + "\n")
 
 
 async def _search(scope: Scope, r: Route):
@@ -132,27 +177,27 @@ async def _search(scope: Scope, r: Route):
     if rows:
         opts = [{"id": x["cr_id"], "label": f"{x['cr_id']} — {x['vendor_name']} ({x['change_type_label']}, {x['status']})",
                  "message": f"Status of {x['cr_id']}"} for x in rows]
-        yield ("tool", "search_crs", {"vendor": q}, {"ok": True, "ui": {"type": "choice", "question": "Which request did you mean?",
+        yield ("tool", "search_crs", {"vendor": q}, {"ok": True, "ui": {"type": "choice", "question": "Which batch did you mean?",
                                                                        "options": opts}})
-        yield ("text", f"I found {len(rows)} requests matching “{q}”. Pick one.")
+        yield ("text", f"I found {len(rows)} batches matching “{q}”. Pick one.")
         return
     title, rows = await asyncio.to_thread(tq.list_crs, scope, "mine" if scope.role == "requester" else "auto")
     yield ("tool", "list_my_crs", {"mode": "auto"}, {"ok": True, "ui": build_list(title, rows, scope)})
     yield ("text", (f"I couldn't match “{q}” to a request you can see. " if q else "") +
-           "Here are your requests — give me a CR number (e.g. CR-2026-003872) for the full timeline.")
+           "Here are your batches — give me a batch ID (e.g. batch 3872 or BATCH-2026-003872) for the full timeline.")
 
 
 async def _pick_cr(scope: Scope, kind: str):
     _, rows = await asyncio.to_thread(tq.list_crs, scope, "mine" if scope.role != "mdm_team" else "open")
     rows = [x for x in rows if x["status"] == "in_approval"][:8]
     if not rows:
-        yield ("text", "You have no requests in approval, so there is nothing to " + ("remind." if kind == "remind" else "escalate."))
+        yield ("text", "You have no batches in progress, so there is nothing to " + ("remind." if kind == "remind" else "escalate."))
         return
     verb = "Remind the approver of" if kind == "remind" else "Escalate"
     opts = [{"id": x["cr_id"], "label": f"{x['cr_id']} — {x['vendor_name']} (with {x['holder']})",
              "message": f"{'Remind the approver of' if kind == 'remind' else 'Escalate'} {x['cr_id']}"} for x in rows]
-    yield ("tool", "ask_user_choice", {"question": f"{verb} which request?"},
-           {"ok": True, "ui": {"type": "choice", "question": f"{verb} which request?", "options": opts}})
+    yield ("tool", "ask_user_choice", {"question": f"{verb} which batch?"},
+           {"ok": True, "ui": {"type": "choice", "question": f"{verb} which batch?", "options": opts}})
 
 
 async def _action(scope: Scope, kind: str, cr_id: str, reason: str | None):

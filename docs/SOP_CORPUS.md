@@ -11,7 +11,7 @@ data/sop_truth/*.yaml   ground truth: every document as structured YAML (section
         │  tools/gen/gen_sops.py  (render_pdf.py = reportlab, render_docx.py = python-docx)
         ▼
 data/sop_sources/*.pdf|docx   what the ingestion pipeline sees
-data/mock/*.json              tools/gen/gen_mock_crs.py — CR workflows replayed from SOP-MDM-005 Table 4-1
+data/mock/*.json              tools/gen/gen_mock_crs.py — batch workflows replayed from SOP-MDM-005 Table 4-1; attached documents and field values read from SOP-MDM-002/003/010, a few left out on purpose (SUMMARY.md lists them)
 ```
 
 Regenerate: `.venv-tools/Scripts/python tools/gen/derive_superseded.py` (run from `tools/gen`), then
@@ -27,15 +27,15 @@ letter, so parsers see e.g. `Md` or `M d` in a cell).
 |---|---|---|---|
 | SOP-MDM-001 v2.1 Vendor Master Data Governance Policy | DOCX | – | RACI table with two-level header (horizontal merges "Approvers", "Governance") |
 | SOP-MDM-002 v4.2 New Vendor Onboarding | PDF | 7 | **Table 5-1** document matrix, 21 rows × 9 cols, spans pp. 3–5 with repeated 2-row header; 12 footnotes; footnote **d reverses** the "M" for GST certificate |
-| SOP-MDM-003 v2.4 Change Request Procedure | DOCX | – | change-type table with vertically merged "Data area"; **Table 5-1 CR statuses** (used by status answers) |
+| SOP-MDM-003 v2.4 Change Request Procedure | DOCX | – | change-type table with vertically merged "Data area"; **Table 4-2 documents to attach by change type** (22 rows, merged change type; used by the missing-items check); **Table 5-1 batch statuses** (used by status answers) |
 | SOP-MDM-004 v3.0 Bank Details Change & Verification | PDF | 4 | evidence table with conditional footnotes; penny-drop thresholds; cooling period changed 3 → 2 days (note) |
-| SOP-MDM-005 v3.1 Approval Matrix & Delegation of Authority | PDF | 7 | **Table 4-1** approval matrix: 24 rows, vertically merged change type, 2-row header with 4-column span, rows allowed to split across a page, 5 footnotes (d = name change with new PAN is *not* a name change; e = non-delegable unblock) |
+| SOP-MDM-005 v3.1 Approval Matrix & Delegation of Authority | PDF | 7 | **Table 4-1** approval matrix: 24 rows, vertically merged change type, 2-row header with 5-column span (1. Approver (HOD), 2. Approver1 (Procurement Head), 3. Approver2 (Finance), 4. Validator (MDM), 5. Uploader (MDM)), rows allowed to split across a page, 5 footnotes (d = name change with new PAN is *not* a name change; e = non-delegable unblock) |
 | SOP-MDM-005 v2.0 (SUPERSEDED) | PDF | 7 | watermarked; ₹25 lakh / ₹1 lakh thresholds and RM step for contact changes — must not be used for current answers |
 | SOP-MDM-006 v2.3 GST & State-wise Requirements | PDF | 6 | **Table 4-1** 36 states/UTs × 7 cols over 3 pages, 2-row header, footnotes a–c; GSTIN structure table |
 | SOP-MDM-007 v2.0 MSME / Udyam Vendor Handling | DOCX | – | classification limits, 45/15-day rule, scenario table |
 | SOP-MDM-008 v1.2 KYC & Aadhaar Masking | DOCX | – | merged "Purpose" column; display rules by role (header span) — the source of the copilot's masking rules |
 | SOP-MDM-009 v1.5 Blocking & Reactivation | DOCX | – | block reason codes B01–B08 |
-| SOP-MDM-010 v2.0 Data Quality & Field Validation | PDF | 5 | **Table 4-1** field dictionary, 38 rows, merged "Section" column that continues across pages, regexes, 5-column header span |
+| SOP-MDM-010 v2.0 Data Quality & Field Validation | PDF | 5 | **Table 4-1** field dictionary, 38 rows, merged "Section" column (= attribute group in the MDM tool) that continues across pages; mandatory-by-account-group columns feed the missing-items check; regexes, 5-column header span |
 | SOP-MDM-011 v1.3 Rejection, Send-back & Escalation | DOCX | – | reason codes R01–R12 (out of order, merged Action column); **Table 6-1** reminder/escalation rules (drives the actions) |
 | WI-MDM-012 v1.4 Requester Quick Guide & FAQ | PDF | 4 | paraphrases the SOPs with cross-references — tests that answers cite the SOP, not only the FAQ |
 
