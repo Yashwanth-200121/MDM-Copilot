@@ -1,81 +1,330 @@
 # MDM Copilot
 
-Chat over vendor-master SOPs and change-request status (hackathon). Design: [ARCHITECTURE.md](ARCHITECTURE.md),
-decisions: [docs/DECISIONS.md](docs/DECISIONS.md), corpus: [docs/SOP_CORPUS.md](docs/SOP_CORPUS.md).
+A chat assistant for **vendor master data management (MDM)**. In one chat window it answers questions about vendor
+SOPs, with citations, and tracks vendor change requests (CRs) through their approval workflow.
+
+All company names, people, vendors and numbers in this repo are fictional ("Aranya Industries Ltd.", `aranya.example`).
+
+- Design and contracts: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Decisions and assumptions: [docs/DECISIONS.md](docs/DECISIONS.md)
+- What each SOP contains: [docs/SOP_CORPUS.md](docs/SOP_CORPUS.md)
+
+---
+
+## 1. The problem
+
+In a large company, creating or changing a vendor (new supplier, bank details, GST/MSME status, address and so on)
+goes through an SAP MDG-style workflow. It is governed by a dozen SOPs and work instructions. Today:
+
+- **Requesters can't find the rules.** "Which documents does a Maharashtra MSME service vendor need?" or "Who approves
+  a bank change above ₹50 lakh?" means searching long PDFs/DOCX. The answer is usually in a table row with a footnote,
+  or in a cross-reference to another SOP, so requests are often submitted wrong and sent back.
+- **Nobody knows where a request is.** "Where is CR-2026-003872?" means opening the MDG inbox or e-mailing the MDM team.
+  Approvers lose track of what is waiting on them, and requesters don't know when they may send a reminder or escalate.
+- **Generic chatbots are not good enough.** They guess when the SOPs are silent, they flatten tables, and they can't
+  see workflow status. They also don't respect who may see which request.
+
+## 2. What MDM Copilot does
+
+1. **SOP Q&A, grounded and cited.** Answers come only from the SOP corpus. They cite document, section and table, and
+   show the exact source passage in a drawer. Structured questions are answered exactly from a knowledge graph
+   built from the SOP tables, shown as an approval-chain card or a document checklist. When the SOPs don't cover a
+   question, it says "not covered" instead of guessing.
+2. **Request tracking.** It shows a timeline card with each approval step, who holds the request, and how long it
+   has been waiting. It also handles "what's pending with me?", "my requests" and the MDM queue, all scoped to the user's
+   role.
+3. **Safe actions.** **Send reminder** and **Escalate** follow propose → preview → confirm. The eligibility rules come
+   from SOP-MDM-011: a 24 h reminder cooldown; escalation only after 5 working days and one reminder; delegates and
+   approvers on leave are handled. The confirm step re-checks everything and never involves the LLM.
+4. **Guardrails.** It screens messages for prompt injection, spotlights the SOP text, and checks a canary. It masks
+   Aadhaar, PAN and account numbers. The role scope is HMAC-signed, and every turn is written to an audit log.
+
+Speed targets: status card < 1.5 s; full SOP answer < 4 s. Warm turns measured 25–220 ms server-side without the LLM.
+
+## 3. Architecture
 
 ```
-frontend  Vite React + CopilotKit v2          :5175   role switcher, chat, cards, source drawer
-runtime   Node + @copilotkit/runtime v2        :4200   dev identity -> signed scope, AG-UI + REST proxy
-backend   FastAPI (AG-UI /agent, REST /api)   :8200   router -> status / SOP / action paths
-Qdrant    SOP chunks, BM25 + dense, RRF        :6333   (dashboard http://localhost:6333/dashboard)
-Neo4j     SOP graph + knowledge graph          :7474   (browser; bolt :7687, neo4j / mdm-copilot-dev)
-Postgres  mock MDG data, actions, cache        :5433
+Browser ──> frontend   Vite + React + CopilotKit v2                     :5175  role switcher, chat, cards, source drawer
+        ──> runtime    Node + @copilotkit/runtime v2                    :4200  dev identity -> HMAC-signed scope, proxy
+              ──> backend  FastAPI, AG-UI endpoint POST /agent          :8200  router -> status | SOP | action paths
+                     ├─> Qdrant    SOP chunks: dense (1024-d) + BM25 sparse, fused with RRF       :6333
+                     ├─> Neo4j     SOP structure graph + knowledge graph (approval rules, docs)    :7687 / :7474
+                     ├─> Postgres  mock MDG data (users, vendors, CRs, steps), actions, caches     :5433
+                     ├─> Azure OpenAI  chat (fast + strong deployments) and embeddings  (optional)
+                     └─> reranker  bge-reranker-v2-m3 on local GPU/CPU                  (optional)
+
+ingest CLI:  data/sop_sources/*.pdf|docx ─ parse ─ verify against data/sop_truth ─ chunk ─> Qdrant
+                                                                      structure, cross-refs, KG ─> Neo4j
 ```
 
-## Run (Windows, from the repo root)
+**One chat turn:**
 
-One-time setup (Python 3.12 via uv; `--system-certs` because of corporate TLS inspection):
+1. The input guard screens the message.
+2. A rules-first router (regex and keywords, < 5 ms) picks one path:
+   - **Status path:** role-scoped SQL produces the timeline card immediately, followed by a one-line summary.
+   - **SOP path:** hybrid search (Qdrant) and knowledge-graph lookup (Neo4j) run in parallel, then optional rerank,
+     then cross-reference expansion. The answer is streamed with `[S1]` citations and checked for citations and numbers.
+   - **Action path:** an eligibility check produces a preview card; the user confirms over REST.
+3. The output guard releases text sentence by sentence.
+
+The backend streams AG-UI events: tool call → card → text. The frontend renders each card from its `ui` block.
+
+**Tech stack:** Python 3.12, FastAPI, qdrant-client, neo4j driver, psycopg 3; Node 20, CopilotKit runtime v2, AG-UI;
+React 18 and Vite; Docker for Postgres 16, Qdrant 1.13 and Neo4j 5.26. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+**Works without an LLM key.** Without Azure OpenAI, status cards, lists, reminders/escalations and the knowledge-graph
+cards work fully. SOP answers are then built from the KG facts and the top keyword-search passages, and are labelled
+as such. Add Azure settings later to get dense search and written answers.
+
+### Repository layout
+
+```
+backend/      FastAPI app (app/), Postgres migrations (db/), tests (tests/)
+runtime/      CopilotKit Node runtime (server.mjs)
+frontend/     React UI (src/)
+data/         sop_sources/ (13 SOP PDFs/DOCX), sop_truth/ (YAML ground truth), mock/ (users, vendors, CRs)
+tools/gen/    generators for the SOP corpus and mock data
+docs/         decisions and SOP corpus description
+```
+
+---
+
+## 4. Run it locally
+
+### 4.1 Prerequisites
+
+| Tool | Version | Check |
+|---|---|---|
+| Git | any | `git --version` |
+| Docker Desktop (or Docker Engine + Compose v2) | recent | `docker compose version` |
+| Python | **3.12** (3.13+ is not supported by some wheels) | `python --version` or `uv python list` |
+| [uv](https://docs.astral.sh/uv/) (recommended) or pip | any | `uv --version` |
+| Node.js | **20+** | `node --version` |
+
+Free ports: 5175, 4200, 8200 (app); 5433, 6333, 6334, 7474, 7687 (databases). About 3 GB RAM for the containers.
+
+### 4.2 Get the code
+
+```powershell
+git clone https://github.com/Yashwanth-200121/MDM-Copilot.git
+```
+
+```powershell
+cd MDM-Copilot
+```
+
+```powershell
+git checkout yashwanth/13122026/initalversion
+```
+
+### 4.3 Start the databases
 
 ```powershell
 docker compose -f docker-compose.dev.yml up -d
-cd backend; uv venv --python 3.12 .venv; uv pip install --system-certs -p .venv -e ".[dev]"; cd ..
-cd runtime; npm install; cd ..
-cd frontend; npm install; cd ..
-copy .env.example .env    # then fill in the Azure OpenAI values yourself (never commit .env)
 ```
-
-Load data (idempotent):
 
 ```powershell
-cd backend; .venv\Scripts\python -m app.db.seed_mock; .venv\Scripts\python -m app.rag.ingest.run; cd ..
+docker compose -f docker-compose.dev.yml ps
 ```
 
-Start the three processes (three terminals):
+Wait until Postgres and Neo4j show `healthy` (Neo4j takes 20–40 s on first start).
+
+### 4.4 Configure
+
+Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+macOS / Linux:
+
+```bash
+cp .env.example .env
+```
+
+The defaults in `.env` already match `docker-compose.dev.yml`. Leave the Azure values empty for now (see §5).
+**Never commit `.env`**; it is in `.gitignore`.
+
+### 4.5 Install the backend
+
+With uv (recommended):
+
+```powershell
+cd backend
+```
+
+```powershell
+uv venv --python 3.12 .venv
+```
+
+```powershell
+uv pip install -p .venv -e ".[dev]"
+```
+
+Without uv, use a Python 3.12 interpreter:
+
+```powershell
+py -3.12 -m venv .venv; .venv\Scripts\python -m pip install -e ".[dev]"
+```
+
+```bash
+python3.12 -m venv .venv && .venv/bin/python -m pip install -e ".[dev]"
+```
+
+> Behind a corporate proxy that inspects TLS, add `--system-certs` to `uv pip install` (or `--native-tls` on older uv).
+
+### 4.6 Load the data (from `backend/`; safe to re-run)
+
+The first command creates the Postgres tables and loads the mock MDG data. The second parses the 13 SOPs, checks
+every table cell against the YAML ground truth, then loads Qdrant and Neo4j. It takes about 1–2 minutes.
+
+Windows:
+
+```powershell
+.venv\Scripts\python -m app.db.seed_mock
+```
+
+```powershell
+.venv\Scripts\python -m app.rag.ingest.run
+```
+
+macOS / Linux:
+
+```bash
+.venv/bin/python -m app.db.seed_mock && .venv/bin/python -m app.rag.ingest.run
+```
+
+The ingest should end with a summary: ~490 chunks in Qdrant, 24 approval rules / 147 document requirements / 36
+states in Neo4j.
+
+### 4.7 Install the runtime and frontend
+
+```powershell
+cd ..\runtime; npm install; cd ..\frontend; npm install; cd ..
+```
+
+(macOS / Linux: `cd ../runtime && npm install && cd ../frontend && npm install && cd ..`)
+
+### 4.8 Start the app (three terminals, from the repo root)
+
+Terminal 1, backend (Windows; on macOS / Linux use `.venv/bin/python`):
 
 ```powershell
 cd backend; .venv\Scripts\python -m uvicorn app.main:app --port 8200
 ```
 
+Terminal 2, runtime:
+
 ```powershell
-cd runtime; node server.mjs
+cd runtime; npm start
 ```
+
+Terminal 3, frontend:
 
 ```powershell
 cd frontend; npx vite --port 5175
 ```
 
-Open http://localhost:5175 and pick a persona in "Signed in as" (Ananya Shah = requester, Rahul Iyer = approver,
-Kavita Deshmukh = MDM team).
+Open **http://localhost:5175**.
 
-## Azure OpenAI (later)
+### 4.9 Check it works
 
-Put `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_API_VERSION` and the deployment names
-(`AZURE_DEPLOYMENT_FAST`, `AZURE_DEPLOYMENT_STRONG`, `AZURE_DEPLOYMENT_EMBED`) in `.env`, restart the backend, then add
-dense vectors to Qdrant:
+- http://localhost:8200/api/health shows `status: ok`, Qdrant chunk count, Neo4j rule count, LLM and reranker status.
+- http://localhost:4200/healthz returns `status: ok` and the backend URL.
+- Optional database UIs: Qdrant http://localhost:6333/dashboard; Neo4j http://localhost:7474, user `neo4j`, password
+  `mdm-copilot-dev`.
 
-```powershell
-cd backend; .venv\Scripts\python -m app.rag.ingest.run --embed-only
+### 4.10 Try the demo
+
+Use **"Signed in as"** at the top to switch persona (dev login; roles come from `data/mock/entitlements.dev.json`):
+
+| Persona | Role | Try |
+|---|---|---|
+| Ananya Shah | requester | "Where is CR-2026-003872?" → timeline → **Send reminder** → Confirm; "Escalate it" |
+| Rahul Iyer | approver | "What's pending with me?", "Can I delegate my approvals while on leave?" |
+| Kavita Deshmukh | MDM team | "Show the MDM data steward queue", "How must an unmasked Aadhaar copy be handled?" |
+
+SOP questions to try:
+- "Who approves a bank details change for an MSME vendor above ₹50 lakh?" (approval-chain card)
+- "Which documents does a new MSME vendor need?" (checklist with footnote conditions)
+- "Can I submit a new vendor without a GST certificate?"
+- "What is the canteen menu?" (should answer *not covered*)
+
+Click a citation chip to open the exact source passage. Reminders and escalations you confirm are written to the local
+mock DB. Reset everything with `python -m app.db.seed_mock`.
+
+---
+
+## 5. Azure OpenAI (optional, recommended)
+
+Fill in `.env`:
+
+```
+AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com/
+AZURE_OPENAI_API_KEY=<your key>
+AZURE_OPENAI_API_VERSION=2025-04-01-preview
+AZURE_DEPLOYMENT_FAST=<fast chat deployment>
+AZURE_DEPLOYMENT_STRONG=<strong chat deployment>
+AZURE_DEPLOYMENT_EMBED=<embedding deployment, e.g. text-embedding-3-large>
+EMBED_DIMENSIONS=1024
 ```
 
-Until then: status cards, lists, reminders/escalations and the knowledge-graph cards work fully; SOP answers are
-composed from KG facts and the top passages (keyword search only), clearly labelled.
-
-## Reranker (optional)
-
-`bge-reranker-v2-m3` runs on the local GPU when available (`uv pip install --system-certs -p .venv torch --index-url
-https://download.pytorch.org/whl/cu128` and `transformers`). huggingface.co is blocked on the corporate network, so copy
-the model folder from another machine and set `RERANKER_MODEL=C:\path\to\bge-reranker-v2-m3`. Without it, search keeps
-Qdrant's fused ranking. `GET /api/health` shows the reranker status.
-
-## Tests
+Restart the backend, then add dense vectors to the already-loaded chunks (from `backend/`):
 
 ```powershell
-cd backend; .venv\Scripts\python -m pytest -q
+.venv\Scripts\python -m app.rag.ingest.run --embed-only
 ```
+
+## 6. Reranker (optional)
+
+`bge-reranker-v2-m3` improves passage ordering. Install the extras, then let the model download once, or point to a
+local copy:
 
 ```powershell
-cd runtime; node test-scope.mjs
+uv pip install -p .venv -e ".[rerank]"
 ```
 
-Smoke a single turn without the UI: `.venv\Scripts\python -m tests.agui_client ananya.shah@aranya.example "Where is CR-2026-003872?"`.
-Reminders confirmed in the demo are written to the local DB; `python -m app.db.seed_mock` resets the mock data.
+Then set `RERANKER_ALLOW_DOWNLOAD=true` in `.env`, or set `RERANKER_MODEL=C:\path\to\bge-reranker-v2-m3`, and restart
+the backend. It uses the GPU when one is available (for CUDA builds of torch see https://pytorch.org). Without the
+reranker, search keeps Qdrant's fused ranking.
+
+## 7. Tests
+
+From `backend/`:
+
+```powershell
+.venv\Scripts\python -m pytest -q
+```
+
+From `runtime/`:
+
+```powershell
+npm test
+```
+
+From `frontend/`:
+
+```powershell
+npm run typecheck
+```
+
+The backend tests need the databases running and the data loaded (§4.6). To run one chat turn without the UI
+(backend running, from `backend/`):
+
+```powershell
+.venv\Scripts\python -m tests.agui_client ananya.shah@aranya.example "Where is CR-2026-003872?"
+```
+
+## 8. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `uv`/`pip` SSL errors | Corporate TLS inspection: `uv pip install --system-certs ...`, or set `PIP_CERT` / `SSL_CERT_FILE` to your CA bundle |
+| Slow DB calls or timeouts on Windows | Keep `127.0.0.1` (not `localhost`) in `.env`; IPv6 fallback adds seconds |
+| Unicode errors in the console | Set `PYTHONIOENCODING=utf-8` before running Python |
+| Neo4j auth error | The password is set on first container start; to reset, run `docker compose -f docker-compose.dev.yml down -v` (deletes all DB data), then repeat §4.3 and §4.6 |
+| Port already in use | Stop the other process, or change the port in `docker-compose.dev.yml` and `.env` |
+| SOP answers say "composed without the language model" | Expected without Azure settings (§5) |
+| Reranker shows `unavailable` in `/api/health` | Optional; see §6 |
+| Python 3.13/3.14 install errors | Use Python 3.12 (`uv venv --python 3.12` downloads it) |
