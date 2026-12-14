@@ -6,6 +6,7 @@ Corpus structure
   (:Section)-[:HAS_TABLE]->(:Table)-[:HAS_ROW]->(:TableRow)-[:CITES_FOOTNOTE]->(:Footnote)<-[:HAS_FOOTNOTE]-(:Table)
   (:Chunk {chunk_id, kind})-[:FROM_SECTION]->(:Section), (:Chunk)-[:FROM_TABLE]->(:Table)
   (:Section)-[:REFERENCES {to_ref, label}]->(:Section|:Table) cross-references, resolved to the effective version
+  (:Section {xrefs_json}) the raw cross-references of a section, kept so link_corpus() can be re-run
 Knowledge graph (curated from verified tables, every fact -[:SOURCED_FROM]->(:TableRow) for citations)
   (:ApprovalRule)-[:FOR_CHANGE]->(:ChangeType), -[:FOR_VENDOR]->(:VendorType), -[:HAS_STEP]->(:ApprovalStep)-[:PERFORMED_BY]->(:Role)
   (:DocRequirement)-[:FOR_VENDOR]->(:VendorType), -[:FOR_CHANGE]->(:ChangeType), -[:OF_DOCUMENT]->(:DocumentType)
@@ -99,10 +100,13 @@ def load_document(rows) -> None:
            FOREACH (_ IN CASE WHEN t IS NULL THEN [] ELSE [1] END | MERGE (n)-[:FROM_TABLE]->(t))""",
         chunks=[{k: c[k] for k in ("chunk_id", "doc_key", "kind", "row_start", "row_end", "section_id", "table_id")}
                 for c in rows.chunks])
-    run("""MATCH (s:Section {doc_key:$key}) WITH s
-           UNWIND $xrefs AS x WITH s, x WHERE x.from_section = s.section_id
-           MERGE (s)-[:XREF_PENDING {to_doc_id:x.to_doc_id, to_ref:x.to_ref, label:x.label}]->(s)""",
-        key=key, xrefs=rows.xrefs)
+    # unresolved cross-references wait on the section as JSON; link_corpus() turns them into REFERENCES
+    pending: dict[str, list] = {}
+    for x in rows.xrefs:
+        pending.setdefault(x["from_section"], []).append(
+            {"to_doc_id": x.get("to_doc_id") or "", "to_ref": x["to_ref"], "label": x.get("label")})
+    run("""UNWIND $p AS p MATCH (s:Section {doc_key:$key, section_id:p.sid}) SET s.xrefs_json = p.j""",
+        key=key, p=[{"sid": k, "j": json.dumps(v, ensure_ascii=False)} for k, v in pending.items()])
 
 
 def link_corpus() -> dict:
@@ -111,9 +115,14 @@ def link_corpus() -> dict:
     run("""MATCH (new:Document {status:'effective'}), (old:Document {status:'superseded'})
            WHERE new.doc_id = old.doc_id MERGE (new)-[:SUPERSEDES]->(old)""")
     run("MATCH (:Section)-[r:REFERENCES]->() DELETE r")
-    sec = run("""MATCH (s:Section)-[p:XREF_PENDING]->(s)
-                 WITH s, p, CASE WHEN p.to_doc_id IS NULL OR p.to_doc_id = '' THEN split(s.doc_key,'@')[0] ELSE p.to_doc_id END AS doc
-                 MATCH (d:Document {doc_id:doc, status:'effective'})
+    run("MATCH ()-[r:XREF_PENDING]->() DELETE r")   # temporary self-loops left by older loader versions
+    pending = [{"sid": r["sid"], "doc": x["to_doc_id"] or r["key"].split("@")[0], "to_ref": x["to_ref"], "label": x["label"]}
+               for r in run("MATCH (s:Section) WHERE s.xrefs_json IS NOT NULL "
+                            "RETURN s.section_id AS sid, s.doc_key AS key, s.xrefs_json AS j")
+               for x in json.loads(r["j"])]
+    sec = run("""UNWIND $pending AS p
+                 MATCH (s:Section {section_id:p.sid})
+                 OPTIONAL MATCH (d:Document {doc_id:p.doc, status:'effective'})
                  OPTIONAL MATCH (d)-[:HAS_SECTION|HAS_SUBSECTION*1..4]->(ts:Section)
                    WHERE p.to_ref STARTS WITH '§' AND ts.number = trim(substring(p.to_ref, 1))
                  OPTIONAL MATCH (d)-[:HAS_SECTION|HAS_SUBSECTION|HAS_TABLE*1..5]->(tt:Table)
@@ -121,7 +130,7 @@ def link_corpus() -> dict:
                  WITH s, p, coalesce(ts, tt) AS target
                  FOREACH (_ IN CASE WHEN target IS NULL THEN [] ELSE [1] END |
                    MERGE (s)-[:REFERENCES {to_ref:p.to_ref, label:p.label}]->(target))
-                 RETURN count(p) AS total, count(target) AS resolved""")
+                 RETURN count(p) AS total, count(target) AS resolved""", pending=pending)
     return sec[0] if sec else {"total": 0, "resolved": 0}
 
 

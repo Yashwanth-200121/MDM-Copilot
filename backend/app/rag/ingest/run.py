@@ -62,7 +62,7 @@ def embed_text(c: dict) -> str:
 
 
 def load_qdrant(all_rows, embed: bool) -> dict:
-    """Replace every ingested document's chunks in Qdrant (dense vectors only when Azure is configured)."""
+    """Replace every ingested document's chunks in Qdrant (dense vectors only when an embedding provider is configured)."""
     settings = get_settings()
     qs.ensure_collection(settings.embed_dimensions)
     chunks = [(r, c) for r in all_rows for c in r.chunks]
@@ -84,14 +84,17 @@ def load_qdrant(all_rows, embed: bool) -> dict:
 
 
 def embed_missing() -> int:
-    from app.rag.embed import embed_texts
+    """Embed Qdrant points without a dense vector, one batch at a time so progress survives a stop."""
+    from app.rag.embed import BATCH, embed_texts
     todo = qs.unembedded()
-    if not todo:
-        return 0
-    with connect() as conn:
-        vecs = embed_texts([embed_text(c) for c in todo], conn=conn)
-    qs.set_dense({c["chunk_id"]: v for c, v in zip(todo, vecs)})
-    return len(todo)
+    done = 0
+    for i in range(0, len(todo), BATCH):
+        part = todo[i:i + BATCH]
+        with connect() as conn:
+            vecs = embed_texts([embed_text(c) for c in part], conn=conn)
+        qs.set_dense({c["chunk_id"]: v for c, v in zip(part, vecs)})
+        done += len(part)
+    return done
 
 
 def main(argv=None) -> int:
@@ -105,10 +108,18 @@ def main(argv=None) -> int:
     migrate()
     settings = get_settings()
     if a.embed_only:
-        if not settings.azure_configured:
-            print("Azure OpenAI is not configured in .env; nothing embedded")
+        if not settings.embeddings_configured:
+            print("No embedding provider in .env (Azure OpenAI or OPENAI_API_KEY); nothing embedded")
             return 1
-        print("embedded", embed_missing(), "chunks;", qs.counts())
+        from app.rag.embed import SPEND, BudgetExceeded
+        print(f"embedding with {settings.embed_provider} {settings.embed_model} @ {settings.embed_dimensions}d, "
+              f"cap ${settings.embed_budget_usd:.2f}")
+        try:
+            n = embed_missing()
+        except BudgetExceeded as e:
+            print("STOPPED:", e, ";", qs.counts())
+            return 2
+        print(f"embedded {n} chunks; spend {SPEND['tokens']} tokens = ${SPEND['usd']:.4f};", qs.counts())
         return 0
     files = [Path(f) for f in a.files] or sorted(p for p in SOURCES.glob("*.*") if p.suffix in (".pdf", ".docx"))
     failed = 0
@@ -129,9 +140,9 @@ def main(argv=None) -> int:
             kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
         print(f"parsed {f.name:28} {rows.document['status']:10} sections={len(rows.sections):2} tables={len(rows.tables)} "
               f"chunks={kinds} xrefs={len(rows.xrefs)} verify={rep.stats['cells']} ({time.time() - t0:.1f}s)")
-    embed = not a.no_embed and settings.azure_configured
-    if not a.no_embed and not settings.azure_configured:
-        print("dense embeddings skipped: Azure OpenAI is not configured in .env (keyword search works; run --embed-only later)")
+    embed = not a.no_embed and settings.embeddings_configured
+    if not a.no_embed and not settings.embeddings_configured:
+        print("dense embeddings skipped: no embedding provider in .env (keyword search works; run --embed-only later)")
     print("qdrant:", load_qdrant(all_rows, embed))
     ns.ensure_schema()
     for rows in all_rows:

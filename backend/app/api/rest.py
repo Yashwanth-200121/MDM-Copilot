@@ -59,5 +59,6 @@ async def health():
         out["neo4j"] = (await asyncio.to_thread(run, "MATCH (a:ApprovalRule) RETURN count(a) AS n"))[0]["n"]
     except Exception as e:
         out["neo4j"], out["status"] = f"down: {type(e).__name__}", "degraded"
-    out["embeddings"] = get_settings().azure_deployment_embed
+    s = get_settings()
+    out["embeddings"] = f"{s.embed_provider}:{s.embed_model}" if s.embeddings_configured else "not configured"
     return out

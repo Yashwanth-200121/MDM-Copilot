@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     azure_deployment_strong: str = "terra"
     azure_deployment_embed: str = "text-embedding-3-large"
     embed_dimensions: int = 1024
+    # Direct OpenAI (platform.openai.com) for embeddings, used when Azure is not configured.
+    openai_api_key: SecretStr = SecretStr("")
+    openai_embed_model: str = "text-embedding-3-large"
+    embed_budget_usd: float = 1.0           # hard stop for embedding spend per process
 
     pg_dsn: str = "postgresql://mdm:mdm@127.0.0.1:5433/mdm_copilot"
     qdrant_url: str = "http://127.0.0.1:6333"
@@ -48,6 +52,22 @@ class Settings(BaseSettings):
     def azure_configured(self) -> bool:
         return bool(self.azure_openai_endpoint and "<" not in self.azure_openai_endpoint
                     and self.azure_openai_api_key.get_secret_value())
+
+    @property
+    def embed_provider(self) -> str | None:
+        if self.azure_configured:
+            return "azure"
+        if self.openai_api_key.get_secret_value():
+            return "openai"
+        return None
+
+    @property
+    def embeddings_configured(self) -> bool:
+        return self.embed_provider is not None
+
+    @property
+    def embed_model(self) -> str:
+        return self.azure_deployment_embed if self.embed_provider == "azure" else self.openai_embed_model
 
 
 @lru_cache

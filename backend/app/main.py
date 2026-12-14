@@ -16,8 +16,12 @@ log = logging.getLogger("mdm_copilot")
 
 def _warm() -> None:
     """Open Qdrant/Neo4j/Postgres connections and load the reranker before the first question."""
-    from app.rag import rerank
+    from app.rag import embed, rerank
     from app.rag.retrieve import retrieve
+    try:
+        embed.warm()
+    except Exception as e:
+        log.warning("warm-up embeddings failed: %s", e)
     try:
         retrieve("warm up approval matrix", expand=True)
     except Exception as e:

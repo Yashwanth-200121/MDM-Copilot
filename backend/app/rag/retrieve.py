@@ -61,7 +61,7 @@ class Retrieval:
 
 
 def _embed_query(text: str) -> list[float] | None:
-    if not get_settings().azure_configured:
+    if not get_settings().embeddings_configured:
         return None
     from app.db.pg import connect
     from app.rag.embed import embed_texts

@@ -256,9 +256,18 @@ mock DB. Reset everything with `python -m app.db.seed_mock`.
 
 ---
 
-## 5. Azure OpenAI (optional, recommended)
+## 5. OpenAI embeddings and chat (optional, recommended)
 
-Fill in `.env`:
+**Embeddings only, with an OpenAI key (platform.openai.com).** This turns on meaning-based (dense) search. Add to `.env`:
+
+```
+OPENAI_API_KEY=<your key>
+OPENAI_EMBED_MODEL=text-embedding-3-large
+EMBED_DIMENSIONS=1024
+EMBED_BUDGET_USD=1.0
+```
+
+**Or Azure OpenAI**, for embeddings plus written answers (used instead of the key above when set):
 
 ```
 AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com/
@@ -270,11 +279,17 @@ AZURE_DEPLOYMENT_EMBED=<embedding deployment, e.g. text-embedding-3-large>
 EMBED_DIMENSIONS=1024
 ```
 
-Restart the backend, then add dense vectors to the already-loaded chunks (from `backend/`):
+Then add dense vectors to the already-loaded chunks (from `backend/`), and restart the backend:
 
 ```powershell
 .venv\Scripts\python -m app.rag.ingest.run --embed-only
 ```
+
+Cost: the 13 SOPs are 490 chunks, about 75,000 tokens, so roughly **$0.01** once with text-embedding-3-large.
+Each question then embeds about 20–30 tokens. Vectors are cached in Postgres, so re-runs only pay for changed text.
+`EMBED_BUDGET_USD` is a hard stop: a batch that could take spend over the cap is not sent, and the command prints
+`STOPPED` with the spend so far. Only Qdrant stores vectors; the Neo4j graph is built from the parsed SOP tables and
+needs no embeddings.
 
 ## 6. Reranker (optional)
 
@@ -325,6 +340,6 @@ The backend tests need the databases running and the data loaded (§4.6). To run
 | Unicode errors in the console | Set `PYTHONIOENCODING=utf-8` before running Python |
 | Neo4j auth error | The password is set on first container start; to reset, run `docker compose -f docker-compose.dev.yml down -v` (deletes all DB data), then repeat §4.3 and §4.6 |
 | Port already in use | Stop the other process, or change the port in `docker-compose.dev.yml` and `.env` |
-| SOP answers say "composed without the language model" | Expected without Azure settings (§5) |
+| SOP answers say "composed without the language model" | Expected without Azure chat settings (§5); an OpenAI key alone adds dense search, not written answers |
 | Reranker shows `unavailable` in `/api/health` | Optional; see §6 |
 | Python 3.13/3.14 install errors | Use Python 3.12 (`uv venv --python 3.12` downloads it) |
