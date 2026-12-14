@@ -27,3 +27,6 @@
 | 23 | 2026-12-14 | Vendor master only for now; other master entities (material, customer…) wait for the real SOPs | user |
 | 24 | 2026-12-14 | SLA tracking left out (the tool has SLA colours; rules not shared yet). Escalation stays the working-day policy of #4 | user |
 | 25 | 2026-12-14 | No access to the tool's database for the hackathon: batches, steps, documents and field values live in our own Postgres (`mdg_*` tables, `mdg_cr_field` added) and are seeded from `data/mock`. Track only: no creating or updating batches from chat. "Merge Request" ignored | user |
+| 26 | 2026-12-14 | **Saved chats** live in Postgres (`thread.messages` / `thread.state`, soft delete), owned by the signed e-mail; the runtime replays a saved chat it has not seen, so chats survive restarts | user (must-have) |
+| 27 | 2026-12-14 | **Cost per answer** in ₹ from the model's reported token usage × configured prices (`gpt-5.6-luna`: $0.20 in / $0.02 cached / $1.20 out per 1M; embeddings $0.13 per 1M; ₹88 per $). Prices are config, not code, so a price change is a `.env` edit | user; prices from OpenAI's pricing page, Dec 2026 |
+| 28 | 2026-12-14 | **Three follow-up questions** per answer are built by rules from the answer's cards, not by the model: zero cost, zero delay, and every one is routable. Escalation is never suggested as an action | user + design (latency) |

@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from functools import lru_cache
 
 from app.config import get_settings
+from app.llm import usage
 
 log = logging.getLogger(__name__)
 _no_temperature: set[str] = set()      # deployments that reject `temperature` (reasoning models)
@@ -79,15 +80,20 @@ async def _create(dep: str, max_tokens: int, **extra):
 
 
 async def stream(messages: list[dict], kind: str = "strong", max_tokens: int = 700) -> AsyncIterator[str]:
-    resp = await _create(deployment(kind), max_tokens, messages=messages, stream=True)
+    dep = deployment(kind)
+    resp = await _create(dep, max_tokens, messages=messages, stream=True, stream_options={"include_usage": True})
     async for chunk in resp:
+        if getattr(chunk, "usage", None):                     # last chunk carries the token counts
+            usage.record_chat(dep, chunk.usage)
         if chunk.choices and chunk.choices[0].delta and chunk.choices[0].delta.content:
             yield chunk.choices[0].delta.content
 
 
 async def complete(messages: list[dict], kind: str = "fast", max_tokens: int = 200, json_mode: bool = False) -> str:
     extra = {"response_format": {"type": "json_object"}} if json_mode else {}
-    r = await _create(deployment(kind), max_tokens, messages=messages, **extra)
+    dep = deployment(kind)
+    r = await _create(dep, max_tokens, messages=messages, **extra)
+    usage.record_chat(dep, getattr(r, "usage", None))
     return r.choices[0].message.content or ""
 
 

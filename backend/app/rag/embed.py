@@ -10,6 +10,7 @@ from functools import lru_cache
 import numpy as np
 
 from app.config import get_settings
+from app.llm import usage
 
 BATCH = 64
 # USD per 1M input tokens (list prices; unknown models are priced as the most expensive one).
@@ -75,6 +76,7 @@ def embed_texts(texts: list[str], conn=None) -> list[np.ndarray]:
             used = getattr(getattr(resp, "usage", None), "total_tokens", None) or int(sum(len(t) for _, t in part) / 3)
             SPEND["tokens"] += used
             SPEND["usd"] += used * _price(model) / 1e6
+            usage.record_embedding(used, used * _price(model) / 1e6)
             for (h, _), d in zip(part, resp.data):
                 v = np.asarray(d.embedding, dtype=np.float32)
                 found[h] = v

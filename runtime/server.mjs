@@ -16,6 +16,8 @@ import { HttpAgent } from "@ag-ui/client";
 import { CopilotRuntime } from "@copilotkit/runtime/v2";
 import { createCopilotExpressHandler } from "@copilotkit/runtime/v2/express";
 
+import { SavedChatRunner } from "./history-runner.mjs";
+
 export const AGENT_ID = "mdm_copilot";
 const BASE_PATH = "/api/copilotkit";
 export const STRIPPED = ["x-user-role", "x-scope-iat", "x-scope-sig", "x-internal-token"];
@@ -80,6 +82,7 @@ export function createApp(env = process.env) {
     // a factory: a fresh agent per request so forwarded scope headers never leak between users
     agents: () => ({ [AGENT_ID]: new HttpAgent({ url: `${BACKEND_URL}/agent`, headers: { "x-internal-token": INTERNAL_TOKEN } }) }),
     forwardHeaders: { allow: SIGNED },
+    runner: new SavedChatRunner({ backendUrl: BACKEND_URL }),
   });
   app.use(BASE_PATH, scopeMiddleware);
   app.use(createCopilotExpressHandler({ runtime, basePath: BASE_PATH, cors: false }));

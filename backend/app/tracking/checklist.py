@@ -132,6 +132,7 @@ def _check(data: dict) -> dict:
         sources.append("SOP-MDM-010 Table 4-1")
     n = len(missing_docs) + len(problem_docs) + len(missing_fields)
     return {"type": "missing_items", "cr_id": cr["cr_id"], "status": cr["status"], "complete": n == 0,
+            "change_type": ct, "vendor_type_code": vt,
             "missing_docs": missing_docs, "problem_docs": problem_docs, "missing_fields": missing_fields,
             "to_check": to_check[:8], "attached": sorted(k for k, v in docs.items() if v == "attached"),
             "sources": sources}

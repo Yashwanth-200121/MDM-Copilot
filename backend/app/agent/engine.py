@@ -13,6 +13,7 @@ import time
 from collections.abc import AsyncIterator
 
 from app.actions import service as actions
+from app.agent import followups
 from app.agent.router import Route, classify, route
 from app.guardrails.injection import leaks_canary, screen_input
 from app.guardrails.pii import guard_text
@@ -59,6 +60,21 @@ class SentenceGuard:
 
 
 async def run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterator[tuple]:
+    """One chat turn; ends with ("followups", items) built from the route and the cards shown."""
+    intent, blocks = "smalltalk", []
+    async for ev in _run_turn(scope, text, history):
+        if ev[0] == "meta" and "route" in ev[1]:
+            intent = ev[1]["route"]
+        elif ev[0] == "tool" and isinstance(ev[3], dict) and isinstance(ev[3].get("ui"), dict):
+            blocks.append(ev[3]["ui"])
+        yield ev
+    try:
+        yield ("followups", followups.build(intent, text, scope.role, blocks))
+    except Exception as e:                       # suggestions must never break an answer
+        log.warning("follow-ups failed: %s", e)
+
+
+async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterator[tuple]:
     t0 = time.perf_counter()
     hit = screen_input(text)
     if hit:

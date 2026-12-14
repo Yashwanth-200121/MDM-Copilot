@@ -178,3 +178,70 @@ def test_kg_change_documents_and_fields():
     f = {x["field"]: x for x in field_requirements("DOM_GOODS")}
     assert f["Mobile number"]["requirement"] == "mandatory" and f["Mobile number"]["attribute_group"] == "Communication"
     assert f["Tax Number 3 (GSTIN)"]["requirement"] == "conditional"
+
+
+# ---- follow-ups, cost, saved chats ------------------------------------------------------------------------------
+def _timeline(status="in_approval", remind=True):
+    return {"type": "status_timeline", "cr_id": "BATCH-2026-003872", "status": status,
+            "title": "Vendor creation — Shree Ganesh Hydraulics Pvt Ltd", "vendor_type": "Domestic – Goods",
+            "actions": [{"kind": "remind", "enabled": remind}]}
+
+
+@pytest.mark.parametrize("intent,question,role,blocks", [
+    ("status", "Where is batch 3872?", "requester", [_timeline()]),
+    ("status", "Where is batch 3876?", "requester", [_timeline("sent_back", False)]),
+    ("check", "What's missing in BATCH-2026-003888?", "requester",
+     [{"type": "missing_items", "cr_id": "BATCH-2026-003888", "complete": False, "change_type": "CREATE",
+       "vendor_type_code": "DOM_SERV"}]),
+    ("status_list", "What's pending with me?", "approver",
+     [{"type": "cr_list", "rows": [{"cr_id": "BATCH-2026-004389", "status": "in_approval", "pending_working_days": 9}]}]),
+    ("sop", "Who approves a bank details change for an MSME vendor above 50 lakh?", "requester",
+     [{"type": "approval_chain"}]),
+    ("sop", "Which documents does a new MSME vendor need?", "requester", [{"type": "doc_checklist"}]),
+    ("smalltalk", "hi", "mdm_team", []),
+])
+def test_followups_three_answerable_questions(intent, question, role, blocks):
+    from app.agent.followups import build
+    items = build(intent, question, role, blocks)
+    assert len(items) == 3
+    msgs = [i["message"] for i in items]
+    assert len(set(msgs)) == 3 and question not in msgs
+    for m in msgs:
+        r = route(m, [])
+        assert r.intent in ("status", "status_list", "check", "sop", "remind"), (m, r.intent)
+        assert not m.lower().startswith("escalate")
+        assert len(next(i["title"] for i in items if i["message"] == m)) <= 45
+
+
+def test_turn_cost():
+    from app.llm import usage
+    t = usage.begin()
+
+    class U:
+        prompt_tokens, completion_tokens = 2000, 100
+
+        class prompt_tokens_details:
+            cached_tokens = 1000
+    usage.record_chat("gpt-5.6-luna", U)
+    usage.record_embedding(50, 50 * 0.13 / 1e6)
+    p = t.public()
+    # 1000 uncached × 0.20 + 1000 cached × 0.02 + 100 out × 1.20 per 1M, plus the embedding
+    assert p["cost_usd"] == pytest.approx((1000 * 0.20 + 1000 * 0.02 + 100 * 1.20) / 1e6 + 50 * 0.13 / 1e6)
+    assert p["total_tokens"] == 2150 and p["model_calls"] == 1
+
+
+@needs_services
+def test_saved_chat_is_owner_only():
+    import uuid
+    from app.chat import store
+    from app.llm.usage import Turn
+    tid = "test_" + uuid.uuid4().hex[:8]
+    msgs = [{"id": "u1", "role": "user", "content": "Where is batch 3872?"}]
+    tot = store.save_turn(ANANYA.email, tid, "r1", msgs, {"followups": {"items": []}}, "Where is batch 3872?",
+                          "status", Turn().public(), 5, 40)
+    assert tot["turns"] == 1
+    assert store.get_thread(ANANYA.email, tid)["messages"] == msgs
+    assert store.get_thread(RAHUL.email, tid) is None                     # another user: not found
+    assert store.save_turn(RAHUL.email, tid, "r2", [], {}, "x", "status", Turn().public(), 1, 1) is None
+    assert store.rename(ANANYA.email, tid, "Batch 3872") and store.delete(ANANYA.email, tid)
+    assert store.get_thread(ANANYA.email, tid) is None

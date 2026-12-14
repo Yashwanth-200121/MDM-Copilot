@@ -150,6 +150,23 @@ Buffering the whole answer before the output guard would break the first-token t
 canary, Aadhaar/PAN/account-number patterns). Worst-case added delay ≈ one sentence. A final pass over the full text
 can still replace the message if a cross-sentence leak is detected (canary split across chunks).
 
+### 2.6 Saved chats, cost and follow-ups
+- **Cost.** `app/llm/usage.py` opens a per-turn counter (a context variable). Every chat-model call records its usage
+  (streamed calls ask for `include_usage`); every paid query embedding records its tokens. Prices come from config
+  (`CHAT_PRICE_*` per 1M tokens, `USD_INR`). Retrieval runs in `asyncio.to_thread` so worker threads see the counter.
+- **Follow-ups.** `app/agent/followups.py` builds three questions from the turn's intent and cards (batch status,
+  missing items, list rows, approval chain, document checklist), then fills from per-role starters. No model call.
+  A test checks that every suggestion routes to an answerable path.
+- **End of run.** `agui.py` emits one `STATE_SNAPSHOT` `{followups: {question, items}, usage: {turn, session}}`, then
+  saves the transcript (the client's messages plus this run's tool-call, tool-result and text messages, same ids)
+  and the `chat_turn` row. A save failure is logged and never breaks the answer. The upsert only touches a thread
+  whose owner is the caller.
+- **Reopen.** The frontend loads `GET /api/threads/{id}` and sets the agent's thread id, messages and state. The
+  runtime's `SavedChatRunner` (`runtime/history-runner.mjs`) replays the same data as `MESSAGES_SNAPSHOT` +
+  `STATE_SNAPSHOT` when it has no run of that thread in memory (e.g. after a restart), using the caller's signed headers.
+- **API.** `GET /api/threads`, `GET/PATCH/DELETE /api/threads/{id}`; owner = signed e-mail; another user's id is a
+  404. Delete is soft so cost history stays.
+
 ## 3. Directory layout
 
 ```
@@ -279,7 +296,10 @@ answers and SOP answers can never disagree.
 
 ### 4.4 App tables
 `action(action_id pk, kind, cr_id, payload jsonb, created_by, created_at, expires_at, state, result jsonb)` ·
-`thread(thread_id pk, owner, title, created_at, updated_at)` ·
+`thread(thread_id pk, owner, title, messages jsonb, state jsonb, created_at, updated_at, deleted_at)` (saved chats;
+the full AG-UI transcript and the last follow-ups) · `chat_turn(thread_id, run_id, owner, question, intent, chat_model,
+prompt/cached/completion/embed tokens, model_calls, cost_usd, first_token_ms, total_ms)` (one row per answer, for the
+cost pill and reporting) ·
 `feedback(thread_id, message_id, value, comment)` · `query_cache(key pk, kind, value jsonb, created_at)` (embeddings,
 classifier verdicts, rerank results by question hash; TTL).
 
@@ -444,6 +464,7 @@ PG_DSN=postgresql://mdm:mdm@127.0.0.1:5433/mdm_copilot  QDRANT_URL=http://127.0.
 RERANKER_MODEL=BAAI/bge-reranker-v2-m3 (or a local folder)  RERANKER_DEVICE=auto  RERANKER_ALLOW_DOWNLOAD=false  RERANK_TIMEOUT_MS=600  RAG_MIN_SCORE=0.15
 INTERNAL_TOKEN=  SCOPE_SIGNING_KEY=  SCOPE_MAX_AGE_S=300
 REMINDER_COOLDOWN_H=24  ESCALATE_AFTER_DAYS=5  ACTION_TTL_S=600
+CHAT_REASONING_EFFORT=low  CHAT_PRICE_INPUT_PER_1M=0.20  CHAT_PRICE_CACHED_PER_1M=0.02  CHAT_PRICE_OUTPUT_PER_1M=1.20  USD_INR=88
 LANGFUSE_PUBLIC_KEY=  LANGFUSE_SECRET_KEY=  LANGFUSE_HOST=      AUDIT_DIR=./audit  LOG_LEVEL=INFO
 runtime: BACKEND_URL=http://localhost:8200 PORT=4200   frontend: VITE_RUNTIME_URL=http://localhost:4200/api/copilotkit
 ```

@@ -41,6 +41,15 @@ Validator → Uploader, who posts it to SAP). It is governed by a dozen SOPs and
    approvers on leave are handled. The confirm step re-checks everything and never involves the LLM.
 4. **Guardrails.** It screens messages for prompt injection, spotlights the SOP text, and checks a canary. It masks
    Aadhaar, PAN and account numbers. The role scope is HMAC-signed, and every turn is written to an audit log.
+5. **Saved chats.** Every conversation is saved under the signed-in user. The left sidebar lists them by Today,
+   Yesterday, Past week and Older, and lets you search, open, rename and delete them. An opened chat comes back with
+   its cards, follow-ups and cost, even after the app restarts. Nobody can open another person's chat.
+6. **Cost per answer.** The pill above the chat shows what the last answer cost in ₹, its tokens and its time. Hover
+   it for the breakdown (model, input / cached / output / embedding tokens, time to first words) and the whole
+   chat's total. Status and missing-items answers come from the data and cost ₹0.
+7. **Three follow-up questions.** After each answer the app suggests three next questions as chips, built from that
+   answer (the batch, its change type, what is missing, who holds it). They are made by rules, so they cost nothing
+   and add no delay, and each one is a question the app can answer.
 
 Speed targets: status card < 1.5 s; full SOP answer < 4 s. Warm turns measured 25–220 ms server-side without the LLM.
 
@@ -108,7 +117,44 @@ flowchart TD
     A --> PV["Preview card"] --> CF["User clicks Confirm<br/>rules re-checked, then sent"]
 ```
 
-### 3.3 Services
+### 3.3 When vendor details change: where the batch goes
+
+A change to an existing vendor is raised as a batch in the MDM tool, like a new vendor. The **change type** decides
+which approvers it passes through (SOP-MDM-005 Table 4-1); the Validator and Uploader always come last.
+
+```mermaid
+flowchart TD
+    C["Creator raises a change batch<br/>with documents"] --> T{"What changed?"}
+    T -->|"Bank account"| B1["HOD"] --> B2["Procurement Head"] --> B3{"Spend"}
+    B3 -->|"below ₹50 lakh"| FE["Finance Executive"]
+    B3 -->|"₹50 lakh or more,<br/>or import vendor"| FC["Finance Controller"]
+    FE --> V
+    FC --> V
+    T -->|"Legal name · GSTIN · address to another state<br/>· payment terms · block / unblock"| N1["HOD"] --> N2["Procurement Head"] --> V
+    T -->|"Address in the same state<br/>· MSME details · extend to a plant"| L1["HOD"] --> V
+    T -->|"Contact details only"| V
+    V["Validator (MDM)<br/>checks documents; bank changes:<br/>call-back + penny-drop"] --> U["Uploader (MDM)<br/>updates SAP and closes the batch"]
+```
+
+- Any approver can **send back** (the batch returns to the Creator and resumes at that step; a bank or vendor-type
+  change restarts from the first step) or **reject** (the batch ends).
+- Bank changes are not allowed for one-time vendors.
+- Ask the chat "Who approves a bank details change above ₹50 lakh?" or "Where is batch 3872?" to see the route for
+  a rule or for a real batch.
+
+### 3.4 Saved chats, cost and follow-ups
+
+```mermaid
+flowchart LR
+    UI["Chat page<br/>sidebar · cost pill · follow-up chips"] -->|"question + thread id"| RT["Runtime :4200"]
+    RT --> BE["Backend :8200<br/>answers the turn"]
+    BE -->|"answer, cards, then state:<br/>3 follow-ups + cost"| RT --> UI
+    BE -->|"transcript + tokens and ₹"| PG[("Postgres<br/>thread · chat_turn")]
+    UI -->|"list / open / rename / delete"| API["/api/threads<br/>owner only"] --> PG
+    RT -.->|"reopened chat it has not seen"| API
+```
+
+### 3.5 Services
 
 ```mermaid
 flowchart LR

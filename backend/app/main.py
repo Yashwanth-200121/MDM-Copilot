@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import agui, rest
+from app.api import agui, rest, threads
 from app.config import get_settings
 
 logging.basicConfig(level=get_settings().log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -51,3 +51,4 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="MDM Copilot", lifespan=lifespan)
 app.include_router(agui.router)
 app.include_router(rest.router)
+app.include_router(threads.router)

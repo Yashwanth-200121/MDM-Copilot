@@ -59,12 +59,13 @@ def route(text: str, history: list[dict]) -> Route:
     if ESCALATE_RE.search(t) and not asks_rule and (ids or re.search(r"\b(it|this|them|that|my|the cr|request|batch)\b", t, re.I)):
         return Route("escalate", ids or [x for x in [last_cr_id(history)] if x])
     if CHECK_RE.search(t) and not asks_rule and not re.search(r"\b(what (happens|if)|if (a|an|the|my|any))\b", t, re.I):
-        return Route("check", ids or [x for x in [last_cr_id(history)] if x])
+        mine = re.search(r"\bmy (drafts?|batch(es)?|requests?)\b", t, re.I)    # "my draft": check the user's own, not the last id
+        return Route("check", ids or ([] if mine else [x for x in [last_cr_id(history)] if x]))
     if ids:
         return Route("status", ids)
     if VENDOR_CODE_RE.search(t):
         return Route("search", vendor_query=VENDOR_CODE_RE.search(t).group(0).upper())
-    if LIST_RE.search(t):
+    if LIST_RE.search(t) and not re.search(r"\b(delegat\w*|on leave|out of office)\b", t, re.I):
         return Route("status_list")
     if STATUS_WORDS.search(t) and not asks_rule and not SOP_WORDS.search(t):
         return Route("search", vendor_query=_vendor_phrase(t))

@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     # Reasoning models think before the first token; "low" keeps answers fast (~1 s to first token) without losing
     # quality on grounded SOP answers. none | low | medium | high; blank = the model's default (slower, varies).
     chat_reasoning_effort: str = "low"
+    # Cost shown per turn and per chat. USD per 1M tokens: OpenAI list price of gpt-5.6-luna (Dec 2026);
+    # set your own contract rates if they differ. USD_INR converts for display.
+    chat_price_input_per_1m: float = 0.20
+    chat_price_cached_per_1m: float = 0.02
+    chat_price_output_per_1m: float = 1.20
+    usd_inr: float = 88.0
 
     # Azure OpenAI: embeddings only (chat uses CHAT_* above).
     azure_openai_endpoint: str = ""

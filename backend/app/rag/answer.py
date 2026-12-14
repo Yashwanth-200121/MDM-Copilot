@@ -74,14 +74,14 @@ def _source_passages(kg: dict) -> list[dict]:
 
 async def run_sop(q: str, role: str, include_superseded: bool = False) -> SopResult:
     info = analyse(q)
-    loop = asyncio.get_running_loop()
-    ret_f = loop.run_in_executor(None, lambda: retrieve(q, role=role, include_superseded=include_superseded, info=info))
-    kg_f = loop.run_in_executor(None, lambda: _kg(info, q))
-    ret, kg = await asyncio.gather(ret_f, kg_f)
+    # to_thread (not run_in_executor) so the worker threads see this turn's usage counter (embedding cost)
+    ret, kg = await asyncio.gather(
+        asyncio.to_thread(retrieve, q, role=role, include_superseded=include_superseded, info=info),
+        asyncio.to_thread(_kg, info, q))
     res = SopResult(ret)
     if kg:
         have = {p.chunk_id for p in ret.passages}
-        extra = [p for p in await loop.run_in_executor(None, lambda: _source_passages(kg)) if p["chunk_id"] not in have]
+        extra = [p for p in await asyncio.to_thread(_source_passages, kg) if p["chunk_id"] not in have]
         from app.rag.retrieve import _passage
         for p in extra:
             ps = _passage(p, 0.0)

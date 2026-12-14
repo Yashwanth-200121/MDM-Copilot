@@ -107,3 +107,33 @@ html, body, #root { height: 100%; margin: 0; }
 .subhead { font-size: 12px; font-weight: 600; color: var(--mdm-muted); text-transform: uppercase; letter-spacing: .03em; margin: 10px 0 2px; }
 .to-check { margin-top: 8px; font-size: 13px; }
 .to-check summary { cursor: pointer; color: var(--mdm-muted); }
+/* saved chats sidebar */
+.sidebar { width: 264px; flex: none; display: flex; flex-direction: column; background: var(--mdm-panel); border-right: 1px solid var(--mdm-line); min-height: 0; }
+.sidebar.collapsed { width: 48px; align-items: center; gap: 8px; padding-top: 10px; }
+.sb-head { display: flex; gap: 6px; align-items: center; padding: 12px 10px 8px; }
+.sb-new { flex: 1; justify-content: center; }
+.sb-search { display: flex; align-items: center; gap: 6px; margin: 0 10px 8px; padding: 6px 8px; border: 1px solid var(--mdm-line); border-radius: 8px; color: var(--mdm-muted); }
+.sb-search input { border: none; outline: none; font: inherit; font-size: 13px; flex: 1; min-width: 0; background: transparent; }
+.sb-list { flex: 1; overflow-y: auto; padding: 0 6px 12px; }
+.sb-empty { padding: 8px 6px; }
+.sb-group { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mdm-muted); padding: 10px 6px 4px; }
+.sb-item { display: flex; align-items: center; gap: 4px; padding: 7px 8px; border-radius: 8px; cursor: pointer; }
+.sb-item:hover { background: var(--mdm-grey-bg); }
+.sb-item.active { background: #e8efff; }
+.sb-text { flex: 1; min-width: 0; }
+.sb-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-meta { font-size: 11px; color: var(--mdm-muted); }
+.sb-actions { display: none; gap: 2px; }
+.sb-item:hover .sb-actions, .sb-actions.show { display: flex; }
+.sb-edit { flex: 1; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--mdm-brand); border-radius: 6px; }
+.icon.danger { color: var(--mdm-red); }
+.icon:disabled { opacity: .4; cursor: default; }
+/* chat column with title bar and cost pill */
+.chat-col { display: flex; flex-direction: column; width: 100%; max-width: 980px; min-height: 0; }
+.chat-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 16px; }
+.chat-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-col .chat-inner { flex: 1; min-height: 0; height: auto; }
+.cost-pill { display: inline-flex; align-items: center; gap: 10px; flex: none; font-size: 12px; color: var(--mdm-muted); background: var(--mdm-panel); border: 1px solid var(--mdm-line); border-radius: 999px; padding: 4px 10px; cursor: default; }
+.cost-pill > span { display: inline-flex; align-items: center; gap: 3px; }
+.cost-pill.dim { opacity: .6; }
+.cost-session { border-left: 1px solid var(--mdm-line); padding-left: 8px; }

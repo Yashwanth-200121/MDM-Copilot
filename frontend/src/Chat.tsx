@@ -1,19 +1,30 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { CopilotChat, useAgent, useConfigureSuggestions, useCopilotKit, useRenderTool } from "@copilotkit/react-core/v2";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  CopilotChat, useAgent, UseAgentUpdate, useConfigureSuggestions, useCopilotKit, useRenderTool,
+} from "@copilotkit/react-core/v2";
 import { X } from "lucide-react";
 import { AGENT_ID, backend, safeParse } from "./lib/api";
 import type { DevUser } from "./lib/api";
 import { AppContext } from "./lib/context";
 import { Block } from "./blocks/Blocks";
+import { Sidebar } from "./Sidebar";
+import type { ThreadItem } from "./Sidebar";
+import { CostPill } from "./CostPill";
+import type { Usage } from "./CostPill";
 
-const SUGGESTIONS: Record<DevUser["role"], string[]> = {
-  requester: ["What's pending?", "Where is batch 3872?", "Is anything missing in my draft?", "Who approves a bank details change for an MSME vendor above ₹50 lakh?",
-    "Which documents does a new MSME vendor need?", "Can I submit a new vendor without a GST certificate?"],
+const STARTERS: Record<DevUser["role"], string[]> = {
+  requester: ["What's pending?", "Where is batch 3872?", "Is anything missing in my draft?",
+    "Who approves a bank details change for an MSME vendor above ₹50 lakh?", "Which documents does a new MSME vendor need?"],
   approver: ["What's pending with me?", "Can I delegate my approvals while on leave?", "Who approves a legal name change?"],
-  mdm_team: ["Show the MDM queue", "What are the rejection reason codes?", "How must an unmasked Aadhaar copy be handled?"],
+  mdm_team: ["Show my queue", "What are the rejection reason codes?", "How must an unmasked Aadhaar copy be handled?"],
 };
 
 type ToolProps = { name: string; status: string; result?: string };
+type Suggestion = { title: string; message: string };
+type ChatState = { followups?: { question?: string; items?: Suggestion[] }; usage?: Usage };
+
+const newThreadId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `t_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
 function ToolCard({ name, status, result }: ToolProps) {
   if (status !== "complete") return <div className="card skeleton">{name === "sop_search" ? "Searching the SOPs…" : "Working…"}</div>;
@@ -23,14 +34,76 @@ function ToolCard({ name, status, result }: ToolProps) {
 }
 
 export function Chat({ user }: { user: DevUser }) {
-  const { agent } = useAgent({ agentId: AGENT_ID });
+  const { agent } = useAgent({
+    agentId: AGENT_ID,
+    updates: [UseAgentUpdate.OnStateChanged, UseAgentUpdate.OnRunStatusChanged, UseAgentUpdate.OnMessagesChanged],
+  });
   const { copilotkit } = useCopilotKit();
   const [source, setSource] = useState<Record<string, any> | null>(null);
+  const [threadId, setThreadId] = useState<string>(newThreadId);
+  const [threads, setThreads] = useState<ThreadItem[]>([]);
+  const [collapsed, setCollapsed] = useState(false);
+  const pending = useRef<{ id: string; messages: unknown[]; state: ChatState } | null>(null);
+  const pinned = useRef<string | null>(null);
 
   useRenderTool({ name: "*", render: (p: ToolProps) => <ToolCard {...p} /> }, []);
+
+  // ---- saved chats -------------------------------------------------------------------------------------------
+  const refreshThreads = useCallback(async () => {
+    const r = await backend<{ items?: ThreadItem[] }>(user.email, "/api/threads");
+    if (r.status === 200) setThreads(r.body.items || []);
+  }, [user.email]);
+  useEffect(() => { refreshThreads(); }, [refreshThreads]);
+
+  // Keep the agent on the selected chat: a new chat starts empty, an opened one gets its saved messages and state.
+  useEffect(() => {
+    if (pinned.current === threadId && agent.threadId === threadId) return;
+    pinned.current = threadId;
+    agent.threadId = threadId;
+    const p = pending.current?.id === threadId ? pending.current : null;
+    pending.current = null;
+    agent.setMessages((p?.messages ?? []) as Parameters<typeof agent.setMessages>[0]);
+    agent.setState((p?.state ?? {}) as Parameters<typeof agent.setState>[0]);
+    setSource(null);
+  }, [agent, threadId]);
+
+  const running = !!agent.isRunning;
+  const wasRunning = useRef(false);
+  useEffect(() => {                          // a finished answer: the chat is saved, so refresh the sidebar
+    if (wasRunning.current && !running) refreshThreads();
+    wasRunning.current = running;
+  }, [running, refreshThreads]);
+
+  const openThread = useCallback(async (id: string) => {
+    if (id === threadId || running) return;
+    const r = await backend<{ messages?: unknown[]; state?: ChatState; usage?: Usage }>(user.email, `/api/threads/${encodeURIComponent(id)}`);
+    if (r.status !== 200) { refreshThreads(); return; }
+    pending.current = { id, messages: r.body.messages || [], state: { ...(r.body.state || {}), usage: r.body.usage } };
+    setThreadId(id);
+  }, [threadId, running, user.email, refreshThreads]);
+  const newChat = useCallback(() => { if (!running) setThreadId(newThreadId()); }, [running]);
+  const renameThread = useCallback(async (id: string, title: string) => {
+    await backend(user.email, `/api/threads/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ title }) });
+    refreshThreads();
+  }, [user.email, refreshThreads]);
+  const deleteThread = useCallback(async (id: string) => {
+    await backend(user.email, `/api/threads/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (id === threadId) setThreadId(newThreadId());
+    refreshThreads();
+  }, [user.email, threadId, refreshThreads]);
+
+  // ---- follow-ups: 3 suggestions under the last answer; starters before the first message ----------------------
+  const state = (agent.state || {}) as ChatState;
+  const messageCount = agent.messages.length;
+  const items: Suggestion[] = useMemo(() => {
+    if (messageCount === 0) return STARTERS[user.role].map((q) => ({ title: q, message: q }));
+    if (running) return [];
+    return (state.followups?.items || []).slice(0, 3);
+  }, [messageCount, running, state.followups, user.role]);
+  const sig = items.map((s) => s.message).join("\u0001");
   useConfigureSuggestions(
-    { suggestions: SUGGESTIONS[user.role].map((q) => ({ title: q, message: q })), available: "before-first-message" } as never,
-    [user.role],
+    { suggestions: items, available: "always", consumerAgentId: AGENT_ID } as never,
+    [sig],
   );
 
   const send = useCallback(
@@ -52,20 +125,29 @@ export function Chat({ user }: { user: DevUser }) {
     [user.email],
   );
   const ctx = useMemo(() => ({ user, send, openSource }), [user, send, openSource]);
-  useEffect(() => setSource(null), [user.email]);
 
   return (
     <AppContext.Provider value={ctx}>
       <main className="main">
+        <Sidebar threads={threads} activeId={threadId} collapsed={collapsed} busy={running}
+          onToggle={() => setCollapsed((c) => !c)} onNew={newChat} onOpen={openThread}
+          onRename={renameThread} onDelete={deleteThread} />
         <section className="chat">
-          <CopilotChat
-            agentId={AGENT_ID}
-            className="chat-inner"
-            labels={{
-              chatInputPlaceholder: "Ask about an SOP, or a batch (e.g. batch 3872)…",
-              welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your batches.`,
-            } as never}
-          />
+          <div className="chat-col">
+            <div className="chat-bar">
+              <span className="chat-title">{threads.find((t) => t.thread_id === threadId)?.title || "New chat"}</span>
+              <CostPill usage={messageCount ? state.usage : undefined} running={running} />
+            </div>
+            <CopilotChat
+              agentId={AGENT_ID}
+              threadId={threadId}
+              className="chat-inner"
+              labels={{
+                chatInputPlaceholder: "Ask about an SOP, or a batch (e.g. batch 3872)…",
+                welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your batches.`,
+              } as never}
+            />
+          </div>
         </section>
         {source && (
           <aside className="drawer">
