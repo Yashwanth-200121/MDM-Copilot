@@ -63,7 +63,7 @@ export function Chat({ user }: { user: DevUser }) {
             className="chat-inner"
             labels={{
               chatInputPlaceholder: "Ask about an SOP, or a batch (e.g. batch 3872)…",
-              welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your change requests.`,
+              welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your batches.`,
             } as never}
           />
         </section>

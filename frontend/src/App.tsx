@@ -33,7 +33,7 @@ export default function App() {
           <span className="logo">M</span>
           <div>
             <div className="brand-name">MDM Copilot</div>
-            <div className="brand-sub">Vendor master SOPs &amp; change-request tracking · Aranya Industries (demo)</div>
+            <div className="brand-sub">Vendor master SOPs &amp; batch tracking · Aranya Industries (demo)</div>
           </div>
         </div>
         <label className="switcher" title="Dev role switcher: the runtime resolves the role from the entitlements file">
