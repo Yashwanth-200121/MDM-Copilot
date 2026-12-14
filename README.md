@@ -46,6 +46,84 @@ Speed targets: status card < 1.5 s; full SOP answer < 4 s. Warm turns measured 2
 
 ## 3. Architecture
 
+### 3.1 Who takes part in a batch
+
+A request in the MDM tool is a **batch**. It moves through up to five steps after the creator submits it:
+
+```mermaid
+flowchart LR
+    C["👤 Creator<br/>requester, e.g. Ananya Shah<br/>fills the form, attaches documents"]
+    subgraph BIZ["Business approvers"]
+        direction LR
+        H["1 · Approver<br/>HOD of the creator's department"]
+        P["2 · Approver1<br/>Procurement Head<br/>of the plant's region"]
+        F["3 · Approver2<br/>Finance<br/>Executive or Controller"]
+    end
+    subgraph MDM["MDM team"]
+        direction LR
+        V["4 · Validator<br/>checks data and documents"]
+        U["5 · Uploader<br/>creates / updates in SAP"]
+    end
+    D(["✅ Batch closed"])
+    C -->|submits batch| H --> P --> F --> V --> U --> D
+    BIZ & MDM -.->|"send back (fix and resubmit) or reject"| C
+```
+
+| Slot in the MDM tool | Who (demo users) | Role in the dropdown | What they do |
+|---|---|---|---|
+| **Creator** | Ananya Shah, Saurabh Kulkarni, Nisha Patel, … (18 buyers, engineers, admin staff) | Requester | Raises the batch, fills the form, attaches documents; can track, remind and escalate |
+| **1 · Approver** | HODs: Prakash Nair (Maintenance), Sunita Rao (Stores & Purchase), Kiran Mehta (Purchase), … (7) | Approver | Approves for the creator's department |
+| **2 · Approver1** | Procurement Heads by region: Harpreet Gill (North), Lakshmi Narayanan (South), Subhashis Ghosh (East), Rahul Iyer (West), Arvind Raghavan (Corporate), Nikhil Patil (West deputy) | Approver | Approves for the plant's procurement region |
+| **3 · Approver2** | Finance: Divya Nair, Gaurav Sethi, Farhan Qureshi (Finance Executive); Neha Bhatia, Sanjay Menon (Finance Controller, for ≥ ₹50 lakh and bank changes) | Approver | Financial approval; level depends on the SOP rule |
+| **4 · Validator** | Kavita Deshmukh (lead), Rohit Malhotra, Ishita Banerjee, Vikram Joshi | MDM team | Checks data and documents; can send back |
+| **5 · Uploader** | Swati Kamble, Imtiaz Ansari | MDM team | Creates / updates the vendor in SAP and closes the batch |
+| *(escalation only)* | Plant Heads (Mahesh Kulkarni, Ramesh Srinivasan, Alok Verma), COO Ajay Bhandari, Head – MDM Meera Kulkarni | Approver / MDM team | Not a workflow step: they receive escalations as the approver's manager (L1) or Head – MDM (L2) |
+
+Not every batch uses all five slots: SOP-MDM-005 Table 4-1 decides per change type, vendor type and amount (for
+example a contact-details change goes straight to the Validator, and a legal name change skips Finance). Some
+approvers are on leave with a delegate, so a step can be "with Nikhil Patil (delegate)".
+
+The **dropdown** groups people by what the app lets them do, not by workflow slot:
+- **Requester**: sees only their own batches; can check what is missing, remind and escalate.
+- **Approver**: sees batches they act on or acted on; "What's pending with me?" lists their queue.
+- **MDM team**: sees every batch; "Show my queue" lists batches at the Validator or Uploader step.
+
+### 3.2 How the app answers a question
+
+```mermaid
+flowchart TD
+    Q["User types a question"] --> G{"Input guard<br/>prompt-injection screen"}
+    G -->|blocked| R0["Polite refusal"]
+    G --> RT{"Router<br/>rules first, < 5 ms"}
+    RT -->|"Where is batch 3872?"| S["Status path<br/>Postgres, role-scoped"]
+    RT -->|"What's missing in my draft?"| K["Missing-items check<br/>batch vs SOP rules"]
+    RT -->|"Who approves a bank change?"| SOP["SOP path"]
+    RT -->|"Remind / escalate"| A["Action path"]
+    S --> SC["Timeline card<br/>+ missing items if any"]
+    K --> KC["Missing-items card<br/>documents · fields · SOP row"]
+    SOP --> RET["Hybrid search in Qdrant<br/>+ knowledge graph in Neo4j"]
+    RET --> LLM["Chat model writes the answer<br/>with [S1] citations"]
+    LLM --> OG["Output guard<br/>masks PAN / Aadhaar / account"]
+    RET -.->|model unavailable| FB["Answer built from the SOP tables<br/>(no model)"]
+    A --> PV["Preview card"] --> CF["User clicks Confirm<br/>rules re-checked, then sent"]
+```
+
+### 3.3 Services
+
+```mermaid
+flowchart LR
+    B["🌐 Browser<br/>frontend :5175<br/>React + CopilotKit"] --> RU["Runtime :4200<br/>Node<br/>signs the user's role"]
+    RU --> BE["Backend :8200<br/>FastAPI<br/>router + paths"]
+    BE --> PG[("Postgres :5433<br/>users, vendors, batches,<br/>steps, documents, fields")]
+    BE --> QD[("Qdrant :6333<br/>SOP text chunks<br/>dense + BM25")]
+    BE --> NJ[("Neo4j :7687<br/>SOP graph + rules<br/>approvals, documents, fields")]
+    BE --> AI["OpenAI<br/>chat model + embeddings"]
+    ING["Ingest CLI<br/>SOP PDFs / DOCX"] -->|parse, verify, chunk| QD
+    ING -->|tables to rules| NJ
+```
+
+Ports and components at a glance:
+
 ```
 Browser ──> frontend   Vite + React + CopilotKit v2                     :5175  role switcher, chat, cards, source drawer
         ──> runtime    Node + @copilotkit/runtime v2                    :4200  dev identity -> HMAC-signed scope, proxy

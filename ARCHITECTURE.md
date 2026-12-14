@@ -27,6 +27,39 @@ UIBlock contract, injection guard (`screen_input` / `spotlight` / canary), propo
 
 ## 1. Topology
 
+```mermaid
+flowchart LR
+    B["🌐 Browser<br/>frontend :5175<br/>React + CopilotKit"] --> RU["Runtime :4200<br/>Node<br/>signs the user's role"]
+    RU --> BE["Backend :8200<br/>FastAPI<br/>router + paths"]
+    BE --> PG[("Postgres :5433<br/>users, vendors, batches,<br/>steps, documents, fields")]
+    BE --> QD[("Qdrant :6333<br/>SOP text chunks<br/>dense + BM25")]
+    BE --> NJ[("Neo4j :7687<br/>SOP graph + rules<br/>approvals, documents, fields")]
+    BE --> AI["OpenAI<br/>chat model + embeddings"]
+    ING["Ingest CLI<br/>SOP PDFs / DOCX"] -->|parse, verify, chunk| QD
+    ING -->|tables to rules| NJ
+```
+
+The business workflow the app tracks (a batch in the MDM tool; README §3.1 lists who fills each slot):
+
+```mermaid
+flowchart LR
+    C["👤 Creator<br/>requester, e.g. Ananya Shah<br/>fills the form, attaches documents"]
+    subgraph BIZ["Business approvers"]
+        direction LR
+        H["1 · Approver<br/>HOD of the creator's department"]
+        P["2 · Approver1<br/>Procurement Head<br/>of the plant's region"]
+        F["3 · Approver2<br/>Finance<br/>Executive or Controller"]
+    end
+    subgraph MDM["MDM team"]
+        direction LR
+        V["4 · Validator<br/>checks data and documents"]
+        U["5 · Uploader<br/>creates / updates in SAP"]
+    end
+    D(["✅ Batch closed"])
+    C -->|submits batch| H --> P --> F --> V --> U --> D
+    BIZ & MDM -.->|"send back (fix and resubmit) or reject"| C
+```
+
 ```
 Browser ──> frontend  Vite React TS + CopilotKit v2 (role switcher in dev)         :5175
         ──> runtime   Node Express + @copilotkit/runtime v2                         :4200  /api/copilotkit, /api/backend/*
@@ -35,7 +68,7 @@ Browser ──> frontend  Vite React TS + CopilotKit v2 (role switcher in dev)  
                      ├─> Qdrant (docker)  collection sop_chunks: dense 1024-d + BM25 sparse, RRF   :6333
                      ├─> Neo4j 5 (docker) SOP graph + knowledge graph (Cypher)                      :7687 (browser :7474)
                      ├─> Postgres 16 (docker, DB "mdm_copilot")                                     :5433
-                     │     mdg_* (vendors, CRs, workflow steps, users, delegations)  action  thread  embedding_cache
+                     │     mdg_* (vendors, batches, workflow steps, documents, fields, users, delegations)  action  thread  embedding_cache
                      ├─> reranker  bge-reranker-v2-m3, in-process on local GPU (CPU fallback, ONNX int8)
                      ├─> Azure OpenAI: chat "luna" (fast), chat "terra" (strong), embeddings (text-embedding-3-large @1024)
                      └─> Langfuse (optional, env-driven)
@@ -54,6 +87,24 @@ A planning agent that loops over tools costs 2–4 LLM hops per turn, which does
 and the engine emits AG-UI events (tool call → tool result card → streamed text) directly. Conversation context comes
 from the AG-UI message history (see docs/DECISIONS.md #14).
 
+```mermaid
+flowchart TD
+    Q["User types a question"] --> G{"Input guard<br/>prompt-injection screen"}
+    G -->|blocked| R0["Polite refusal"]
+    G --> RT{"Router<br/>rules first, < 5 ms"}
+    RT -->|"Where is batch 3872?"| S["Status path<br/>Postgres, role-scoped"]
+    RT -->|"What's missing in my draft?"| K["Missing-items check<br/>batch vs SOP rules"]
+    RT -->|"Who approves a bank change?"| SOP["SOP path"]
+    RT -->|"Remind / escalate"| A["Action path"]
+    S --> SC["Timeline card<br/>+ missing items if any"]
+    K --> KC["Missing-items card<br/>documents · fields · SOP row"]
+    SOP --> RET["Hybrid search in Qdrant<br/>+ knowledge graph in Neo4j"]
+    RET --> LLM["Chat model writes the answer<br/>with [S1] citations"]
+    LLM --> OG["Output guard<br/>masks PAN / Aadhaar / account"]
+    RET -.->|model unavailable| FB["Answer built from the SOP tables<br/>(no model)"]
+    A --> PV["Preview card"] --> CF["User clicks Confirm<br/>rules re-checked, then sent"]
+```
+
 ```
 guard_in ─> route ─┬─> status_path   (no LLM before the card)          ─> card ─> (luna 1-line summary, streamed)
                    ├─> sop_path      (retrieve ∥ kg_lookup ─> terra)    ─> streamed answer + sources block
@@ -64,7 +115,8 @@ guard_in ─> route ─┬─> status_path   (no LLM before the card)          �
 ```
 
 ### 2.1 Router (`app/agent/router.py`)
-1. **Rules first (< 5 ms, 0 tokens):** CR id regex `\bCR[-\s]?\d{4}[-\s]?\d{4,6}\b` and vendor code `\bV\d{7}\b` ⇒ `status`;
+1. **Rules first (< 5 ms, 0 tokens):** batch id (`BATCH-2026-003872`, "batch 3872", old `CR-…` form) and vendor code `\bV\d{7}\b` ⇒ `status`;
+   "missing / incomplete / is my draft complete / did I attach" ⇒ `check`;
    "pending with me / my requests / waiting on me / approve" ⇒ `status_list`; "remind / nudge / follow up" ⇒ `action:remind`;
    "escalate" ⇒ `action:escalate`; SOP vocabulary hits (document, required, approve who, matrix, GST, PAN, Udyam, bank proof,
    cancelled cheque, policy, allowed, how do I, procedure, §/section/table ref) with no CR id ⇒ `sop`.

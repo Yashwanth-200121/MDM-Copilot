@@ -17,6 +17,22 @@ def available() -> bool:
     return get_settings().chat_configured
 
 
+def describe_error(e: Exception) -> str:
+    """Short, key-free reason for a failed chat call, shown to the user and logged."""
+    from openai import APIConnectionError, APITimeoutError, AuthenticationError, NotFoundError, PermissionDeniedError, RateLimitError
+    if isinstance(e, AuthenticationError):
+        return "the chat API key (CHAT_API_KEY) was rejected by the provider — check it is a valid, active key"
+    if isinstance(e, NotFoundError):
+        return f"the chat model '{get_settings().chat_model}' (CHAT_MODEL) does not exist or this key has no access to it"
+    if isinstance(e, PermissionDeniedError):
+        return "the chat API key has no permission for this model or project"
+    if isinstance(e, RateLimitError):
+        return "the chat model is rate-limited or out of quota"
+    if isinstance(e, (APIConnectionError, APITimeoutError)):
+        return "the chat model could not be reached (network or endpoint)"
+    return f"the chat model call failed ({type(e).__name__})"
+
+
 @lru_cache
 def _client():
     s = get_settings()

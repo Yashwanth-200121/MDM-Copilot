@@ -7,6 +7,7 @@ Yields neutral events that app/api/agui.py turns into AG-UI protocol events:
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 import time
 from collections.abc import AsyncIterator
@@ -21,6 +22,8 @@ from app.scope import Scope
 from app.tracking import checklist
 from app.tracking import queries as tq
 from app.tracking.timeline import build_list, build_timeline, summary
+
+log = logging.getLogger(__name__)
 
 REASON_ASK = "Reply with the business impact to escalate {cr}"
 REASON_ASK_RE = re.compile(r"business impact to escalate (BATCH-\d{4}-\d{6})")
@@ -242,8 +245,9 @@ async def _sop(scope: Scope, text: str, history: list[dict]):
                     return
                 yield ("text", out)
     except Exception as e:  # model outage -> grounded fallback instead of an error
+        log.warning("chat model call failed: %s", azure.describe_error(e))
         yield ("meta", {"llm_error": type(e).__name__})
-        yield ("text", guard_text(sop.fallback_answer(res), scope.role))
+        yield ("text", guard_text(sop.fallback_answer(res, azure.describe_error(e)), scope.role))
         return
     tail = guard.flush()
     if tail and not leaks_canary(guard.full):

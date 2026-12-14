@@ -195,8 +195,9 @@ def post_check(answer: str, res: SopResult) -> dict:
             "ok": not (labels - valid) and not bad_numbers and (bool(labels) or res.abstain)}
 
 
-def fallback_answer(res: SopResult) -> str:
-    """No LLM configured: a grounded, extractive answer from KG facts and the top passages."""
+def fallback_answer(res: SopResult, reason: str | None = None) -> str:
+    """No LLM (not configured, or the call failed): a grounded, extractive answer from KG facts and the top passages.
+    `reason` says why, so a bad key or model name is visible instead of looking like a missing key."""
     if res.abstain:
         return "The SOPs don't cover this question."
     lines = []
@@ -208,5 +209,5 @@ def fallback_answer(res: SopResult) -> str:
         for p in res.retrieval.passages[:3]:
             txt = re.sub(r"\s+", " ", p.content)[:350]
             lines.append(f"- {txt} [{p.source_id}]")
-    lines.append("\n_(Answer composed without the language model: no chat API key (CHAT_API_KEY) is set yet.)_")
+    lines.append(f"\n_(Answer composed without the language model: {reason or 'no chat API key (CHAT_API_KEY) is set yet'}.)_")
     return "\n".join(lines)
