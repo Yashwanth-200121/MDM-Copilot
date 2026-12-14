@@ -137,3 +137,10 @@ html, body, #root { height: 100%; margin: 0; }
 .cost-pill > span { display: inline-flex; align-items: center; gap: 3px; }
 .cost-pill.dim { opacity: .6; }
 .cost-session { border-left: 1px solid var(--mdm-line); padding-left: 8px; }
+
+/* suggestion chips pinned just above the message box */
+.input-stack { display: flex; flex-direction: column; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 16px 8px; pointer-events: auto; }
+.chip { border: 1px solid #e3e4ea; background: #fff; color: #1f2330; border-radius: 999px; padding: 6px 14px;
+  font-size: 13px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.chip:hover { border-color: #b9bccb; background: #f7f7fa; }

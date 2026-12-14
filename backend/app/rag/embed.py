@@ -7,6 +7,7 @@ import hashlib
 import time
 from functools import lru_cache
 
+from openai import Timeout
 import numpy as np
 
 from app.config import get_settings
@@ -28,6 +29,11 @@ def _price(model: str) -> float:
     return PRICE_PER_M.get(model, max(PRICE_PER_M.values()))
 
 
+# An embedding normally takes ~0.3 s. If it is slow, search falls back to keywords instead of waiting
+# (the SDK default is a 600 s timeout with 2 retries).
+_TIMEOUT = Timeout(5.0, connect=3.0)
+
+
 @lru_cache(maxsize=1)
 def _client():
     """One client per process: reusing its connection saves ~1 s of TLS setup per question."""
@@ -35,9 +41,9 @@ def _client():
     if s.embed_provider == "azure":
         from openai import AzureOpenAI
         return AzureOpenAI(azure_endpoint=s.azure_openai_endpoint, api_key=s.azure_openai_api_key.get_secret_value(),
-                           api_version=s.azure_openai_api_version)
+                           api_version=s.azure_openai_api_version, max_retries=1, timeout=_TIMEOUT)
     from openai import OpenAI
-    return OpenAI(api_key=s.openai_api_key.get_secret_value())
+    return OpenAI(api_key=s.openai_api_key.get_secret_value(), max_retries=1, timeout=_TIMEOUT)
 
 
 def text_hash(text: str) -> str:

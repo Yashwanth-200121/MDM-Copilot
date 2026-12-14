@@ -7,6 +7,8 @@ import logging
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
+from openai import Timeout
+
 from app.config import get_settings
 from app.llm import usage
 
@@ -35,6 +37,11 @@ def describe_error(e: Exception) -> str:
     return f"the chat model call failed ({type(e).__name__})"
 
 
+# Fail fast so a network blip costs seconds, not minutes: 4 s to connect, 12 s max between streamed chunks (low
+# reasoning effort gives the first token in ~2 s). With one retry the worst case is ~30 s, then the grounded fallback.
+_TIMEOUT = Timeout(12.0, connect=4.0)
+
+
 @lru_cache
 def _client():
     s = get_settings()
@@ -42,9 +49,9 @@ def _client():
     if s.chat_is_azure:
         from openai import AsyncAzureOpenAI
         return AsyncAzureOpenAI(azure_endpoint=s.chat_endpoint, api_key=key, api_version=s.chat_api_version,
-                                max_retries=1, timeout=30)
+                                max_retries=1, timeout=_TIMEOUT)
     from openai import AsyncOpenAI
-    return AsyncOpenAI(api_key=key, base_url=s.chat_endpoint or None, max_retries=1, timeout=30)
+    return AsyncOpenAI(api_key=key, base_url=s.chat_endpoint or None, max_retries=1, timeout=_TIMEOUT)
 
 
 def deployment(kind: str) -> str:

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { ComponentProps } from "react";
 import {
-  CopilotChat, useAgent, UseAgentUpdate, useConfigureSuggestions, useCopilotKit, useRenderTool,
+  CopilotChat, CopilotChatInput, useAgent, UseAgentUpdate, useCopilotKit, useRenderTool,
 } from "@copilotkit/react-core/v2";
 import { X } from "lucide-react";
 import { AGENT_ID, backend, safeParse } from "./lib/api";
@@ -25,6 +26,26 @@ type ChatState = { followups?: { question?: string; items?: Suggestion[] }; usag
 
 const newThreadId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `t_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+
+// Suggestion chips sit directly above the message box (inside the chat's pinned input area), not in the message list,
+// so they stay in view while scrolling. The chat measures that area, so the messages never slide under the chips.
+const ChipsContext = createContext<{ items: Suggestion[]; onPick: (text: string) => void }>({ items: [], onPick: () => {} });
+
+function InputWithChips(props: ComponentProps<typeof CopilotChatInput>) {
+  const { items, onPick } = useContext(ChipsContext);
+  return (
+    <div className="input-stack">
+      {items.length > 0 && (
+        <div className="chips" role="list" aria-label="Suggested questions">
+          {items.map((s) => (
+            <button key={s.message} type="button" role="listitem" className="chip" onClick={() => onPick(s.message)}>{s.title}</button>
+          ))}
+        </div>
+      )}
+      <CopilotChatInput {...props} />
+    </div>
+  );
+}
 
 function ToolCard({ name, status, result }: ToolProps) {
   if (status !== "complete") return <div className="card skeleton">{name === "sop_search" ? "Searching the SOPs…" : "Working…"}</div>;
@@ -100,12 +121,6 @@ export function Chat({ user }: { user: DevUser }) {
     if (running) return [];
     return (state.followups?.items || []).slice(0, 3);
   }, [messageCount, running, state.followups, user.role]);
-  const sig = items.map((s) => s.message).join("\u0001");
-  useConfigureSuggestions(
-    { suggestions: items, available: "always", consumerAgentId: AGENT_ID } as never,
-    [sig],
-  );
-
   const send = useCallback(
     async (text: string) => {
       agent.addMessage({ id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, role: "user", content: text });
@@ -125,6 +140,7 @@ export function Chat({ user }: { user: DevUser }) {
     [user.email],
   );
   const ctx = useMemo(() => ({ user, send, openSource }), [user, send, openSource]);
+  const chips = useMemo(() => ({ items, onPick: (t: string) => { if (!running) send(t); } }), [items, running, send]);
 
   return (
     <AppContext.Provider value={ctx}>
@@ -138,6 +154,7 @@ export function Chat({ user }: { user: DevUser }) {
               <span className="chat-title">{threads.find((t) => t.thread_id === threadId)?.title || "New chat"}</span>
               <CostPill usage={messageCount ? state.usage : undefined} running={running} />
             </div>
+            <ChipsContext.Provider value={chips}>
             <CopilotChat
               agentId={AGENT_ID}
               threadId={threadId}
@@ -146,7 +163,9 @@ export function Chat({ user }: { user: DevUser }) {
                 chatInputPlaceholder: "Ask about an SOP, or a batch (e.g. batch 3872)…",
                 welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your batches.`,
               } as never}
+              input={InputWithChips as never}
             />
+            </ChipsContext.Provider>
           </div>
         </section>
         {source && (
