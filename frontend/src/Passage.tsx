@@ -1,10 +1,41 @@
-/** A source passage for the side panel: plain text as is, and markdown-style table rows ("| a | b |") as a real table. */
+/** A source passage for the side panel: plain text as is, markdown-style table rows ("| a | b |") as a real table,
+ *  and "- " / "1. " points as bullet / numbered lists. */
 
 const isRow = (line: string) => line.trim().startsWith("|");
 const isRule = (line: string) => /^\s*\|?[\s:|-]+\|?\s*$/.test(line) && line.includes("-");
+const BULLET = /^\s*[-•*]\s+/;
+const NUMBER = /^\s*(\d+)[.)]\s+/;
 const cells = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
 
-type Part = { kind: "text"; text: string } | { kind: "table"; head: string[]; rows: string[][] };
+type Part =
+  | { kind: "text"; text: string }
+  | { kind: "table"; head: string[]; rows: string[][] }
+  | { kind: "list"; ordered: boolean; start: number; items: string[] };
+
+/** Plain lines, with runs of "- " or "1. " lines pulled out as lists. */
+function textParts(lines: string[]): Part[] {
+  const parts: Part[] = [];
+  let plain: string[] = [];
+  const flush = () => {
+    const joined = plain.join("\n").trim();
+    if (joined) parts.push({ kind: "text", text: joined });
+    plain = [];
+  };
+  for (let i = 0; i < lines.length; ) {
+    const re = BULLET.test(lines[i]) ? BULLET : NUMBER.test(lines[i]) ? NUMBER : null;
+    if (!re) {
+      plain.push(lines[i++]);
+      continue;
+    }
+    flush();
+    const start = re === NUMBER ? Number(lines[i].match(NUMBER)![1]) : 1;
+    const items: string[] = [];
+    while (i < lines.length && re.test(lines[i])) items.push(lines[i++].replace(re, "").trim());
+    parts.push({ kind: "list", ordered: re === NUMBER, start, items });
+  }
+  flush();
+  return parts;
+}
 
 function split(content: string): Part[] {
   const parts: Part[] = [];
@@ -19,8 +50,7 @@ function split(content: string): Part[] {
     } else {
       const text: string[] = [];
       while (i < lines.length && !isRow(lines[i])) text.push(lines[i++]);
-      const joined = text.join("\n").trim();
-      if (joined) parts.push({ kind: "text", text: joined });
+      parts.push(...textParts(text));
     }
   }
   return parts;
@@ -28,12 +58,22 @@ function split(content: string): Part[] {
 
 export function Passage({ content }: { content: string }) {
   const parts = split(content);
-  if (!parts.some((p) => p.kind === "table")) return <pre className="passage">{content}</pre>;
+  if (parts.every((p) => p.kind === "text")) return <pre className="passage">{content}</pre>;
   return (
     <div className="passage">
       {parts.map((p, i) =>
         p.kind === "text" ? (
           <div key={i} className="passage-text">{p.text}</div>
+        ) : p.kind === "list" ? (
+          p.ordered ? (
+            <ol key={i} className="passage-list" start={p.start}>
+              {p.items.map((t, k) => <li key={k}>{t}</li>)}
+            </ol>
+          ) : (
+            <ul key={i} className="passage-list">
+              {p.items.map((t, k) => <li key={k}>{t}</li>)}
+            </ul>
+          )
         ) : (
           <div key={i} className="passage-table">
             <table className="tbl">
