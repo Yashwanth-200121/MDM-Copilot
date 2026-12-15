@@ -12,6 +12,7 @@ import { Sidebar } from "./Sidebar";
 import type { ThreadItem } from "./Sidebar";
 import { CostPill } from "./CostPill";
 import type { Usage } from "./CostPill";
+import { assistantRehypePlugins } from "./lib/markdown";
 
 const STARTERS: Record<DevUser["role"], string[]> = {
   requester: ["What's pending?", "Where is batch 3872?", "Is anything missing in my draft?",
@@ -19,6 +20,9 @@ const STARTERS: Record<DevUser["role"], string[]> = {
   approver: ["What's pending with me?", "Can I delegate my approvals while on leave?", "Who approves a legal name change?"],
   mdm_team: ["Show my queue", "What are the rejection reason codes?", "How must an unmasked Aadhaar copy be handled?"],
 };
+
+// Module-level so the slot props keep one identity across renders (CopilotKit memoizes slots shallowly).
+const MESSAGE_VIEW = { assistantMessage: { markdownRenderer: { rehypePlugins: assistantRehypePlugins } } };
 
 type ToolProps = { name: string; status: string; result?: string };
 type Suggestion = { title: string; message: string };
@@ -159,6 +163,7 @@ export function Chat({ user }: { user: DevUser }) {
               agentId={AGENT_ID}
               threadId={threadId}
               className="chat-inner"
+              messageView={MESSAGE_VIEW as never}
               labels={{
                 chatInputPlaceholder: "Ask about an SOP, or a batch (e.g. batch 3872)…",
                 welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your batches.`,
