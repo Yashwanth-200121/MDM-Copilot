@@ -97,6 +97,10 @@ def build(intent: str, question: str, role: str, blocks: list[dict]) -> list[dic
             out.append(f"What's missing in {draft['cr_id']}?")
         elif rows:
             out.append(f"What's missing in {rows[0]['cr_id']}?")
+        if any(r.get("sla") for r in rows) and "sla" not in (cl.get("title") or "").lower():
+            out.append("Which batches breached SLA?")
+        elif "sla" in (cl.get("title") or "").lower():
+            out.append("What is the SLA for each approval step?")
         out.append({"requester": "Show my drafts", "approver": "Can I delegate my approvals while on leave?",
                     "mdm_team": "What are the rejection reason codes?"}[role])
     elif intent == "sop":

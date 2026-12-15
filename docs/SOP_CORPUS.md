@@ -26,7 +26,7 @@ letter, so parsers see e.g. `Md` or `M d` in a cell).
 | File | Format | Pages | What makes it hard |
 |---|---|---|---|
 | SOP-MDM-001 v2.1 Vendor Master Data Governance Policy | DOCX | – | RACI table with two-level header (horizontal merges "Approvers", "Governance") |
-| SOP-MDM-002 v4.2 New Vendor Onboarding | PDF | 7 | **Table 5-1** document matrix, 21 rows × 9 cols, spans pp. 3–5 with repeated 2-row header; 12 footnotes; footnote **d reverses** the "M" for GST certificate |
+| SOP-MDM-002 v4.3 New Vendor Onboarding | PDF | 7 | **Table 5-1** document matrix, 21 rows × 9 cols, spans pp. 3–5 with repeated 2-row header; 12 footnotes; footnote **d reverses** the "M" for GST certificate |
 | SOP-MDM-003 v2.4 Change Request Procedure | DOCX | – | change-type table with vertically merged "Data area"; **Table 4-2 documents to attach by change type** (22 rows, merged change type; used by the missing-items check); **Table 5-1 batch statuses** (used by status answers) |
 | SOP-MDM-004 v3.0 Bank Details Change & Verification | PDF | 4 | evidence table with conditional footnotes; penny-drop thresholds; cooling period changed 3 → 2 days (note) |
 | SOP-MDM-005 v3.1 Approval Matrix & Delegation of Authority | PDF | 7 | **Table 4-1** approval matrix: 24 rows, vertically merged change type, 2-row header with 5-column span (1. Approver (HOD), 2. Approver1 (Procurement Head), 3. Approver2 (Finance), 4. Validator (MDM), 5. Uploader (MDM)), rows allowed to split across a page, 5 footnotes (d = name change with new PAN is *not* a name change; e = non-delegable unblock) |
@@ -36,8 +36,8 @@ letter, so parsers see e.g. `Md` or `M d` in a cell).
 | SOP-MDM-008 v1.2 KYC & Aadhaar Masking | DOCX | – | merged "Purpose" column; display rules by role (header span) — the source of the copilot's masking rules |
 | SOP-MDM-009 v1.5 Blocking & Reactivation | DOCX | – | block reason codes B01–B08 |
 | SOP-MDM-010 v2.0 Data Quality & Field Validation | PDF | 5 | **Table 4-1** field dictionary, 38 rows, merged "Section" column (= attribute group in the MDM tool) that continues across pages; mandatory-by-account-group columns feed the missing-items check; regexes, 5-column header span |
-| SOP-MDM-011 v1.3 Rejection, Send-back & Escalation | DOCX | – | reason codes R01–R12 (out of order, merged Action column); **Table 6-1** reminder/escalation rules (drives the actions) |
-| WI-MDM-012 v1.4 Requester Quick Guide & FAQ | PDF | 4 | paraphrases the SOPs with cross-references — tests that answers cite the SOP, not only the FAQ |
+| SOP-MDM-011 v1.4 Rejection, Send-back & Escalation | DOCX | – | reason codes R01–R12 (out of order, merged Action column); **Table 6-1** reminder/escalation rules (drives the actions); **Table 6-2** SLA per step and end to end (drives the SLA clocks) |
+| WI-MDM-012 v1.5 Requester Quick Guide & FAQ | PDF | 4 | paraphrases the SOPs with cross-references — tests that answers cite the SOP, not only the FAQ |
 
 Every document has a cover page, document-control (approval) block, revision history, related documents, numbered
 sections, running header/footer with "Page x of y" and many cross-references (`SOP-MDM-005 Table 4-1 footnote d`).
@@ -52,6 +52,7 @@ sections, running header/footer with "Page x of y" and many cross-references (`S
 - Unblock of B04/B05 blocks: no step delegable.
 - Procurement cell per state: SOP-MDM-006 Table 4-1 (e.g. WB → East, TS → South, DH → West).
 - Reminder: ≤ 1 per step per 24 h. Escalation L1: ≥ 5 working days at the same step AND ≥ 1 reminder → approver's manager, cc MDM Data Steward lead. L2: +5 working days, MDM only → Head – MDM.
+- SLA (SOP-MDM-011 Table 6-2), working hours: HOD 8, Procurement Head 16, Finance 16, Validator 8, Uploader 8; end to end 63 (7 working days); Urgent = half. Send-back pauses the clocks; the step restarts on resubmission.
 
 ## Mock data (`data/mock`)
 

@@ -83,7 +83,7 @@ def get_cr(scope: Scope, cr_id: str) -> dict | None:
 
 
 def list_crs(scope: Scope, mode: str = "auto", limit: int = 50) -> tuple[str, list[dict]]:
-    """mode: auto | mine | pending_with_me | queue | open | drafts"""
+    """mode: auto | mine | pending_with_me | queue | open | drafts. Rows carry their step history (for SLA clocks)."""
     if mode == "auto":
         mode = {"requester": "mine", "approver": "pending_with_me", "mdm_team": "queue"}[scope.role]
     where, p = visible_sql(scope)
@@ -102,14 +102,27 @@ def list_crs(scope: Scope, mode: str = "auto", limit: int = 50) -> tuple[str, li
         rows = conn.execute(f"""
             SELECT cr.cr_id, cr.change_type_label, cr.vendor_name, cr.vendor_type_label, cr.state_code, cr.status,
                    cr.current_step_label, h.name AS holder, cr.current_holder_is_delegate, cr.pending_since,
-                   cr.created_at, cr.closed_at, r.name AS requester
+                   cr.created_at, cr.closed_at, cr.submitted_at, cr.priority, r.name AS requester
             FROM mdg_change_request cr
             LEFT JOIN mdg_user h ON h.user_id = cr.current_holder_id
             JOIN mdg_user r ON r.user_id = cr.requester_id
             WHERE {where} AND {cond}
             ORDER BY (cr.status IN ('in_approval','sent_back')) DESC, cr.pending_since NULLS LAST, cr.created_at DESC
             LIMIT %(lim)s""", p).fetchall()
+        steps = steps_for(conn, [r["cr_id"] for r in rows])
+    for r in rows:
+        r["steps"] = steps.get(r["cr_id"], [])
     return title, rows
+
+
+def steps_for(conn, cr_ids: list[str]) -> dict[str, list[dict]]:
+    """Workflow history of several batches (for the SLA clocks), keyed by batch ID."""
+    out: dict[str, list[dict]] = {}
+    if cr_ids:
+        for s in conn.execute("""SELECT cr_id, seq, step_no, step_role, state, entered_at, acted_at FROM mdg_cr_step
+                                 WHERE cr_id = ANY(%s) ORDER BY cr_id, seq""", (cr_ids,)).fetchall():
+            out.setdefault(s["cr_id"], []).append(s)
+    return out
 
 
 def search_crs(scope: Scope, text: str, limit: int = 8) -> list[dict]:

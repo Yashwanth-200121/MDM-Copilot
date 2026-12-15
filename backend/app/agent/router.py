@@ -25,6 +25,12 @@ SOP_WORDS = re.compile(r"\b(sop|policy|procedure|document|documents|docs|require
                        r"pan|udyam|msme|bank proof|cheque|allowed|can i|how (do|to|should)|rule|section|table|§|"
                        r"delegat\w*|threshold|lakh|kyc|aadha?ar|mask\w*|penny|block\w*|unblock\w*|reason code|"
                        r"escalation (rule|matrix|policy)|what is|explain)\b", re.I)
+# "which batches breached SLA?", "what's about to breach with me?", "overdue batches" -> SLA worklist
+SLA_RE = re.compile(r"\bsla\b|\b(breach(ed|es|ing)?|overdue|at risk|about to breach|past due)\b.{0,40}\b(batch\w*|requests?|crs?|me|my|mine|queue|pending)\b|"
+                    r"\b(batch\w*|requests?|crs?|me|my|queue|pending)\b.{0,40}\b(breach(ed|es|ing)?|overdue|at risk|about to breach|past due)\b", re.I)
+# ... but "what is the SLA for the Finance step?" is an SOP question (SOP-MDM-011 Table 6-2)
+SLA_RULE_RE = re.compile(r"\b(what (is|are) (the |an? )?sla|sla (for|of) (the |a |an |each |every )?(hod|finance|procurement|validator|uploader|step|urgent)|"
+                         r"sla (target|policy|rule|matrix|table)s?|how (long|many hours)|explain|define|meaning|counted|calculat\w*)\b", re.I)
 SMALLTALK_RE = re.compile(r"^\s*(hi|hello|hey|thanks|thank you|good (morning|afternoon|evening)|ok|okay|cool|great)[\s!.]*$", re.I)
 HELP_RE = re.compile(r"^\s*(help|what can you do|who are you)\??\s*$", re.I)
 SOP_PHRASING = re.compile(r"\b(rules? for|how (does|do|can)|policy on|is it allowed|when (can|should)|what does the sop)\b", re.I)
@@ -32,7 +38,7 @@ SOP_PHRASING = re.compile(r"\b(rules? for|how (does|do|can)|policy on|is it allo
 
 @dataclass
 class Route:
-    intent: str                       # status | status_list | search | check | remind | escalate | sop | smalltalk | help
+    intent: str                       # status | status_list | sla_list | search | check | remind | escalate | sop | smalltalk | help
     cr_ids: list[str] = field(default_factory=list)
     vendor_query: str | None = None
     reason: str = "rules"
@@ -63,6 +69,8 @@ def route(text: str, history: list[dict]) -> Route:
         return Route("check", ids or ([] if mine else [x for x in [last_cr_id(history)] if x]))
     if ids:
         return Route("status", ids)
+    if SLA_RE.search(t) and not asks_rule and not SLA_RULE_RE.search(t):
+        return Route("sla_list")
     if VENDOR_CODE_RE.search(t):
         return Route("search", vendor_query=VENDOR_CODE_RE.search(t).group(0).upper())
     if LIST_RE.search(t) and not re.search(r"\b(delegat\w*|on leave|out of office)\b", t, re.I):
@@ -84,9 +92,10 @@ def _vendor_phrase(t: str) -> str:
 
 
 CLASSIFY_PROMPT = """Classify the user's message for a vendor master data (MDM tool) assistant. Reply with JSON only:
-{"intent": "sop" | "status" | "status_list" | "check" | "remind" | "escalate" | "smalltalk", "vendor": string|null}
+{"intent": "sop" | "status" | "status_list" | "sla_list" | "check" | "remind" | "escalate" | "smalltalk", "vendor": string|null}
 sop = question about SOPs/policy/approval rules/required documents in general. status = about a specific batch
-(request). status_list = list of the user's batches or what is pending with them. check = whether the user's own
+(request). status_list = list of the user's batches or what is pending with them. sla_list = which of the user's
+batches have breached or are about to breach their SLA (a question about the SLA rule itself is sop). check = whether the user's own
 batch or draft is missing documents or fields."""
 
 
@@ -101,7 +110,7 @@ async def classify(text: str) -> Route | None:
     except Exception:
         return None
     intent = d.get("intent")
-    if intent not in ("sop", "status", "status_list", "check", "remind", "escalate", "smalltalk"):
+    if intent not in ("sop", "status", "status_list", "sla_list", "check", "remind", "escalate", "smalltalk"):
         return None
     if intent == "status":
         return Route("search", vendor_query=d.get("vendor") or _vendor_phrase(text), reason="luna")

@@ -145,6 +145,14 @@ def main(argv=None) -> int:
         print("dense embeddings skipped: no embedding provider in .env (keyword search works; run --embed-only later)")
     print("qdrant:", load_qdrant(all_rows, embed))
     ns.ensure_schema()
+    if not a.files and not failed:      # full run: drop versions whose source file is gone (e.g. an SOP was re-issued)
+        keep = {r.document["doc_key"] for r in all_rows}
+        stale = (qs.doc_keys() | ns.doc_keys()) - keep
+        for key in sorted(stale):
+            qs.delete_doc(key)
+            ns.delete_document(key)
+        if stale:
+            print("removed stale versions:", ", ".join(sorted(stale)))
     for rows in all_rows:
         ns.load_document(rows)
     print("neo4j cross-references:", ns.link_corpus())

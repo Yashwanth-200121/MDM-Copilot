@@ -35,6 +35,13 @@ html, body, #root { height: 100%; margin: 0; }
 .pill.green, .callout.green { background: var(--mdm-green-bg); color: var(--mdm-green); }
 .pill.red, .callout.red { background: var(--mdm-red-bg); color: var(--mdm-red); }
 .pill.grey, .callout.grey { background: var(--mdm-grey-bg); color: var(--mdm-muted); }
+.sla-badge { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: 8px; font-size: 13px; background: var(--mdm-grey-bg); border-left: 3px solid currentColor; }
+.sla-chip { display: inline-block; max-width: 100%; margin-top: 3px; padding: 1px 7px; border-radius: 10px; font-size: 11px; line-height: 1.35; background: var(--mdm-grey-bg); color: var(--mdm-muted); }
+.sla-badge.red, .sla-chip.red { background: var(--mdm-red-bg); color: var(--mdm-red); }
+.sla-badge.amber, .sla-chip.amber { background: var(--mdm-amber-bg); color: var(--mdm-amber); }
+.sla-badge.green, .sla-chip.green { background: var(--mdm-green-bg); color: var(--mdm-green); }
+.sla-badge.grey { color: var(--mdm-muted); }
+.tbl td.nowrap { white-space: nowrap; }
 
 .stepper { list-style: none; padding: 0; margin: 14px 0 6px; display: flex; gap: 0; overflow-x: auto; }
 .step { flex: 1; min-width: 130px; position: relative; padding-right: 8px; }

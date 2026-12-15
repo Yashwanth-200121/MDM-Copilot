@@ -50,6 +50,19 @@ const STATE_ICON: Record<string, React.ReactNode> = {
 };
 const STATUS_TONE: Record<string, string> = { in_approval: "amber", submitted: "amber", sent_back: "red", rejected: "red", closed: "green", draft: "grey", withdrawn: "grey" };
 const STATUS_SHORT: Record<string, string> = { in_approval: "in progress", sent_back: "sent back", closed: "batch closed" };
+// SLA clocks (SOP-MDM-011 Table 6-2): colours as in the MDM tool's worklist.
+const SLA_TONE: Record<string, string> = { breached: "red", missed: "red", at_risk: "amber", on_track: "green", met: "green", paused: "grey" };
+
+function SlaBadge({ sla }: { sla: Any }) {
+  if (!sla) return null;
+  const parts = [sla.step && `step: ${sla.step.text}`, sla.overall && `overall: ${sla.overall.text}`].filter(Boolean).join(" · ");
+  return (
+    <div className={`sla-badge ${SLA_TONE[sla.status] || ""}`}>
+      {sla.status === "breached" || sla.status === "missed" ? <AlertTriangle size={14} /> : <Clock size={14} />}
+      <strong>{sla.label}</strong>{sla.urgent ? " · urgent" : ""}{parts ? ` — ${parts}` : ""}
+    </div>
+  );
+}
 
 function StatusTimeline({ b }: { b: Any }) {
   const { send } = useApp();
@@ -59,6 +72,7 @@ function StatusTimeline({ b }: { b: Any }) {
       <div className={`pill ${STATUS_TONE[b.status] || ""}`}>
         {b.status_label}{b.since_working_days != null ? ` · ${b.since_working_days} working day${b.since_working_days === 1 ? "" : "s"}` : ""}
       </div>
+      <SlaBadge sla={b.sla} />
       <ol className="stepper">
         {b.steps.map((s: Any) => (
           <li key={s.step_no} className={`step ${s.state}`}>
@@ -69,6 +83,7 @@ function StatusTimeline({ b }: { b: Any }) {
               {s.acted_by && <div className="step-deleg">{s.acted_by}</div>}
               {s.at && <div className="step-at">{fmt(s.at)}</div>}
               {s.since && <div className="step-at">since {fmt(s.since)}</div>}
+              {s.sla && <div className={`sla-chip ${SLA_TONE[s.sla.status] || ""}`} title={`SLA target ${s.sla.target_h} working hours`}>{s.sla.label} · {s.sla.text}</div>}
               {s.comment && s.state !== "done" && <div className="step-comment">{s.reason_code ? `${s.reason_code}: ` : ""}{s.comment}</div>}
             </div>
           </li>
@@ -113,7 +128,7 @@ function CrList({ b }: { b: Any }) {
       {b.rows.length === 0 ? <div className="muted">Nothing here.</div> : (
         <div className="table-wrap">
           <table className="tbl">
-            <thead><tr><th>Batch ID</th><th>Type</th><th>Vendor</th><th>Status</th><th>With</th><th>Working days</th></tr></thead>
+            <thead><tr><th>Batch ID</th><th>Type</th><th>Vendor</th><th>Status</th><th>With</th><th>Working days</th><th>SLA</th></tr></thead>
             <tbody>
               {b.rows.map((r: Any) => (
                 <tr key={r.cr_id} onClick={() => send(`Where is ${r.cr_id}?`)} className="clickable">
@@ -121,6 +136,7 @@ function CrList({ b }: { b: Any }) {
                   <td><span className={`pill small ${STATUS_TONE[r.status] || ""}`}>{STATUS_SHORT[r.status] || r.status.replace("_", " ")}</span></td>
                   <td>{r.with ? `${r.step} — ${r.with}` : ""}</td>
                   <td>{r.pending_working_days ?? ""}</td>
+                  <td className="nowrap">{r.sla && <span className={`sla-chip ${SLA_TONE[r.sla.status] || ""}`} title={r.sla.label}>{r.sla.urgent ? "⚡ " : ""}{r.sla.text}</span>}</td>
                 </tr>
               ))}
             </tbody>

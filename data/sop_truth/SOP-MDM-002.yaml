@@ -2,13 +2,13 @@ doc_id: SOP-MDM-002
 title: New Vendor Onboarding (Creation) Procedure
 doc_type: Standard Operating Procedure
 format: pdf
-version: "4.2"
+version: "4.3"
 status: effective
-effective_date: "2026-05-01"
+effective_date: "2026-12-15"
 classification: Internal
 audience: all
 owner: Head – Master Data Management
-supersedes: SOP-MDM-002 v4.1 dated 2025-10-01
+supersedes: SOP-MDM-002 v4.2 dated 2026-05-01
 approval:
   - {action: Prepared by, name: Rohit Malhotra, designation: Senior Analyst – Vendor Master Data, date: "2026-04-08"}
   - {action: Reviewed by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-04-14"}
@@ -19,6 +19,7 @@ revision_history:
   - {version: "4.0", date: "2025-04-01", author: R. Malhotra, change: Added One-time vendor and Government / PSU types; Udyam replaces Udyog Aadhaar.}
   - {version: "4.1", date: "2025-10-01", author: R. Malhotra, change: Masked Aadhaar only; full Aadhaar copies are no longer accepted.}
   - {version: "4.2", date: "2026-05-01", author: R. Malhotra, change: "Document matrix (Table 5-1) revised: MSME status declaration (Annexure D) mandatory for all domestic vendors; related-party declaration extended to one-time vendors."}
+  - {version: "4.3", date: "2026-12-15", author: R. Malhotra, change: "§7 now refers to the SLA of SOP-MDM-011 §6.1 (Table 6-2)."}
 related_documents:
   - {id: SOP-MDM-005, title: Approval Matrix & Delegation of Authority}
   - {id: SOP-MDM-006, title: GST Registration & State-wise Requirements}
@@ -193,12 +194,13 @@ sections:
               code is e-mailed to the requester. Purchase orders can be created immediately; payments to new bank details are released only after
               the cooling period in SOP-MDM-004 §7.
   - num: "7"
-    title: Indicative Processing Times
+    title: Processing Times and SLA
     blocks:
       - p: >-
-          There are no contractual service levels for vendor creation. Under normal conditions a complete batch is
-          processed within 5–7 working days end to end. Requesters may send a reminder or escalate a batch that has been
-          pending with the same approver as described in SOP-MDM-011 §6.
+          Vendor creation follows the service-level agreements of SOP-MDM-011 §6.1 (Table 6-2): each approval step has its
+          own SLA, and a complete batch must be closed within 7 working days of submission (3.5 working days for Urgent
+          batches). Time with the requester after a send-back does not count. Requesters may send a reminder or escalate
+          a batch that has been pending with the same approver as described in SOP-MDM-011 §6.
   - num: "8"
     title: Emergency Creation
     blocks:

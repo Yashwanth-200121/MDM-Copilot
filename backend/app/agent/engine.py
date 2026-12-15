@@ -33,7 +33,7 @@ REASON_INLINE_RE = re.compile(r"\b(?:because|reason[:\s]|as|since|due to)\s+(.{8
 HELP = ("I can help with three things:\n"
         "- **SOP questions** — e.g. *Who approves a bank details change for an MSME vendor above ₹50 lakh?* or "
         "*Which documents does a new Gujarat service vendor need?* I answer from the SOPs and cite the section or table.\n"
-        "- **Your batches** — e.g. *Where is batch 3872?*, *What's pending with me?*, *Remind the approver*, "
+        "- **Your batches** — e.g. *Where is batch 3872?*, *What's pending with me?*, *Which batches breached SLA?*, *Remind the approver*, "
         "*Escalate it*. Reminders and escalations are always shown to you for confirmation first.\n"
         "- **What's missing** — e.g. *Is anything missing in my draft?* I check your batch against the SOP document "
         "and field lists and tell you exactly what to add.")
@@ -119,6 +119,9 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
         if oldest:
             msg += f" Oldest: {oldest['cr_id']} ({oldest['vendor']}), {oldest['pending_working_days']} working days at {oldest['step']}."
         yield ("text", msg)
+    elif r.intent == "sla_list":
+        async for ev in _sla_list(scope, text):
+            yield ev
     elif r.intent == "search":
         async for ev in _search(scope, r):
             yield ev
@@ -139,6 +142,35 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
         async for ev in _sop(scope, text, history):
             yield ev
     yield ("meta", {"engine_ms": round((time.perf_counter() - t0) * 1000)})
+
+
+async def _sla_list(scope: Scope, text: str):
+    """Open batches whose SLA is breached or about to breach (SOP-MDM-011 Table 6-2), in the caller's scope:
+    a requester's own batches, an approver's worklist, the whole open book for the MDM team."""
+    mode = {"requester": "mine", "approver": "pending_with_me", "mdm_team": "open"}[scope.role]
+    _, rows = await asyncio.to_thread(tq.list_crs, scope, mode, 500)
+    want = ("at_risk",) if re.search(r"\b(at risk|about to|close to|nearly|going to)\b", text, re.I) else ("breached", "at_risk")
+    all_rows = build_list("", rows, scope)["rows"]
+    open_n = sum(1 for x in all_rows if x["status"] in ("in_approval", "sent_back"))
+    hit = [x for x in all_rows if x["sla"] and x["sla"]["status"] in want]
+    hit.sort(key=lambda x: (x["sla"]["status"] != "breached", not x["sla"]["urgent"], -(x["pending_working_days"] or 0)))
+    whose = {"requester": "Your batches", "approver": "Pending with you", "mdm_team": "Open batches"}[scope.role]
+    what = "about to breach SLA" if want == ("at_risk",) else "SLA breached or about to breach"
+    block = {"type": "cr_list", "title": f"{whose} — {what} ({len(hit)})", "rows": hit[:50], "total_rows": len(hit)}
+    yield ("tool", "list_sla", {"mode": mode, "filter": list(want)}, {"ok": True, "ui": block})
+    n_b = sum(1 for x in hit if x["sla"]["status"] == "breached")
+    n_r = len(hit) - n_b
+    if not hit:
+        yield ("text", f"None of the {open_n} open batches {'is about to breach' if want == ('at_risk',) else 'has breached or is about to breach'} its SLA.")
+        return
+    msg = f"Of {open_n} open batch{'es' if open_n != 1 else ''}, {n_b} breached the SLA"
+    msg += f" and {n_r} {'is' if n_r == 1 else 'are'} about to breach." if n_r else "."
+    if want == ("at_risk",):
+        msg = f"{n_r} of {open_n} open batches {'is' if n_r == 1 else 'are'} about to breach the SLA."
+    top = hit[0]
+    msg += f" Most urgent: {top['cr_id']} ({top['vendor']}) at {top['step'] or 'the requester'}, {top['sla']['text']}."
+    msg += " Targets per step are in SOP-MDM-011 Table 6-2."
+    yield ("text", msg)
 
 
 async def _status(scope: Scope, cr_id: str):

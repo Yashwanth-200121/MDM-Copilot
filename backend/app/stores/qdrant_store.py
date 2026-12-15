@@ -129,6 +129,16 @@ def get_chunks(chunk_ids: list[str]) -> list[dict]:
     return [by[c] for c in chunk_ids if c in by]
 
 
+def doc_keys() -> set[str]:
+    """Every document version (doc_key) that has chunks in the collection."""
+    keys, offset = set(), None
+    while True:
+        pts, offset = client().scroll(COLLECTION, limit=1000, offset=offset, with_payload=["doc_key"], with_vectors=False)
+        keys.update(p.payload.get("doc_key") for p in pts)
+        if offset is None:
+            return keys - {None}
+
+
 def chunks_where(**eq) -> list[dict]:
     flt = models.Filter(must=[models.FieldCondition(key=k, match=models.MatchValue(value=v)) for k, v in eq.items()])
     pts, _ = client().scroll(COLLECTION, scroll_filter=flt, limit=500, with_payload=True)

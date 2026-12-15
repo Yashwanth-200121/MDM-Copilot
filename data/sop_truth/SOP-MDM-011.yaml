@@ -2,13 +2,13 @@ doc_id: SOP-MDM-011
 title: Rejection, Send-back & Escalation Handling
 doc_type: Standard Operating Procedure
 format: docx
-version: "1.3"
+version: "1.4"
 status: effective
-effective_date: "2026-08-01"
+effective_date: "2026-12-15"
 classification: Internal
 audience: all
 owner: Head – Master Data Management
-supersedes: SOP-MDM-011 v1.2 dated 2025-12-01
+supersedes: SOP-MDM-011 v1.3 dated 2026-08-01
 approval:
   - {action: Prepared by, name: Kavita Deshmukh, designation: Lead – Vendor Master Data, date: "2026-07-08"}
   - {action: Reviewed by, name: Arvind Raghavan, designation: Head – Procurement Excellence, date: "2026-07-15"}
@@ -17,6 +17,7 @@ revision_history:
   - {version: "1.0", date: "2024-06-01", author: K. Deshmukh, change: Initial release.}
   - {version: "1.2", date: "2025-12-01", author: K. Deshmukh, change: Reason codes R09–R12 added.}
   - {version: "1.3", date: "2026-08-01", author: K. Deshmukh, change: "Reminder and escalation through the MDM Copilot introduced (§6); resubmission rule for changed bank details or vendor type clarified (§5)."}
+  - {version: "1.4", date: "2026-12-15", author: K. Deshmukh, change: "Service-level agreements (SLA) per approval step and end to end introduced (§6.1, Table 6-2); the MDM tool and the MDM Copilot show SLA status on every batch."}
 related_documents:
   - {id: SOP-MDM-003, title: Vendor Master Change Request Procedure}
   - {id: SOP-MDM-005, title: Approval Matrix & Delegation of Authority}
@@ -75,7 +76,7 @@ sections:
     title: Reminders and Escalation
     blocks:
       - p: >-
-          There are no service-level agreements for vendor master approvals. To avoid batches remaining idle, the following
+          Every approval step has a service-level agreement (SLA, §6.1). To avoid batches remaining idle, the following
           follow-up rules apply. Reminders and escalations can be sent from the MDM tool or the MDM Copilot; both are recorded
           in the batch history.
       - table:
@@ -91,6 +92,32 @@ sections:
           - "An approver cannot send a reminder or escalation for a step that is pending with themselves."
           - "Escalation must state the business impact in the reason (maximum 300 characters); abusive or repeated escalations are reviewed by the MDM team lead."
           - "If the approver is on unplanned leave and no delegation was set, the MDM team reassigns the work item to the approver's manager (SOP-MDM-005 §5.3) instead of escalating."
+    sections:
+      - num: "6.1"
+        title: Service-level agreements (SLA)
+        blocks:
+          - p: >-
+              Each approval step must be completed within the time in Table 6-2, and the whole batch within 7 working days
+              from submission to batch close. SLA time is counted in working hours: 09:30 to 18:30 IST, Monday to Friday,
+              excluding company holidays (one working day = 9 working hours). The step clock starts when the batch reaches
+              the step. Batches marked Urgent have half the time at every step and end to end.
+          - table:
+              id: "6-2"
+              caption: SLA per approval step
+              header: [[Step, Workflow slot, SLA (normal), SLA (urgent)]]
+              widths: [1.8, 1.4, 1.2, 1.2]
+              rows:
+                - [Head of Department (HOD), APPROVER, 8 working hours, 4 working hours]
+                - [Procurement Head, APPROVER1, 16 working hours, 8 working hours]
+                - ["Finance (Finance Executive or Finance Controller; bank detail changes only)", APPROVER2, 16 working hours, 8 working hours]
+                - [MDM Validator, VALIDATOR, 8 working hours, 4 working hours]
+                - [MDM Uploader (creation in SAP and batch close), UPLOADER, 8 working hours, 4 working hours]
+                - [End to end (submission to batch close), —, 63 working hours (7 working days), 31.5 working hours (3.5 working days)]
+          - bullets:
+              - "SLA status is shown on every batch and in the worklist: **On track**; **About to breach** once 75% of the SLA time is used; **SLA breached** when the time is exceeded. Completed steps are shown as **Within SLA** or **SLA missed**."
+              - "When a batch is sent back, both clocks pause while the batch is with the requester. When it is resubmitted, the step that sent it back starts again with its full SLA time; the end-to-end clock continues from where it stopped."
+              - "Rejected and withdrawn batches have no SLA status."
+              - "An SLA breach does not by itself allow escalation; the rules of Table 6-1 still apply. The MDM team reviews SLA breaches every week with the approvers concerned."
   - num: "7"
     title: Withdrawal
     blocks:

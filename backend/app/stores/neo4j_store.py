@@ -51,6 +51,15 @@ def ensure_schema() -> None:
 
 
 # ------------------------------------------------------------------------------------------------ corpus
+def doc_keys() -> set[str]:
+    return {r["k"] for r in run("MATCH (d:Document) RETURN d.doc_key AS k")}
+
+
+def delete_document(key: str) -> None:
+    run("MATCH (n {doc_key:$key}) WHERE n:Document OR n:Section OR n:Table OR n:TableRow OR n:Footnote OR n:Chunk "
+        "DETACH DELETE n", key=key)
+
+
 def load_document(rows) -> None:
     """Replace one document version (chunker Rows) in the graph."""
     d = rows.document

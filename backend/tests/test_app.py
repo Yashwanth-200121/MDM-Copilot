@@ -48,6 +48,13 @@ needs_services = pytest.mark.skipif(not _services(), reason="Postgres/Qdrant/Neo
     ("What is the escalation rule for pending batches?", "sop"),
     ("how does the reminder rule work", "sop"),
     ("hi", "smalltalk"),
+    ("which batches breached SLA?", "sla_list"),
+    ("what is about to breach with me", "sla_list"),
+    ("overdue batches", "sla_list"),
+    ("what is the SLA for the finance step?", "sop"),
+    ("how is the SLA counted?", "sop"),
+    ("is splitting a requirement a breach of the SOP?", "sop"),
+    ("sla of batch 3872", "status"),
 ])
 def test_router(text, intent):
     assert route(text, []).intent == intent
@@ -245,3 +252,70 @@ def test_saved_chat_is_owner_only():
     assert store.save_turn(RAHUL.email, tid, "r2", [], {}, "x", "status", Turn().public(), 1, 1) is None
     assert store.rename(ANANYA.email, tid, "Batch 3872") and store.delete(ANANYA.email, tid)
     assert store.get_thread(ANANYA.email, tid) is None
+
+
+# ---------------------------------------------------------------- SLA (SOP-MDM-011 Table 6-2)
+def _ist(d, hm):
+    from datetime import datetime
+    from app.clock import IST
+    return datetime.fromisoformat(f"{d}T{hm}:00").replace(tzinfo=IST)
+
+
+@pytest.fixture
+def weekdays_only(monkeypatch):
+    from app import clock
+    monkeypatch.setattr(clock, "is_workday", lambda d: d.weekday() < 5)
+
+
+def test_sla_working_hours_skip_nights_and_weekends(weekdays_only):
+    from app.tracking.sla import working_hours_between
+    assert working_hours_between(_ist("2026-11-20", "17:30"), _ist("2026-11-23", "10:30")) == 2   # Fri 17:30 -> Mon 10:30
+    assert working_hours_between(_ist("2026-11-16", "07:00"), _ist("2026-11-16", "20:00")) == 9   # one full working day
+    assert working_hours_between(_ist("2026-11-21", "10:00"), _ist("2026-11-22", "16:00")) == 0   # weekend only
+
+
+def test_sla_step_clock_states_and_urgent(weekdays_only):
+    from app.tracking.sla import step_clock
+    step = {"step_role": "hod", "state": "pending", "entered_at": _ist("2026-11-16", "09:30"), "acted_at": None}
+    assert step_clock(step, "normal", _ist("2026-11-16", "14:30"))["status"] == "on_track"      # 5 of 8 h
+    assert step_clock(step, "normal", _ist("2026-11-16", "16:30"))["status"] == "at_risk"       # 7 of 8 h
+    k = step_clock(step, "normal", _ist("2026-11-17", "11:30"))                                  # 11 of 8 h
+    assert k["status"] == "breached" and k["over_h"] == 3 and k["text"] == "3 h over"
+    assert step_clock(step, "high", _ist("2026-11-16", "14:30"))["status"] == "breached"        # urgent: 4 h
+    done = {**step, "state": "approved", "acted_at": _ist("2026-11-16", "15:30")}
+    assert step_clock(done, "normal", _ist("2026-11-30", "10:00"))["status"] == "met"
+
+
+def test_sla_overall_pauses_while_sent_back(weekdays_only):
+    from app.tracking.sla import batch_sla
+    cr = {"status": "in_approval", "priority": "normal", "submitted_at": _ist("2026-11-16", "09:30"), "closed_at": None}
+    steps = [
+        {"seq": 0, "step_no": 0, "step_role": "creator", "state": "submitted", "entered_at": _ist("2026-11-16", "09:30"), "acted_at": _ist("2026-11-16", "09:30")},
+        {"seq": 1, "step_no": 1, "step_role": "hod", "state": "sent_back", "entered_at": _ist("2026-11-16", "09:30"), "acted_at": _ist("2026-11-16", "13:30")},
+        # with the requester for 3 working days: must not count
+        {"seq": 2, "step_no": 0, "step_role": "creator", "state": "resubmitted", "entered_at": _ist("2026-11-16", "13:30"), "acted_at": _ist("2026-11-19", "13:30")},
+        {"seq": 3, "step_no": 1, "step_role": "hod", "state": "pending", "entered_at": _ist("2026-11-19", "13:30"), "acted_at": None},
+    ]
+    k = batch_sla(cr, steps, _ist("2026-11-19", "15:30"))
+    assert k["overall"]["used_h"] == 6                         # 4 h before the send-back + 2 h after resubmission
+    assert k["step"]["used_h"] == 2 and k["step"]["status"] == "on_track"   # step restarted from zero
+    sent_back = batch_sla({**cr, "status": "sent_back"}, steps[:2] + [{**steps[2], "acted_at": None}], _ist("2026-11-19", "15:30"))
+    assert sent_back["status"] == "paused" and sent_back["overall"]["used_h"] == 4
+
+
+@needs_services
+def test_sla_on_card_and_worklist_in_scope():
+    import asyncio
+    from app.agent.engine import _sla_list
+    from app.tracking.queries import get_cr
+    from app.tracking.timeline import build_timeline, summary
+    b = build_timeline(ANANYA, get_cr(ANANYA, "BATCH-2026-003872"))
+    assert b["sla"]["step"]["step_role"] == "procurement_head" and b["sla"]["status"] in ("on_track", "at_risk", "breached")
+    assert " SLA" in summary(b)
+
+    async def run(scope, text):
+        return [ev async for ev in _sla_list(scope, text)]
+    evs = asyncio.run(run(RAHUL, "which batches breached SLA?"))
+    rows = evs[0][3]["ui"]["rows"]
+    assert all(r["status"] == "in_approval" and r["sla"]["status"] in ("breached", "at_risk") for r in rows)
+    assert all(get_cr(RAHUL, r["cr_id"]) for r in rows)        # only batches the approver can see
