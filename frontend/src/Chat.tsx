@@ -13,6 +13,7 @@ import type { ThreadItem } from "./Sidebar";
 import { CostPill } from "./CostPill";
 import type { Usage } from "./CostPill";
 import { assistantRehypePlugins } from "./lib/markdown";
+import { Passage } from "./Passage";
 
 const STARTERS: Record<DevUser["role"], string[]> = {
   requester: ["What's pending?", "Where is batch 3872?", "Is anything missing in my draft?",
@@ -187,7 +188,7 @@ export function Chat({ user }: { user: DevUser }) {
               </div>
               <button className="icon" onClick={() => setSource(null)} aria-label="Close"><X size={18} /></button>
             </div>
-            {source.error ? <div className="muted">{source.error}</div> : <pre className="passage">{source.content}</pre>}
+            {source.error ? <div className="muted">{source.error}</div> : <Passage content={source.content} />}
             {source.file_name && <div className="source-line">File: {source.file_name}</div>}
           </aside>
         )}

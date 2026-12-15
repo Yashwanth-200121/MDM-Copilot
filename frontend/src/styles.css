@@ -76,6 +76,12 @@ html, body, #root { height: 100%; margin: 0; }
 .btn.warn { color: var(--mdm-amber); }
 .muted { color: var(--mdm-muted); }
 .small { font-size: 12px; display: flex; gap: 4px; align-items: center; width: 100%; }
+.passage-text { white-space: pre-wrap; margin-bottom: 8px; }
+.passage-text:last-child { margin-bottom: 0; }
+.passage-table { overflow-x: auto; margin-bottom: 8px; background: #fff; border-radius: 6px; border: 1px solid var(--mdm-line); }
+.passage-table .tbl { font-size: 12.5px; }
+.passage-table .tbl th { color: var(--mdm-text, #1f2937); font-weight: 600; background: var(--mdm-grey-bg); }
+.passage-table .tbl tr:last-child td { border-bottom: 0; }
 .source-line { font-size: 11px; color: var(--mdm-muted); margin-top: 8px; }
 .mono { font-family: Consolas, monospace; font-size: 12px; }
 
