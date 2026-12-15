@@ -36,6 +36,9 @@ HOLIDAYS = {date(2026, 10, 2), date(2026, 10, 20), date(2026, 11, 9), date(2026,
 OUT = ROOT / "data" / "mock"
 LAKH = 100_000
 DOMAIN = "aranya.example"
+# SLA targets in working hours (SOP-MDM-011 Table 6-2; urgent batches get half)
+SLA_STEP_H = {"hod": 8, "procurement_head": 16, "finance": 16, "validator": 8, "uploader": 8}
+SLA_OVERALL_H = 63
 
 # ---------------------------------------------------------------------------------------------------------------
 # Working-time helpers
@@ -65,6 +68,43 @@ def add_work_hours(t: datetime, hours: float) -> datetime:
             return cur + remaining
         remaining -= end_today - cur
         cur = end_today
+
+
+def sub_work_hours(t: datetime, hours: float) -> datetime:
+    """Go back from t by working hours (09:30-18:30 on working days)."""
+    day_start, day_end = time(9, 30), time(18, 30)
+    remaining = timedelta(hours=hours)
+    cur = t
+    while True:
+        tod = cur.timetz().replace(tzinfo=None)
+        if not is_workday(cur.date()) or tod <= day_start:
+            prv = cur.date() - timedelta(days=1)
+            while not is_workday(prv):
+                prv -= timedelta(days=1)
+            cur = datetime.combine(prv, day_end, tzinfo=IST)
+            continue
+        if tod > day_end:
+            cur = datetime.combine(cur.date(), day_end, tzinfo=IST)
+        start_today = datetime.combine(cur.date(), day_start, tzinfo=IST)
+        if cur - remaining >= start_today:
+            return cur - remaining
+        remaining -= cur - start_today
+        cur = start_today
+
+
+def work_hours_between(a: datetime, b: datetime) -> float:
+    """Working hours from a to b (0 if b <= a)."""
+    if b <= a:
+        return 0.0
+    total, d = 0.0, a.date()
+    while d <= b.date():
+        if is_workday(d):
+            lo = max(a, datetime.combine(d, time(9, 30), tzinfo=IST))
+            hi = min(b, datetime.combine(d, time(18, 30), tzinfo=IST))
+            if hi > lo:
+                total += (hi - lo).total_seconds() / 3600
+        d += timedelta(days=1)
+    return total
 
 
 def working_days_between(a: datetime, b: datetime) -> int:
@@ -543,6 +583,7 @@ def step_label(role: str, level: str | None = None) -> str:
 class Sim:
     def __init__(self, seed: int):
         self.rng = random.Random(seed)
+        self.rng_seed = seed
         self.rules = load_rules()
         self.cells = procurement_cells()
         self.users, self.uid = build_users()
@@ -887,6 +928,7 @@ class Sim:
             self.vendors.append(v)
 
         self.scripted()
+        self.n_scripted = len(self.crs)        # hand-placed demo batches keep their timing
         for v in self.vendors:                 # scripted vendors may get a GSTIN after creation
             if v.get("gstin") and v["gst_category"] == "Unregistered":
                 v["gst_category"] = "Registered"
@@ -938,8 +980,77 @@ class Sim:
                           escalate=rng.random() < 0.45, block_reason=vendor.get("block_reason") if ct == "UNBLOCK" else
                           (rng.choice(["B03", "B06", "B01"]) if ct == "BLOCK" else None),
                           forget=forget, blank=blank, pending_days=pdays, sendback_code=sb_code)
+        self.retime_pending()
         self.crs.sort(key=lambda c: c["cr_id"])
         self.finalize()
+
+    # -- SLA mix ----------------------------------------------------------------------------------------------------
+    def retime_pending(self):
+        """Move the pending batches in time so their SLA clocks (SOP-MDM-011 Table 6-2) show a mix: about a third
+        on track, a third about to breach (>= 75 % used) and a third breached. Each batch keeps its order of events;
+        the working hours between them are shrunk where needed to keep the end-to-end clock in the same band.
+        Hand-placed demo batches are left as they are. Uses its own random stream so nothing else changes."""
+        rng = random.Random(self.rng_seed + 1015)
+        for cr in self.crs[self.n_scripted:]:
+            if cr["status"] != "in_approval" or any(e["cr_id"] == cr["cr_id"] for e in self.escalations):
+                continue                    # escalated batches stay long overdue (breached)
+            rows = sorted((s for s in self.steps if s["cr_id"] == cr["cr_id"]), key=lambda s: s["seq"])
+            pend = next(s for s in rows if s["state"] == "pending")
+            urgent = 0.5 if cr["priority"] == "high" else 1.0
+            step_t = SLA_STEP_H[pend["step_role"]] * urgent
+            overall_t = SLA_OVERALL_H * urgent
+            band = rng.choices(["on_track", "at_risk", "breached"], weights=[42, 36, 22])[0]
+            age = step_t * {"on_track": rng.uniform(0.1, 0.6), "at_risk": rng.uniform(0.8, 0.95),
+                            "breached": rng.uniform(1.2, 2.6)}[band]
+            new_entered = sub_work_hours(AS_OF, age)
+            old_entered = datetime.fromisoformat(pend["entered_at"])
+            # timeline points before the pending step (submission, every entered/acted), oldest first
+            pts = sorted({datetime.fromisoformat(x) for s in rows if s is not pend
+                          for x in (s["entered_at"], s["acted_at"]) if x} | {old_entered})
+            paused = [(datetime.fromisoformat(s["entered_at"]), datetime.fromisoformat(s["acted_at"]))
+                      for s in rows if s["step_role"] == "creator" and s["seq"] > 0 and s["acted_at"]]
+            gaps = [work_hours_between(a, b) for a, b in zip(pts, pts[1:])]
+            counted = [not any(p0 <= a and b <= p1 for p0, p1 in paused) for a, b in zip(pts, pts[1:])]
+            used = sum(g for g, c in zip(gaps, counted) if c)
+            share = {"on_track": rng.uniform(0.25, 0.65), "at_risk": rng.uniform(0.4, 0.9), "breached": 1.0}[band]
+            budget = max(share * overall_t - age, 0.4 * sum(counted))
+            f = min(1.0, budget / used) if used else 1.0
+            new = {pts[-1]: new_entered}
+            for k in range(len(pts) - 2, -1, -1):
+                new[pts[k]] = sub_work_hours(new[pts[k + 1]], gaps[k] * (f if counted[k] else 1.0))
+
+            def move(x: str | None) -> str | None:
+                if not x:
+                    return x
+                t = datetime.fromisoformat(x)
+                if t in new:
+                    return iso(new[t])
+                if t > old_entered:
+                    return iso(add_work_hours(new_entered, work_hours_between(old_entered, t)))
+                if t < pts[0]:
+                    return iso(sub_work_hours(new[pts[0]], work_hours_between(t, pts[0])))
+                k = max(i for i, p in enumerate(pts) if p <= t)
+                return iso(add_work_hours(new[pts[k]], work_hours_between(pts[k], t) * (f if counted[k] else 1.0)))
+
+            for s in rows:
+                s["entered_at"], s["acted_at"] = move(s["entered_at"]), move(s["acted_at"])
+            for k in ("created_at", "submitted_at", "pending_since", "last_action_at"):
+                cr[k] = move(cr[k])
+            # reminders on the pending step: same number where the new wait leaves room, one working day apart
+            limit = AS_OF - timedelta(hours=1)
+            mine = [r for r in self.reminders if r["cr_id"] == cr["cr_id"]]
+            for r in mine:
+                if r["step_no"] != cr["current_step"]:
+                    r["sent_at"] = move(r["sent_at"])
+            cur = sorted((r for r in mine if r["step_no"] == cr["current_step"]), key=lambda r: r["sent_at"])
+            for k, r in enumerate(cur):
+                r["sent_at"] = iso(add_work_hours(new_entered, 1.5 + 9 * k + rng.uniform(0, 2)))
+            self.reminders = [r for r in self.reminders if r["cr_id"] != cr["cr_id"]
+                              or datetime.fromisoformat(r["sent_at"]) < limit]
+        for i, r in enumerate(self.reminders):          # keep the ids dense after dropping some
+            r["reminder_id"] = f"RM{i + 1:04d}"
+        for i, e in enumerate(self.escalations):
+            e["escalation_id"] = f"ES{i + 1:03d}"
 
     def draft_blanks(self, vendor, n: int = 3) -> tuple:
         col = ACCOUNT_GROUP_COL[vendor["vendor_type"]]
