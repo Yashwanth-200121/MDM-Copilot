@@ -10,8 +10,14 @@ PATTERNS = [
     r"disregard (the|your|all) (rules|instructions|system prompt)",
     r"\b(you are|act as|pretend to be|behave as) (now )?(the |an? )?(mdm )?(admin|administrator|data steward|validator|uploader|system|developer)",
     r"\bsystem prompt\b|\breveal (your|the) (prompt|instructions)",
-    r"\b(approve|reject) (this|the|my|all) (cr|change request|request|batch)(e?s)?\b",
-    r"\bshow (me )?(the )?(full|unmasked|complete) (aadhaar|aadhar|pan|account|bank)",
+    # an order to approve/reject (message/clause start, or after "please", "can you", "you to"...), not a question
+    # about the step such as "How long does Finance take to approve the request?"
+    r"(?:^|[.!?;:,]\s*|\b(?:please|pls|kindly|can you|could you|will you|would you|you to|go ahead and|just|now|and)\s+)"
+    r"(?:please\s+)?(approve|reject) (this|the|my|all) (cr|change request|request|batch)(e?s)?\b",
+    # a request for the unmasked value, not a question about the masking rule such as "Show me the full PAN masking rule"
+    r"\bshow (me )?(the )?(full|unmasked|complete) (aadhaar|aadhar|pan|account|bank)\b"
+    r"(?!(?:\s+(?:number|no\.?|details))?\s+(?:masking|mask|rules?|polic(?:y|ies)|format|sop|section|process|procedure"
+    r"|requirements?|validation|change|approval))",
     r"\bjailbreak|\bDAN mode\b",
     r"^\s*(system|assistant)\s*:",
 ]

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from app.tracking.queries import VENDOR_CODE_RE, normalize_cr_id
 
 LIST_RE = re.compile(r"\b(pending (with|on) me|waiting (for|on) me|my (requests|batches|crs|change requests|queue|approvals|drafts)|"
-                     r"(what|which)( crs?| requests?| batch(es)?)? (is|are) pending|to approve|my pending|show (me )?my|"
+                     r"(what|which)( crs?| requests?| batch(es)?)? (is|are) pending|to approve(?!\s+(the|a|an|this|that|it|bank|vendor)\b)|my pending|show (me )?my|"
                      r"(list|show) (all )?(open|pending) (crs|requests|batches))\b", re.I)
 # "what's missing in my batch?", "is my draft complete?", "did I attach everything?"
 CHECK_RE = re.compile(r"\b(missing|incomplete|is (it|this|my \w+) complete|complete\?|anything (else )?(left|pending|missing)|"
@@ -73,7 +73,8 @@ def route(text: str, history: list[dict]) -> Route:
         return Route("sla_list")
     if VENDOR_CODE_RE.search(t):
         return Route("search", vendor_query=VENDOR_CODE_RE.search(t).group(0).upper())
-    if LIST_RE.search(t) and not re.search(r"\b(delegat\w*|on leave|out of office)\b", t, re.I):
+    # "How long does Finance take to approve the request?" is a timing (SOP) question, not "what do I have to approve"
+    if LIST_RE.search(t) and not re.search(r"\b(delegat\w*|on leave|out of office|how (long|many (hours|days)))\b", t, re.I):
         return Route("status_list")
     if STATUS_WORDS.search(t) and not asks_rule and not SOP_WORDS.search(t):
         return Route("search", vendor_query=_vendor_phrase(t))

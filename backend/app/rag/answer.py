@@ -177,7 +177,8 @@ def build_messages(q: str, res: SopResult, history: list[dict]) -> list[dict]:
     return msgs
 
 
-NUM_RE = re.compile(r"(?:₹\s?)?\d+(?:[.,]\d+)?\s?(?:%|lakh|crore|days?|hours?|working days)?", re.I)
+# not a number glued to a letter: citation labels ([S10]) and reason codes (R03) are not figures to verify
+NUM_RE = re.compile(r"(?<![A-Za-z\d])(?:₹\s?)?\d+(?:[.,]\d+)?\s?(?:%|lakh|crore|days?|hours?|working days)?", re.I)
 
 
 def post_check(answer: str, res: SopResult) -> dict:
