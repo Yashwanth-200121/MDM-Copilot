@@ -5,7 +5,7 @@ import {
 } from "@copilotkit/react-core/v2";
 import { X } from "lucide-react";
 import { AGENT_ID, backend, safeParse } from "./lib/api";
-import type { DevUser } from "./lib/api";
+import type { User } from "./lib/api";
 import { AppContext } from "./lib/context";
 import { Block } from "./blocks/Blocks";
 import { Sidebar } from "./Sidebar";
@@ -15,11 +15,11 @@ import type { Usage } from "./CostPill";
 import { assistantRehypePlugins } from "./lib/markdown";
 import { Passage } from "./Passage";
 
-const STARTERS: Record<DevUser["role"], string[]> = {
+const STARTERS: Record<User["role"], string[]> = {
   requester: ["What's pending?", "Where is batch 3872?", "Is anything missing in my draft?",
     "Who approves a bank details change for an MSME vendor above ₹50 lakh?", "Which documents does a new MSME vendor need?"],
   approver: ["What's pending with me?", "Can I delegate my approvals while on leave?", "Who approves a legal name change?"],
-  mdm_team: ["Show my queue", "What are the rejection reason codes?", "How must an unmasked Aadhaar copy be handled?"],
+  mdm_team: ["What's pending with me?", "Show the MDM queue", "What are the rejection reason codes?", "How must an unmasked Aadhaar copy be handled?"],
 };
 
 // Module-level so the slot props keep one identity across renders (CopilotKit memoizes slots shallowly).
@@ -59,7 +59,7 @@ function ToolCard({ name, status, result }: ToolProps) {
   return <Block ui={parsed.ui} />;
 }
 
-export function Chat({ user }: { user: DevUser }) {
+export function Chat({ user }: { user: User }) {
   const { agent } = useAgent({
     agentId: AGENT_ID,
     updates: [UseAgentUpdate.OnStateChanged, UseAgentUpdate.OnRunStatusChanged, UseAgentUpdate.OnMessagesChanged],
@@ -76,7 +76,7 @@ export function Chat({ user }: { user: DevUser }) {
 
   // ---- saved chats -------------------------------------------------------------------------------------------
   const refreshThreads = useCallback(async () => {
-    const r = await backend<{ items?: ThreadItem[] }>(user.email, "/api/threads");
+    const r = await backend<{ items?: ThreadItem[] }>("/api/threads");
     if (r.status === 200) setThreads(r.body.items || []);
   }, [user.email]);
   useEffect(() => { refreshThreads(); }, [refreshThreads]);
@@ -102,18 +102,18 @@ export function Chat({ user }: { user: DevUser }) {
 
   const openThread = useCallback(async (id: string) => {
     if (id === threadId || running) return;
-    const r = await backend<{ messages?: unknown[]; state?: ChatState; usage?: Usage }>(user.email, `/api/threads/${encodeURIComponent(id)}`);
+    const r = await backend<{ messages?: unknown[]; state?: ChatState; usage?: Usage }>(`/api/threads/${encodeURIComponent(id)}`);
     if (r.status !== 200) { refreshThreads(); return; }
     pending.current = { id, messages: r.body.messages || [], state: { ...(r.body.state || {}), usage: r.body.usage } };
     setThreadId(id);
   }, [threadId, running, user.email, refreshThreads]);
   const newChat = useCallback(() => { if (!running) setThreadId(newThreadId()); }, [running]);
   const renameThread = useCallback(async (id: string, title: string) => {
-    await backend(user.email, `/api/threads/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ title }) });
+    await backend(`/api/threads/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ title }) });
     refreshThreads();
   }, [user.email, refreshThreads]);
   const deleteThread = useCallback(async (id: string) => {
-    await backend(user.email, `/api/threads/${encodeURIComponent(id)}`, { method: "DELETE" });
+    await backend(`/api/threads/${encodeURIComponent(id)}`, { method: "DELETE" });
     if (id === threadId) setThreadId(newThreadId());
     refreshThreads();
   }, [user.email, threadId, refreshThreads]);
@@ -139,7 +139,7 @@ export function Chat({ user }: { user: DevUser }) {
   );
   const openSource = useCallback(
     async (chunkId: string) => {
-      const r = await backend<Record<string, any>>(user.email, `/api/sources/${encodeURIComponent(chunkId)}`);
+      const r = await backend<Record<string, any>>(`/api/sources/${encodeURIComponent(chunkId)}`);
       setSource(r.status === 200 ? r.body : { error: "Source not available." });
     },
     [user.email],

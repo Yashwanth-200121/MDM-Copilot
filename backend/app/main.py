@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import agui, rest, threads
+from app.api import agui, auth, rest, threads
 from app.config import get_settings
 
 logging.basicConfig(level=get_settings().log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -40,8 +40,10 @@ async def _warm_llm() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from app.auth import ensure_accounts
     from app.db.pg import migrate
     migrate()
+    log.info("accounts: %s", ensure_accounts())
     asyncio.get_running_loop().run_in_executor(None, _warm)
     warm_llm = asyncio.create_task(_warm_llm())      # on this loop: the async client belongs to it
     yield
@@ -50,5 +52,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MDM Copilot", lifespan=lifespan)
 app.include_router(agui.router)
+app.include_router(auth.router)
 app.include_router(rest.router)
 app.include_router(threads.router)

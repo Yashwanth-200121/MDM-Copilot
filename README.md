@@ -95,7 +95,8 @@ approvers are on leave with a delegate, so a step can be "with Nikhil Patil (del
 The **dropdown** groups people by what the app lets them do, not by workflow slot:
 - **Requester**: sees only their own batches; can check what is missing, remind and escalate.
 - **Approver**: sees batches they act on or acted on; "What's pending with me?" lists their queue.
-- **MDM team**: sees every batch; "Show my queue" lists batches at the Validator or Uploader step.
+- **MDM team**: sees every batch; "What's pending with me?" / "my queue" lists the batches they hold, "Show the MDM
+  queue" lists every batch at the Validator or Uploader step.
 
 ### 3.2 How the app answers a question
 
@@ -364,7 +365,13 @@ Open **http://localhost:5175**.
 
 ### 4.10 Try the demo
 
-Use **"Signed in as"** at the top to switch persona (dev login; roles come from `data/mock/entitlements.dev.json`):
+The app opens on a **sign-in page**. Click one of the demo accounts to sign in at once, or type the e-mail of any seeded
+user (`data/mock/users.json`) with the shared demo password **`Aranya@2026`** (set `DEMO_PASSWORD` in `.env` to change
+it). **Create account** registers a new user: name, e-mail (any address), role (requester, approver or MDM team),
+department, job title and a password of 8+ characters. New users are stored in Postgres (`app_account` + `mdg_user`)
+and survive a re-seed. Sign out from the menu at the top right.
+
+The demo personas:
 
 | Persona | Role | Try |
 |---|---|---|

@@ -22,7 +22,7 @@ languages other than English, real MDM-tool / SAP integration, real SSO (Keycloa
 
 Deliberately **not** built: text-to-SQL, specialist sub-agents, a semantic layer, analytics/dashboards. The model never
 writes queries; every lookup is a curated, deterministic tool. Building blocks used: CopilotKit v2 frontend shell +
-`useRenderTool` block rendering, Node runtime with entitlements + HMAC-signed scope headers, AG-UI FastAPI endpoint,
+`useRenderTool` block rendering, Node runtime with sign-in sessions + HMAC-signed scope headers, AG-UI FastAPI endpoint,
 UIBlock contract, injection guard (`screen_input` / `spotlight` / canary), propose→preview→confirm actions, audit JSONL.
 
 ## 1. Topology
@@ -61,9 +61,9 @@ flowchart LR
 ```
 
 ```
-Browser ──> frontend  Vite React TS + CopilotKit v2 (role switcher in dev)         :5175
+Browser ──> frontend  Vite React TS + CopilotKit v2 (sign-in / sign-up screen)    :5175
         ──> runtime   Node Express + @copilotkit/runtime v2                         :4200  /api/copilotkit, /api/backend/*
-                       resolves entitlements (dev file), signs scope (HMAC), strips browser scope headers
+                       sign-in sessions (/api/auth/*), signs scope (HMAC), strips browser scope headers
               ──> backend  FastAPI, AG-UI endpoint (async engine, §2)                :8200  POST /agent, /api/*
                      ├─> Qdrant (docker)  collection sop_chunks: dense 1024-d + BM25 sparse, RRF   :6333
                      ├─> Neo4j 5 (docker) SOP graph + knowledge graph (Cypher)                      :7687 (browser :7474)
@@ -440,9 +440,13 @@ stepper on desktop / vertical on narrow, clickable `[Sn]` chips opening `SourceD
 | approver | all `audience=all` SOPs | CRs where they are/were an approver or active delegate, + own | remind/escalate own raised CRs only |
 | mdm_team | all SOPs incl. `audience=mdm` | all CRs | remind / escalate any |
 
-- Identity: dev `runtime/entitlements.dev.json` maps seeded users → role; the browser's role switcher sends `x-user-email` only;
-  the runtime resolves the role and sends `x-user-email`, `x-user-role`, `x-scope-iat`, `x-scope-sig`
-  (HMAC-SHA256 over `email|role|iat`, max age 300 s) + `x-internal-token`. Backend rejects unsigned/expired.
+- Identity: e-mail + password sign-in. Accounts live in Postgres `app_account` (scrypt hashes; seeded users share
+  `DEMO_PASSWORD`, sign-ups choose their own and pick their role, and are also written to `mdg_user`). The runtime's
+  `POST /api/auth/login|signup` calls the backend's internal `/auth/*` (internal token only) and returns a session
+  token (`payload.HMAC`, `SESSION_TTL_HOURS`, default 12). The browser sends it as `Authorization: Bearer` (also via
+  CopilotKit `headers`); the runtime strips every browser-sent scope header, verifies the session and sends
+  `x-user-email`, `x-user-role`, `x-scope-iat`, `x-scope-sig` (HMAC-SHA256 over `email|role|iat`, max age 300 s) +
+  `x-internal-token`. Backend rejects unsigned/expired and checks the role against `mdg_user`.
 - Scope is enforced **in SQL** inside `tracking/queries.py` (a `WHERE` built from Scope, never from model text). Asking about
   someone else's CR returns "not found or not visible to you" (no existence leak).
 - **PII**: Aadhaar is only ever stored masked (`XXXX XXXX 1234`) — the generators and ingest both mask; `guard_output_chunk`

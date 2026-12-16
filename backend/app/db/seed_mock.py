@@ -91,6 +91,8 @@ def seed(shift_days: int | None = None) -> dict:
                 "counts": {k: len(v) for k, v in data.items()}}
         cur.execute("INSERT INTO app_meta(key, value) VALUES ('mock_seed', %s) "
                     "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [Jsonb(info)])
+    from app.auth import ensure_accounts
+    info["accounts"] = ensure_accounts()       # demo passwords for seeded users; self-registered users come back
     return info
 
 

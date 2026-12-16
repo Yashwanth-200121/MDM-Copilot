@@ -57,7 +57,7 @@ sections, running header/footer with "Page x of y" and many cross-references (`S
 ## Mock data (`data/mock`)
 
 See `data/mock/SUMMARY.md` for counts and demo personas. 45 users, ~226 vendors, 260 CRs, ~1 000 workflow rows,
-reminders and escalations; `entitlements.dev.json` maps each e-mail to its role for the dev role switcher.
+reminders and escalations; `entitlements.dev.json` maps each e-mail to its role (used by the eval client `backend/tests/agui_client.py`; the app itself signs in against Postgres).
 `check_mock.py` verifies every CR against the SOPs (route = SOP-MDM-005 Table 4-1, procurement cell = SOP-MDM-006,
 delegation windows and non-delegable steps, nobody approves twice or their own CR, reminder/escalation rules,
 GSTIN checksum + state code + embedded PAN, MSME terms ≤ 45 days, no timestamps after `as_of`).

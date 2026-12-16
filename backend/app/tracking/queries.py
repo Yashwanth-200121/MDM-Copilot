@@ -90,7 +90,8 @@ def list_crs(scope: Scope, mode: str = "auto", limit: int = 50) -> tuple[str, li
     p = {**p, "me": scope.user_id, "lim": limit}
     cond, title = {
         "mine": ("cr.requester_id = %(me)s", "Your batches"),
-        "pending_with_me": ("cr.current_holder_id = %(me)s AND cr.status = 'in_approval'", "Pending with you"),
+        # a requester holds the batches sent back to them for fixing
+        "pending_with_me": ("cr.current_holder_id = %(me)s AND cr.status IN ('in_approval', 'sent_back')", "Pending with you"),
         "queue": ("cr.status = 'in_approval' AND EXISTS (SELECT 1 FROM mdg_cr_step q WHERE q.cr_id = cr.cr_id "
                   "AND q.step_no = cr.current_step AND q.state = 'pending' AND q.step_role IN ('validator','uploader'))",
                   "MDM queue (Validator and Uploader)"),

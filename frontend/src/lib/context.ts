@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
-import type { DevUser } from "./api";
+import type { User } from "./api";
 
 export type AppCtx = {
-  user: DevUser;
+  user: User;
   openSource: (chunkId: string) => void;
   send: (text: string) => void;
 };

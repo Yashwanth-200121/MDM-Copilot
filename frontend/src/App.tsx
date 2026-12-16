@@ -1,31 +1,34 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CopilotKit } from "@copilotkit/react-core/v2";
-import { AGENT_ID, fetchUsers, RUNTIME_URL } from "./lib/api";
-import type { DevUser } from "./lib/api";
+import { AGENT_ID, authHeaders, clearSession, loadSession, onSessionExpired, RUNTIME_URL } from "./lib/api";
+import type { Session } from "./lib/api";
+import { AuthScreen } from "./AuthScreen";
 import { Chat } from "./Chat";
-
-const ROLE_LABEL: Record<DevUser["role"], string> = { requester: "Requester", approver: "Approver", mdm_team: "MDM team" };
-const PERSONAS = ["ananya.shah@aranya.example", "rahul.iyer@aranya.example", "kavita.deshmukh@aranya.example",
-  "nisha.patel@aranya.example", "rohan.bose@aranya.example", "saurabh.kulkarni@aranya.example"];
+import { UserMenu } from "./UserMenu";
 
 export default function App() {
-  const [users, setUsers] = useState<DevUser[]>([]);
-  const [email, setEmail] = useState<string>(() => localStorage.getItem("mdm.user") || PERSONAS[0]);
-  const [err, setErr] = useState<string | null>(null);
+  const [session, setSession] = useState<Session | null>(loadSession);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchUsers().then(setUsers).catch(() => setErr("The MDM Copilot runtime is not reachable on :4200."));
+  const signOut = useCallback((why?: string) => {
+    clearSession();
+    setSession(null);
+    setNotice(why ?? null);
   }, []);
-  useEffect(() => localStorage.setItem("mdm.user", email), [email]);
 
-  const user = users.find((u) => u.email === email);
-  const headers = useMemo(() => ({ "x-user-email": email }), [email]);
-  const sorted = useMemo(() => {
-    const p = users.filter((u) => PERSONAS.includes(u.email));
-    const rest = users.filter((u) => !PERSONAS.includes(u.email)).sort((a, b) => a.name.localeCompare(b.name));
-    return [...p, ...rest];
-  }, [users]);
+  // the runtime answered 401 (token expired, or the runtime restarted with another key): back to sign-in
+  useEffect(() => onSessionExpired(() => signOut("Your session has ended. Sign in again.")), [signOut]);
+  useEffect(() => {
+    if (!session) return;
+    const t = setTimeout(() => signOut("Your session has ended. Sign in again."), Math.max(0, session.exp * 1000 - Date.now()));
+    return () => clearTimeout(t);
+  }, [session, signOut]);
 
+  const headers = useMemo(() => (session ? authHeaders(session.token) : {}), [session]);
+
+  if (!session) {
+    return <AuthScreen notice={notice} onSignedIn={(s) => { setNotice(null); setSession(s); }} />;
+  }
   return (
     <div className="app">
       <header className="topbar">
@@ -36,23 +39,11 @@ export default function App() {
             <div className="brand-sub">Vendor master SOPs &amp; batch tracking · Aranya Industries (demo)</div>
           </div>
         </div>
-        <label className="switcher" title="Dev role switcher: the runtime resolves the role from the entitlements file">
-          <span>Signed in as</span>
-          <select value={email} onChange={(e) => setEmail(e.target.value)}>
-            {sorted.map((u) => (
-              <option key={u.email} value={u.email}>
-                {u.name} — {ROLE_LABEL[u.role]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <UserMenu user={session.user} onSignOut={() => signOut()} />
       </header>
-      {err && <div className="banner">{err}</div>}
-      {user && (
-        <CopilotKit key={email} runtimeUrl={RUNTIME_URL} agent={AGENT_ID} headers={headers} enableInspector={false}>
-          <Chat user={user} />
-        </CopilotKit>
-      )}
+      <CopilotKit key={session.user.email} runtimeUrl={RUNTIME_URL} agent={AGENT_ID} headers={headers} enableInspector={false}>
+        <Chat user={session.user} />
+      </CopilotKit>
     </div>
   );
 }

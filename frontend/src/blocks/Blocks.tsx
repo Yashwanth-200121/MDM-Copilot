@@ -259,7 +259,7 @@ function ActionPreview({ b }: { b: Any }) {
   const [result, setResult] = useState<Any | null>(null);
   const act = async (what: "confirm" | "cancel") => {
     setState("busy");
-    const r = await backend<Any>(user.email, `/api/actions/${encodeURIComponent(b.action_id)}/${what}`, { method: "POST", body: "{}" });
+    const r = await backend<Any>(`/api/actions/${encodeURIComponent(b.action_id)}/${what}`, { method: "POST", body: "{}" });
     setResult(r.body?.ui || { ok: false, text: r.body?.error || `Failed (${r.status})` });
     setState("done");
   };

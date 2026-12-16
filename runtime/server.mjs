@@ -1,12 +1,13 @@
 // MDM Copilot runtime (ARCHITECTURE.md §1, §10). CopilotKit v2 runtime between the React frontend and the FastAPI
-// AG-UI backend (verified against @copilotkit/runtime 1.70.3), with dev auth:
-//   - the browser sends only x-user-email (dev role switcher); every browser-sent scope header is stripped
-//   - the role comes from data/mock/entitlements.dev.json, never from the browser
+// AG-UI backend (verified against @copilotkit/runtime 1.70.3), with sign-in:
+//   - POST /api/auth/login and /api/auth/signup check the password with the backend (/auth/*, internal token) and
+//     return a session token: base64url(JSON {email, role, name, uid, exp}) + "." + HMAC-SHA256 over it
+//   - the browser sends that token as `Authorization: Bearer ...` (CopilotKit `headers`); every browser-sent scope
+//     header is stripped, so the role always comes from the token the runtime itself signed
 //   - the backend receives x-user-email, x-user-role, x-scope-iat, x-scope-sig = HMAC-SHA256(email|role|iat), x-internal-token
-//   - /api/backend/* is proxied with the same signed headers (action confirm/cancel, source drawer, health)
+//   - /api/backend/* is proxied with the same signed headers (action confirm/cancel, source drawer, threads, health)
 
 import crypto from "node:crypto";
-import { readFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
@@ -20,49 +21,91 @@ import { SavedChatRunner } from "./history-runner.mjs";
 
 export const AGENT_ID = "mdm_copilot";
 const BASE_PATH = "/api/copilotkit";
-export const STRIPPED = ["x-user-role", "x-scope-iat", "x-scope-sig", "x-internal-token"];
+export const STRIPPED = ["x-user-email", "x-user-role", "x-scope-iat", "x-scope-sig", "x-internal-token"];
 export const SIGNED = ["x-user-email", "x-user-role", "x-scope-iat", "x-scope-sig", "x-internal-token"];
 
 export function signScope(email, role, iat, key) {
   return crypto.createHmac("sha256", key).update(`${email.toLowerCase()}|${role}|${iat}`).digest("hex");
 }
 
-export function loadEntitlements(file) {
-  const raw = JSON.parse(readFileSync(file, "utf-8"));
-  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k.toLowerCase(), v]));
+const b64url = (buf) => Buffer.from(buf).toString("base64url");
+
+/** Session token = payload.signature, both base64url. Payload: {email, role, name, uid, exp (unix s)}. */
+export function issueSession(user, key, ttlS, now = Math.floor(Date.now() / 1000)) {
+  const payload = b64url(JSON.stringify({ email: user.email.toLowerCase(), role: user.role, name: user.name,
+    uid: user.user_id, exp: now + ttlS }));
+  return `${payload}.${b64url(crypto.createHmac("sha256", key).update(payload).digest())}`;
+}
+
+/** Returns the session payload, or null when the token is missing, tampered with or expired. */
+export function verifySession(token, key, now = Math.floor(Date.now() / 1000)) {
+  const [payload, sig, extra] = String(token || "").split(".");
+  if (!payload || !sig || extra !== undefined) return null;
+  const want = crypto.createHmac("sha256", key).update(payload).digest();
+  const got = Buffer.from(sig, "base64url");
+  if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return null;
+  try {
+    const s = JSON.parse(Buffer.from(payload, "base64url").toString("utf-8"));
+    return s && typeof s.email === "string" && typeof s.role === "string" && Number(s.exp) > now ? s : null;
+  } catch {
+    return null;
+  }
 }
 
 export function createApp(env = process.env) {
   const BACKEND_URL = env.BACKEND_URL || "http://127.0.0.1:8200";
   const INTERNAL_TOKEN = env.INTERNAL_TOKEN || "dev";
   const SIGNING_KEY = env.SCOPE_SIGNING_KEY || env.INTERNAL_TOKEN || "dev";
+  // its own key when set, so a leaked scope signature can never be replayed as a session
+  const SESSION_KEY = env.SESSION_SIGNING_KEY || `session|${SIGNING_KEY}`;
+  const SESSION_TTL_S = Math.round((Number(env.SESSION_TTL_HOURS) || 12) * 3600);
   const ORIGINS = (env.ALLOWED_ORIGINS || "http://localhost:5175,http://127.0.0.1:5175").split(",").map((s) => s.trim());
-  const ENT_FILE = env.ENTITLEMENTS_FILE || fileURLToPath(new URL("../data/mock/entitlements.dev.json", import.meta.url));
-  const entitlements = loadEntitlements(ENT_FILE);
 
   function scopeMiddleware(req, res, next) {
     for (const h of STRIPPED) delete req.headers[h];
-    const email = String(req.headers["x-user-email"] || "").toLowerCase().trim();
-    const ent = entitlements[email];
-    if (!ent) return res.status(401).json({ error: "Unknown user. Pick a user in the role switcher." });
+    const auth = String(req.headers.authorization || "");
+    delete req.headers.authorization;
+    const session = verifySession(auth.startsWith("Bearer ") ? auth.slice(7) : "", SESSION_KEY);
+    if (!session) return res.status(401).json({ error: "Your session has ended. Sign in again." });
     const iat = Math.floor(Date.now() / 1000);
     Object.assign(req.headers, {
-      "x-user-email": email,
-      "x-user-role": ent.role,
+      "x-user-email": session.email,
+      "x-user-role": session.role,
       "x-scope-iat": String(iat),
-      "x-scope-sig": signScope(email, ent.role, iat, SIGNING_KEY),
+      "x-scope-sig": signScope(session.email, session.role, iat, SIGNING_KEY),
       "x-internal-token": INTERNAL_TOKEN,
     });
-    req.user = { email, ...ent };
+    req.user = session;
     next();
   }
+
+  /** POST/GET to the backend's internal /auth/* endpoints; passes the backend's status and JSON through. */
+  async function backendAuth(path, body) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15_000);
+    try {
+      const r = await fetch(`${BACKEND_URL}/auth/${path}`, {
+        method: body ? "POST" : "GET", signal: ctl.signal,
+        headers: { "x-internal-token": INTERNAL_TOKEN, ...(body ? { "content-type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return { status: r.status, body: await r.json().catch(() => ({})) };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const sessionReply = (u) => ({
+    token: issueSession(u, SESSION_KEY, SESSION_TTL_S),
+    user: { user_id: u.user_id, email: u.email, name: u.name, role: u.role, title: u.title ?? null, department: u.department ?? null },
+  });
 
   const app = express();
   app.disable("x-powered-by");
   app.use(cors({
     origin: (o, cb) => (!o || ORIGINS.includes(o) ? cb(null, true) : cb(new Error(`Origin not allowed: ${o}`))),
     credentials: true,
-    allowedHeaders: ["content-type", "accept", "x-user-email", "last-event-id"],
+    allowedHeaders: ["content-type", "accept", "authorization", "last-event-id"],
   }));
   app.use((req, res, next) => {
     const t = Date.now();
@@ -72,11 +115,34 @@ export function createApp(env = process.env) {
 
   app.get("/healthz", (_req, res) => res.json({ status: "ok", backend: BACKEND_URL }));
 
-  // Dev-only identity list for the role switcher (names and roles only).
-  app.get("/api/users", (_req, res) => {
-    res.json(Object.entries(entitlements).map(([email, v]) => ({ email, name: v.name, role: v.role })));
+  // ---------------------------------------------------------------- sign-in (no session needed)
+  const authJson = express.json({ limit: "8kb" });
+  const authRoute = (path, pick) => async (req, res) => {
+    try {
+      const r = await backendAuth(path, pick(req.body || {}));
+      if (r.status !== 200) return res.status(r.status).json({ error: r.body.error || r.body.detail || "Could not sign in." });
+      res.json(sessionReply(r.body));
+    } catch (err) {
+      console.error(`[auth] ${path}: ${err.message}`);
+      res.status(502).json({ error: "The MDM Copilot backend is not reachable." });
+    }
+  };
+  const str = (v) => (typeof v === "string" ? v : "");
+  app.post("/api/auth/login", authJson, authRoute("login", (b) => ({ email: str(b.email), password: str(b.password) })));
+  app.post("/api/auth/signup", authJson, authRoute("signup", (b) => ({
+    name: str(b.name), email: str(b.email), password: str(b.password), role: str(b.role),
+    title: str(b.title) || null, department: str(b.department) || null,
+  })));
+  app.get("/api/auth/meta", async (_req, res) => {
+    try {
+      const r = await backendAuth("meta");
+      res.status(r.status).json(r.body);
+    } catch {
+      res.status(502).json({ error: "The MDM Copilot backend is not reachable." });
+    }
   });
-  app.get("/api/me", scopeMiddleware, (req, res) => res.json({ email: req.user.email, name: req.user.name, role: req.user.role }));
+  app.get("/api/me", scopeMiddleware, (req, res) =>
+    res.json({ email: req.user.email, name: req.user.name, role: req.user.role, user_id: req.user.uid, exp: req.user.exp }));
 
   const runtime = new CopilotRuntime({
     // a factory: a fresh agent per request so forwarded scope headers never leak between users

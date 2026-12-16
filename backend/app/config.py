@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     internal_token: SecretStr = SecretStr("")
     scope_signing_key: SecretStr = SecretStr("")
     scope_max_age_s: int = 300
+    # Shared password of every seeded demo user (data/mock/users.json); self-registered users choose their own.
+    demo_password: SecretStr = SecretStr("Aranya@2026")
     reminder_cooldown_h: int = 24
     escalate_after_days: int = 5
     action_ttl_s: int = 600

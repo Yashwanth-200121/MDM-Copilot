@@ -12,6 +12,19 @@ from app.tracking.queries import VENDOR_CODE_RE, normalize_cr_id
 LIST_RE = re.compile(r"\b(pending (with|on) me|waiting (for|on) me|my (requests|batches|crs|change requests|queue|approvals|drafts)|"
                      r"(what|which)( crs?| requests?| batch(es)?)? (is|are) pending|to approve(?!\s+(the|a|an|this|that|it|bank|vendor)\b)|my pending|show (me )?my|"
                      r"(list|show) (all )?(open|pending) (crs|requests|batches))\b", re.I)
+# Personal worklist: "pending with me", "how many requests should I approve?", "what do I have to validate?".
+# Lists only what the caller holds (all roles); "my queue" is personal too. The MDM team's shared queue has its own
+# wording (TEAM_QUEUE_RE): "show the MDM queue", "team queue", "all queue".
+# Not "should I approve a vendor without GST?" / "...requests above 50 lakh?" (SOP questions about a kind of request).
+_ACT = r"(approve|validate|upload|review|act on|action|sign off)"
+_NOT_A_KIND = (r"(?!\s+(a|an|the|this|that|it|bank|vendor|msme|gst\w*|pan|new|any|requests? (above|over|below|under|with|without|"
+               r"for|if|where|that|when)|batch(es)? (above|over|below|under|with|without|for|if|where|that|when))\b)")
+WITH_ME_RE = re.compile(r"\b((pending|waiting|sitting|lying|stuck|parked) (with|on|for) me|my (own )?(queue|worklist|work list|tasks|plate|desk)|(requests?|batch(es)?|crs?) (are |is )?with me|"
+                        r"assigned to me|on my (plate|desk)|my (pending )?approvals|(waiting|pending) (for )?my (approval|action|review)|"
+                        rf"(should|must|do|need to|have to|got to) i {_ACT}{_NOT_A_KIND}|"
+                        rf"i (should|must|need to|have to|got to) {_ACT}{_NOT_A_KIND})", re.I)
+TEAM_QUEUE_RE = re.compile(r"\b((mdm|team|teams|team's|all|whole|full|shared|entire|common|validator|uploader)( team)? queue|"
+                           r"queue of (the )?(mdm|team)|(everything|all batches) (waiting|pending) (at|in|for|with) (the )?(mdm|validator|uploader))\b", re.I)
 # "what's missing in my batch?", "is my draft complete?", "did I attach everything?"
 CHECK_RE = re.compile(r"\b(missing|incomplete|is (it|this|my \w+) complete|complete\?|anything (else )?(left|pending|missing)|"
                       r"what else (do i|should i|to)|ready to submit|did i (attach|upload|miss|forget)|forgot|"
@@ -74,6 +87,10 @@ def route(text: str, history: list[dict]) -> Route:
     if VENDOR_CODE_RE.search(t):
         return Route("search", vendor_query=VENDOR_CODE_RE.search(t).group(0).upper())
     # "How long does Finance take to approve the request?" is a timing (SOP) question, not "what do I have to approve"
+    if TEAM_QUEUE_RE.search(t) and not asks_rule:
+        return Route("status_list")
+    if WITH_ME_RE.search(t) and not asks_rule and not re.search(r"\b(delegat\w*|on leave|out of office|how long)\b", t, re.I):
+        return Route("status_list")
     if LIST_RE.search(t) and not re.search(r"\b(delegat\w*|on leave|out of office|how (long|many (hours|days)))\b", t, re.I):
         return Route("status_list")
     if STATUS_WORDS.search(t) and not asks_rule and not SOP_WORDS.search(t):

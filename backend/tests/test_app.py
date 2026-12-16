@@ -366,3 +366,87 @@ def test_sla_on_card_and_worklist_in_scope():
     rows = evs[0][3]["ui"]["rows"]
     assert all(r["status"] == "in_approval" and r["sla"]["status"] in ("breached", "at_risk") for r in rows)
     assert all(get_cr(RAHUL, r["cr_id"]) for r in rows)        # only batches the approver can see
+
+
+# ---------------------------------------------------------------- "with me" = only what the caller holds
+@pytest.mark.parametrize("text", ["how many requests should I approve ?", "how many are pending with me?",
+                                  "what do I have to validate", "which batches are with me", "my approvals"])
+def test_router_personal_worklist(text):
+    from app.agent.router import WITH_ME_RE
+    assert route(text, []).intent == "status_list"
+    assert WITH_ME_RE.search(text)
+
+
+@pytest.mark.parametrize("text", ["Should I approve a vendor without GST?", "Should I approve requests above 50 lakh?",
+                                  "Can I approve a request I raised myself?", "Can I delegate my approvals while on leave?",
+                                  "How long does Finance take to approve the request?"])
+def test_router_approval_rule_questions_stay_sop(text):
+    assert route(text, []).intent == "sop"
+
+
+@pytest.mark.parametrize("text", ["Show my queue", "what's in my queue?", "my tasks"])
+def test_my_queue_is_personal(text):
+    from app.agent.router import TEAM_QUEUE_RE, WITH_ME_RE
+    assert route(text, []).intent == "status_list" and WITH_ME_RE.search(text) and not TEAM_QUEUE_RE.search(text)
+
+
+@pytest.mark.parametrize("text", ["Show the MDM queue", "show all queue", "what's in the team queue?", "show the validator queue"])
+def test_team_queue_wording(text):
+    from app.agent.router import TEAM_QUEUE_RE
+    assert route(text, []).intent == "status_list" and TEAM_QUEUE_RE.search(text)
+
+
+@needs_services
+def test_pending_with_me_lists_only_held_batches():
+    from app.tracking.queries import list_crs
+    kavita = Scope("U004", "kavita.deshmukh@aranya.example", "Kavita Deshmukh", "mdm_team")
+    _, queue = list_crs(kavita, "auto")
+    _, mine = list_crs(kavita, "pending_with_me")
+    assert len(mine) < len(queue)
+    assert mine and all(r["status"] in ("in_approval", "sent_back") for r in mine)
+    nobody = Scope("U999", "new.user@example.com", "New User", "mdm_team")
+    assert list_crs(nobody, "pending_with_me")[1] == []
+
+
+# ---------------------------------------------------------------- "not covered" answers carry no source chips
+def _fake_sop(monkeypatch, answer: str):
+    from app.agent import engine
+    from app.rag import answer as sop
+    from app.rag.retrieve import Passage, Retrieval
+    p = Passage.__new__(Passage)
+    for k, v in {"chunk_id": "c1", "doc_id": "SOP-MDM-006", "source_id": "S1", "content": "x", "context_prefix": ""}.items():
+        object.__setattr__(p, k, v)
+    res = sop.SopResult(retrieval=Retrieval(query="q", info={}, passages=[p]))
+
+    async def run_sop(*_a, **_k):
+        return res
+
+    async def stream(*_a, **_k):
+        for part in answer.split(" "):
+            yield part + " "
+
+    monkeypatch.setattr(sop, "run_sop", run_sop)
+    monkeypatch.setattr(sop, "sources_block", lambda r: {"type": "sources", "items": []})
+    monkeypatch.setattr(engine.azure, "available", lambda: True)
+    monkeypatch.setattr(engine.azure, "stream", stream)
+    return engine
+
+
+async def _collect(gen):
+    return [ev async for ev in gen]
+
+
+@pytest.mark.asyncio
+async def test_not_covered_answer_has_no_sources(monkeypatch):
+    engine = _fake_sop(monkeypatch, "The SOPs don't cover this.")
+    evs = await _collect(engine._sop(ANANYA, "how many requests should I approve", []))
+    assert not [e for e in evs if e[0] == "tool"], "no sources / verify badge on a not-covered answer"
+    assert "".join(e[1] for e in evs if e[0] == "text").strip() == "The SOPs don't cover this."
+
+
+@pytest.mark.asyncio
+async def test_covered_answer_shows_sources_before_text(monkeypatch):
+    engine = _fake_sop(monkeypatch, "Finance approves bank changes above the threshold [S1]. The HOD approves first [S1].")
+    evs = await _collect(engine._sop(ANANYA, "who approves bank changes", []))
+    kinds = [e[0] if e[0] != "tool" else e[1] for e in evs]
+    assert kinds.index("sop_search") < kinds.index("text")

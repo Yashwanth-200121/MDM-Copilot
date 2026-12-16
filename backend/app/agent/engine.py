@@ -14,7 +14,7 @@ from collections.abc import AsyncIterator
 
 from app.actions import service as actions
 from app.agent import followups
-from app.agent.router import Route, classify, route
+from app.agent.router import TEAM_QUEUE_RE, WITH_ME_RE, Route, classify, route
 from app.guardrails.injection import leaks_canary, screen_input
 from app.guardrails.pii import guard_text
 from app.llm import azure
@@ -91,7 +91,9 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
     r = route(text, history)
     if r.intent == "sop" and not sop.APPROVAL_Q.search(text) and not sop.DOCS_Q.search(text) and len(text.split()) <= 6:
         alt = await classify(text)            # short, vague messages only (budget ~300 ms)
-        if alt:
+        # real small talk ("hi", "thanks") is caught by the rules; a question the model calls small talk
+        # ("What is the canteen menu?") is answered from the SOPs, which say they don't cover it
+        if alt and alt.intent != "smalltalk":
             r = alt
     yield ("meta", {"route": r.intent, "router": r.reason, "cr_ids": r.cr_ids})
     if r.intent == "smalltalk":
@@ -103,16 +105,25 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
             async for ev in _status(scope, cr_id):
                 yield ev
     elif r.intent == "status_list":
-        mode = "drafts" if re.search(r"\bdrafts?\b", text, re.I) else "auto"
+        mode = ("drafts" if re.search(r"\bdrafts?\b", text, re.I)
+                else "queue" if TEAM_QUEUE_RE.search(text)
+                else "pending_with_me" if WITH_ME_RE.search(text) else "auto")
         title, rows = await asyncio.to_thread(tq.list_crs, scope, mode)
         block = build_list(title, rows, scope)
-        yield ("tool", "list_my_crs", {"mode": mode}, {"ok": True, "ui": block})
+        if block["rows"] or mode != "pending_with_me":          # no empty table for "nothing pending with you"
+            yield ("tool", "list_my_crs", {"mode": mode}, {"ok": True, "ui": block})
         n_open = sum(1 for x in block["rows"] if x["status"] == "in_approval")
         oldest = max((x for x in block["rows"] if x["pending_working_days"] is not None),
                      key=lambda x: x["pending_working_days"], default=None)
         noun = ("draft", "drafts") if mode == "drafts" else ("batch", "batches")
         msg = f"{len(block['rows'])} {noun[0] if len(block['rows']) == 1 else noun[1]}"
-        if mode == "drafts":
+        if mode == "pending_with_me" and not block["rows"]:
+            msg = "Nothing is pending with you right now."
+            if scope.role == "mdm_team":
+                msg += " Ask *show the MDM queue* to see everything waiting at the Validator and Uploader steps."
+        elif mode == "pending_with_me":
+            msg += " waiting for your action."
+        elif mode == "drafts":
             msg += " (not submitted yet). Ask *what's missing in <batch ID>?* to check one before you submit."
         else:
             msg += f", {n_open} in progress." if scope.role != "approver" else " waiting for your action."
@@ -264,26 +275,39 @@ async def _action(scope: Scope, kind: str, cr_id: str, reason: str | None):
         yield ("text", res.get("error", "That action isn't possible right now."))
 
 
+NOT_COVERED_RE = re.compile(r"^\W*the sops? (do not|don't|doesn't|does not) cover th(is|at)( question)?\W*$", re.I)
+
+
 async def _sop(scope: Scope, text: str, history: list[dict]):
     t0 = time.perf_counter()
     include_old = bool(re.search(r"\b(previous|old|earlier|superseded|v2\.0|what changed|changes? (from|since))\b", text, re.I))
     res = await sop.run_sop(text, scope.role, include_superseded=include_old)
-    yield ("tool", "sop_search", {"query": text}, {"ok": True, "ui": sop.sources_block(res.retrieval),
-                                                  "elapsed_ms": round((time.perf_counter() - t0) * 1000),
-                                                  "legs": res.retrieval.legs, "reranked": res.retrieval.reranked})
-    for b in res.blocks:
-        name = {"approval_chain": "get_approval_chain", "doc_checklist": "get_required_documents",
-                "no_answer": "no_answer"}[b["type"]]
-        yield ("tool", name, {}, {"ok": True, "ui": b})
-    yield ("meta", {"retrieval_ms": res.retrieval.timings_ms, "abstain": res.abstain,
-                    "chunks": [p.chunk_id for p in res.retrieval.passages]})
-    if res.abstain:
-        yield ("text", "The SOPs don't cover this question. The closest sections are listed above.")
+    meta = {"retrieval_ms": res.retrieval.timings_ms, "abstain": res.abstain,
+            "chunks": [p.chunk_id for p in res.retrieval.passages]}
+    if res.abstain:          # nothing relevant: no source chips, no "closest" cards, just the plain answer
+        yield ("meta", meta)
+        yield ("text", "The SOPs don't cover this question.")
         return
+
+    # Sources and KG cards are held back until the answer's first sentence is known: when the model says the SOPs
+    # don't cover the question, showing passages above that sentence would look like evidence for it.
+    def cards():
+        yield ("tool", "sop_search", {"query": text}, {"ok": True, "ui": sop.sources_block(res.retrieval),
+                                                      "elapsed_ms": round((time.perf_counter() - t0) * 1000),
+                                                      "legs": res.retrieval.legs, "reranked": res.retrieval.reranked})
+        for b in res.blocks:
+            name = {"approval_chain": "get_approval_chain", "doc_checklist": "get_required_documents",
+                    "no_answer": "no_answer"}[b["type"]]
+            yield ("tool", name, {}, {"ok": True, "ui": b})
+        yield ("meta", meta)
+
     if not azure.available():
+        for ev in cards():
+            yield ev
         yield ("text", guard_text(sop.fallback_answer(res), scope.role))
         return
     guard = SentenceGuard(scope.role)
+    shown = not_covered = False
     try:
         async for delta in azure.stream(sop.build_messages(text, res, history), kind="strong"):
             out = guard.feed(delta)
@@ -291,15 +315,31 @@ async def _sop(scope: Scope, text: str, history: list[dict]):
                 if leaks_canary(guard.full):
                     yield ("text", "\n\n[answer withheld]")
                     return
+                if not shown and not NOT_COVERED_RE.match(guard.full.strip()):
+                    shown = True              # a real answer is coming: cards go above it
+                    for ev in cards():
+                        yield ev
                 yield ("text", out)
     except Exception as e:  # model outage -> grounded fallback instead of an error
         log.warning("chat model call failed: %s", azure.describe_error(e))
+        if not shown:
+            for ev in cards():
+                yield ev
         yield ("meta", {"llm_error": type(e).__name__})
         yield ("text", guard_text(sop.fallback_answer(res, azure.describe_error(e)), scope.role))
         return
     tail = guard.flush()
+    if not shown:
+        not_covered = bool(NOT_COVERED_RE.match(guard.full.strip()))
+        if not_covered:
+            yield ("meta", {**meta, "abstain": True, "model_abstain": True})
+        else:
+            for ev in cards():
+                yield ev
     if tail and not leaks_canary(guard.full):
         yield ("text", tail)
+    if not_covered:
+        return
     chk = sop.post_check(guard.full, res)
     yield ("meta", {"post_check": chk})
     if not chk["ok"]:

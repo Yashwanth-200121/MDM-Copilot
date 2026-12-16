@@ -23,7 +23,7 @@ STARTERS = {
                   "Who approves a bank details change above 50 lakh?"],
     "approver": ["What's pending with me?", "Can I delegate my approvals while on leave?",
                  "Who approves a legal name change?"],
-    "mdm_team": ["Show my queue", "What are the rejection reason codes?",
+    "mdm_team": ["What's pending with me?", "Show the MDM queue", "What are the rejection reason codes?",
                  "How must an unmasked Aadhaar copy be handled?"],
 }
 
