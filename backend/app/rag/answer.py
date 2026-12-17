@@ -100,15 +100,47 @@ async def run_sop(q: str, role: str, include_superseded: bool = False, plan=_ASK
                                                           top_k=4) for x in p.queries])
         ret.info["plan"] = {"queries": p.queries, "older_versions": p.older_versions,
                             "added": add_related(ret, list(extras))}
-    if p and p.as_of and kg.get("rules") and info.amount_inr is not None and qplan.changes_after(p.as_of, "SOP-MDM-005"):
-        # the approval matrix changed after this batch's date: today's spend-band thresholds must not pick the rule,
-        # so give every band and let the earlier threshold (version facts below) decide
-        kg = await asyncio.to_thread(_kg, dataclasses.replace(info, amount_inr=None), q)
+    dated = None
+    if p and p.as_of and kg.get("rules") and info.change_types:
+        # the batch follows the approval matrix in force on its date: pick the rule from that version's table, in code
+        from app.kg import versions
+        dated = await asyncio.to_thread(versions.dated_approval_rules, p.as_of, info.change_types[0],
+                                        info.vendor_types[0] if info.vendor_types else None, info.amount_inr)
+        if dated:
+            kg["rules"] = sorted(dated[1], key=lambda r: (r.get("min_spend_inr") is None and r.get("max_spend_inr") is None,
+                                                          not r.get("permitted", True)))[:6]
+        elif info.amount_inr is not None and qplan.changes_after(p.as_of, "SOP-MDM-005"):
+            # no earlier table to read: give every band and let the version notes below decide
+            kg = await asyncio.to_thread(_kg, dataclasses.replace(info, amount_inr=None), q)
     res = SopResult(ret)
-    if p and p.as_of and (later := qplan.changes_after(p.as_of)):
+    in_force = None
+    if p and p.as_of and kg.get("rules") and not dated:
+        from app.kg import versions
+        in_force = versions.version_in_force(p.as_of)
+    if in_force:
+        # the version in force then has today's approval thresholds: say so plainly (a later clarification listed
+        # among the "changes after the date" made the model apply an older threshold)
+        res.facts.append(f"The question's batch is dated {p.as_of}. SOP-MDM-005 version {in_force} was in force on that "
+                         "date and its approval thresholds are the same as today's, so the approval rules below apply "
+                         "to this batch as they stand.")
+    if dated:
+        version = dated[1][0]["version"]
+        res.facts.append(f"The question's batch is dated {p.as_of}. SOP-MDM-005 version {dated[0]} was in force on that "
+                         f"date, so the approval rules below are taken from SOP-MDM-005 v{version} Table 4-1 and already "
+                         "matched to this batch's amount and type. Where today's SOP text says something different (a later "
+                         "version changed it: " + " | ".join(qplan.changes_after(p.as_of, "SOP-MDM-005")) + "), these "
+                         f"v{version} rules decide for this batch. Answer with them, and say that the batch follows the "
+                         "version in force when it was submitted.")
+    if p and p.as_of and (later := [c for c in qplan.changes_after(p.as_of) if not ((dated or in_force) and c.startswith("SOP-MDM-005"))]):
         # the batch predates these SOP changes, so for it the rule before each change applies (revision history)
-        res.facts.append(f"The question's batch is dated {p.as_of}. These SOP changes came into force after that date, so "
-                         "for this batch the rule as it was before each change applies: " + " | ".join(later))
+        from app.kg import versions
+        docs = sorted({c.split(" ", 1)[0] for c in later})
+        then = "; ".join(f"{d} version {versions.version_in_force(p.as_of, d) or 'before the first listed'}" for d in docs)
+        res.facts.append(f"The question's batch is dated {p.as_of}. On that date these versions were in force: {then}. "
+                         "These changes came into force only after that date: " + " | ".join(later) + ". So for this batch "
+                         "use the value as it was BEFORE each change (the 'from' value: in 'raised from A to B', A applies), "
+                         "or the earlier version's passage (marked [SUPERSEDED]). Compare the batch's own figure with that "
+                         "earlier value before you write the answer.")
     if kg:
         have = {p.chunk_id for p in ret.passages}
         extra = [p for p in await asyncio.to_thread(_source_passages, kg) if p["chunk_id"] not in have]
@@ -134,7 +166,8 @@ async def run_sop(q: str, role: str, include_superseded: bool = False, plan=_ASK
             res.blocks.append({"type": "approval_chain", "title": title, "permitted": r["permitted"], "steps": steps,
                                "delegation": r["delegation_text"], "notes": r["notes"],
                                "footnotes": [f"[{f['mark']}] {f['text']}" for f in r["footnotes"]],
-                               "source": f"SOP-MDM-005 Table 4-1 row {r['source_row']}", "cite": sid})
+                               "source": f"SOP-MDM-005{' v' + r['version'] if r.get('version') else ''} Table 4-1 row {r['source_row']}",
+                               "cite": sid})
             chain = " → ".join(f"{s['label']}{'' if s['delegable'] else ' (not delegable)'}" for s in r["steps"]) or "not permitted"
             res.facts.append(f"Approval rule {r['rule_id']} ({title}): {'permitted' if r['permitted'] else 'NOT permitted'}; "
                              f"steps after submission: {chain}. Delegation: {r['delegation_text']}. Notes: {r['notes']}. "

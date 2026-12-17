@@ -863,3 +863,25 @@ async def test_free_form_batch_question_uses_only_the_batch_record(monkeypatch):
     assert "Ananya Shah" in "".join(e[1] for e in evs if e[0] == "text")
     assert "ONLY the batch record" in seen["system"] and '"raised_by": "Ananya Shah"' in seen["system"]
     assert not [e for e in evs if e[0] == "tool"]
+
+
+# ---------------------------------------------------------------- dated batches follow the SOP version in force then
+@pytest.mark.parametrize("day,ver", [("2026-03-03", "2.0"), ("2026-04-15", "3.0"), ("2026-05-20", "3.0"),
+                                     ("2026-07-01", "3.1"), ("2024-01-01", "1.0")])
+def test_version_in_force_on_a_date(day, ver):
+    from app.kg import versions
+    assert versions.version_in_force(day) == ver
+
+
+@pytest.mark.parametrize("day,lakh,level", [("2026-03-03", 40, "FC"), ("2026-03-03", 20, "FE"), ("2026-03-03", 25, "FC")])
+def test_dated_batch_takes_the_rule_from_the_version_in_force(day, lakh, level):
+    """T01: before 15 Apr 2026 the Finance Controller line was ₹25 lakh (v2.0), so ₹40 lakh goes to the FC."""
+    from app.kg import versions
+    ver, rules = versions.dated_approval_rules(day, "BANK_CHANGE", "DOM_GOODS", lakh * 100_000)
+    assert ver == "2.0" and len(rules) == 1 and rules[0]["version"] == "2.0"
+    assert [s["level"] for s in rules[0]["steps"] if s["role"] == "finance"] == [level]
+
+
+def test_batch_under_todays_version_keeps_todays_rules():
+    from app.kg import versions
+    assert versions.dated_approval_rules("2026-05-20", "BANK_CHANGE", "DOM_GOODS", 40 * 100_000) is None
