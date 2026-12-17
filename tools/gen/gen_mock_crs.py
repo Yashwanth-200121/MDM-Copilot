@@ -1246,6 +1246,8 @@ def main():
     for name, data in files.items():
         (OUT / name).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     write_summary(sim)
+    from gen_change_fields import main as change_fields     # field values of change batches (own per-batch seed)
+    change_fields()
     print(f"{len(sim.users)} users, {len(vendors)} vendors, {len(sim.crs)} batches, {len(sim.steps)} steps, "
           f"{len(sim.docs)} documents, {len(sim.fields)} field values, {len(sim.reminders)} reminders, "
           f"{len(sim.escalations)} escalations -> {OUT}")

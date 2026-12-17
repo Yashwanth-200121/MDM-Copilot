@@ -1,4 +1,5 @@
-export const RUNTIME_BASE: string = import.meta.env.VITE_RUNTIME_BASE || "http://localhost:4200";
+// "/" = the runtime serves this app from the same address (Azure deployment); unset = local dev on :4200.
+export const RUNTIME_BASE: string = (import.meta.env.VITE_RUNTIME_BASE || "http://localhost:4200").replace(/\/+$/, "");
 export const RUNTIME_URL = `${RUNTIME_BASE}/api/copilotkit`;
 export const AGENT_ID = "mdm_copilot";
 

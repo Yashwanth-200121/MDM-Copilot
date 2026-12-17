@@ -14,15 +14,18 @@ from collections.abc import AsyncIterator
 
 from app.actions import service as actions
 from app.agent import followups
-from app.agent.router import TEAM_QUEUE_RE, WITH_ME_RE, Route, classify, route
+from app.agent.router import TEAM_QUEUE_RE, WITH_ME_RE, Route, understand
 from app.guardrails.injection import leaks_canary, screen_input
 from app.guardrails.pii import guard_text
 from app.llm import azure
 from app.rag import answer as sop
 from app.scope import Scope
+from app.tracking import batch_intent as bi
+from app.tracking import batch_qa as bq
 from app.tracking import checklist
 from app.tracking import queries as tq
-from app.tracking.timeline import build_list, build_timeline, summary
+from app.tracking.batch_intent import clarify_block
+from app.tracking.timeline import build_list, build_timeline, sla_sentence, summary
 
 log = logging.getLogger(__name__)
 
@@ -88,13 +91,10 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
         async for ev in _action(scope, "escalate", m.group(1), text.strip()):
             yield ev
         return
-    r = route(text, history)
-    if r.intent == "sop" and not sop.APPROVAL_Q.search(text) and not sop.DOCS_Q.search(text) and len(text.split()) <= 6:
-        alt = await classify(text)            # short, vague messages only (budget ~300 ms)
-        # real small talk ("hi", "thanks") is caught by the rules; a question the model calls small talk
-        # ("What is the canteen menu?") is answered from the SOPs, which say they don't cover it
-        if alt and alt.intent != "smalltalk":
-            r = alt
+    r = await understand(text, history)      # rules when sure, else the model's form (router.py)
+    if r.intent == "smalltalk" and r.reason != "rules" and ("?" in text or len(text.split()) > 6):
+        r = Route("sop", reason=r.reason)     # "thanks, that helps" is small talk; a question the model calls small
+        #                                       talk ("what is the canteen menu?") gets the SOPs' "not covered" answer
     yield ("meta", {"route": r.intent, "router": r.reason, "cr_ids": r.cr_ids})
     if r.intent == "smalltalk":
         yield ("text", "Hello! " + HELP if re.match(r"\s*(hi|hello|hey|good)", text, re.I) else "You're welcome.")
@@ -102,12 +102,12 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
         yield ("text", HELP)
     elif r.intent == "status":
         for cr_id in r.cr_ids[:3]:
-            async for ev in _status(scope, cr_id):
+            async for ev in _batch(scope, cr_id, text):
                 yield ev
     elif r.intent == "status_list":
-        mode = ("drafts" if re.search(r"\bdrafts?\b", text, re.I)
-                else "queue" if TEAM_QUEUE_RE.search(text)
-                else "pending_with_me" if WITH_ME_RE.search(text) else "auto")
+        mode = r.mode or ("drafts" if re.search(r"\bdrafts?\b", text, re.I)
+                          else "queue" if TEAM_QUEUE_RE.search(text)
+                          else "pending_with_me" if WITH_ME_RE.search(text) else "auto")
         title, rows = await asyncio.to_thread(tq.list_crs, scope, mode)
         block = build_list(title, rows, scope)
         if block["rows"] or mode != "pending_with_me":          # no empty table for "nothing pending with you"
@@ -131,13 +131,13 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
             msg += f" Oldest: {oldest['cr_id']} ({oldest['vendor']}), {oldest['pending_working_days']} working days at {oldest['step']}."
         yield ("text", msg)
     elif r.intent == "sla_list":
-        async for ev in _sla_list(scope, text):
+        async for ev in _sla_list(scope, text, r.sla):
             yield ev
     elif r.intent == "search":
         async for ev in _search(scope, r):
             yield ev
     elif r.intent == "check":
-        async for ev in _check(scope, r.cr_ids, drafts_only=bool(re.search(r"\bdrafts?\b", text, re.I))):
+        async for ev in _check(scope, r.cr_ids, drafts_only=r.mode == "drafts" or bool(re.search(r"\bdrafts?\b", text, re.I))):
             yield ev
     elif r.intent in ("remind", "escalate"):
         if not r.cr_ids:
@@ -155,12 +155,13 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
     yield ("meta", {"engine_ms": round((time.perf_counter() - t0) * 1000)})
 
 
-async def _sla_list(scope: Scope, text: str):
+async def _sla_list(scope: Scope, text: str, sla: str | None = None):
     """Open batches whose SLA is breached or about to breach (SOP-MDM-011 Table 6-2), in the caller's scope:
     a requester's own batches, an approver's worklist, the whole open book for the MDM team."""
     mode = {"requester": "mine", "approver": "pending_with_me", "mdm_team": "open"}[scope.role]
     _, rows = await asyncio.to_thread(tq.list_crs, scope, mode, 500)
-    want = ("at_risk",) if re.search(r"\b(at risk|about to|close to|nearly|going to)\b", text, re.I) else ("breached", "at_risk")
+    only_at_risk = sla == "at_risk" if sla else bool(re.search(r"\b(at risk|about to|close to|nearly|going to)\b", text, re.I))
+    want = ("at_risk",) if only_at_risk else ("breached", "at_risk")
     all_rows = build_list("", rows, scope)["rows"]
     open_n = sum(1 for x in all_rows if x["status"] in ("in_approval", "sent_back"))
     hit = [x for x in all_rows if x["sla"] and x["sla"]["status"] in want]
@@ -197,6 +198,156 @@ async def _status(scope: Scope, cr_id: str):
         yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
         text += " " + checklist.summary(chk)
     yield ("text", text + "\n")
+
+
+async def _batch(scope: Scope, cr_id: str, text: str):
+    """A question about one batch, answered for what it asks (batch_qa.aspect): a field value, the full record,
+    its documents, a review before approving, its status, or anything else from the batch record via the model."""
+    q = await bi.understand(text)
+    kind = q.aspect
+    yield ("meta", {"batch_aspect": kind, "understood_by": q.source, "targets": q.targets})
+    if kind == "unclear":
+        yield ("tool", "ask_user_choice", {"question": "Which details?"},
+               {"ok": True, "ui": clarify_block(cr_id, q.options)})
+        yield ("text", f"I'm not sure which details of {cr_id} you mean. Pick one, or ask for the full record.\n")
+        return
+    if kind == "status":
+        async for ev in _status(scope, cr_id):
+            yield ev
+        return
+    data = await asyncio.to_thread(tq.get_cr, scope, cr_id)
+    if not data:
+        yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": False, "error": "not_found"})
+        yield ("text", f"I couldn't find {cr_id}, or it isn't visible to you.\n")
+        return
+    tl = await asyncio.to_thread(build_timeline, scope, data)
+    cr = data["cr"]
+    if kind == "field":
+        asked = q.targets
+        change = bq.is_change(data)
+        rows = bq.pick(data, asked)
+        # what the batch doesn't hold comes from the vendor master (a change batch only carries what it changes)
+        master = bq.master_rows(data, [n for n in asked if not bq.covered(rows, n)]) if change else []
+        if not rows and not master:
+            yield ("text", bq.no_fields_answer(cr_id, cr["change_type_label"], asked, data.get("fields") or []) + "\n")
+            return
+        shown = rows + master
+        heading = q.label or (shown[0]["attribute_group"] if len({r["attribute_group"] for r in shown}) == 1 and len(shown) > 1
+                              else ", ".join(r["field"] for r in shown[:3]))
+        kind_ = ("mixed" if rows and master else "change" if rows and change else "master" if master else "create")
+        if kind_ == "master":
+            heading += " · vendor master"
+        yield ("tool", "get_batch_fields", {"cr_id": cr_id, "fields": asked},
+               {"ok": True, "ui": bq.fields_block(tl, shown, scope.role, heading, kind_)})
+        parts = []
+        if rows:
+            parts.append(bq.field_answer(cr_id, rows, scope.role, change))
+        if master:
+            label = bq.asked_label([n for n in asked if not bq.covered(rows, n)])
+            parts.append(bq.master_answer(cr_id, cr["change_type_label"], label, master, scope.role, cr["vendor_name"])
+                         if not rows else "Unchanged in the vendor master: " +
+                         "; ".join(f"{r['field']} **{bq._v(r, scope.role)}**" for r in master) + ".")
+        yield ("text", " ".join(parts) + "\n")
+    elif kind == "details":
+        rows = data.get("fields") or []
+        if not rows:                                  # change batches carry no field values: show what there is
+            async for ev in _status(scope, cr_id):
+                yield ev
+            return
+        chk = await asyncio.to_thread(checklist.check, data)
+        change = bq.is_change(data)
+        yield ("tool", "get_batch_fields", {"cr_id": cr_id, "fields": "all"},
+               {"ok": True, "ui": bq.fields_block(tl, rows, scope.role, "What this batch changes" if change else "All fields",
+                                                  "change" if change else "create")})
+        filled = sum(1 for r in rows if (r["value"] or "").strip())
+        where = (f"now with {tl['status_label'].split(': ', 1)[-1]} at {cr['current_step_label']}" if cr["status"] == "in_approval"
+                 else f"status: {tl['status_label'][0].lower()}{tl['status_label'][1:]}")
+        msg = f"{cr_id}: {cr['change_type_label'].lower()} for {cr['vendor_name']}, raised by {tl['requester']}, {where}. "
+        msg += (f"It changes {len(rows)} field{'s' if len(rows) != 1 else ''}: {', '.join(r['field'] for r in rows)}."
+                if change else f"{filled} of {len(rows)} fields are filled in.")
+        if change and cr.get("justification"):
+            msg += f" Reason given: {guard_text(cr['justification'], scope.role)}"
+        if g := bq.gaps(chk):
+            msg += f" As per the SOP: {g}. Ask *what's missing in {cr_id}?* for the checklist."
+        yield ("text", msg + "\n")
+    elif kind == "documents":
+        chk = await asyncio.to_thread(checklist.check, data)
+        attached = [d["doc_name"] or d["doc_type"] for d in data["documents"] if d["status"] == "attached"]
+        if chk:
+            yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
+        msg = f"{cr_id} has {len(attached)} document{'s' if len(attached) != 1 else ''} attached"
+        msg += (": " + ", ".join(attached) + ".") if attached and not chk else "."
+        if g := bq.gaps(chk):
+            msg += f" As per the SOP it still needs: {g}."
+        elif chk:
+            msg += " Every mandatory document the SOP asks for is there."
+        yield ("text", msg + "\n")
+    elif kind == "action":
+        async for ev in _review(scope, data, tl, text):
+            yield ev
+    else:
+        async for ev in _ask_batch(scope, data, tl, text):
+            yield ev
+
+
+async def _review(scope: Scope, data: dict, tl: dict, text: str):
+    """"Approve 3872": the chat can't approve. If the batch is with the caller, show what to look at before approving
+    in the MDM tool (gaps per the SOP, key fields, SLA); otherwise say who holds it."""
+    cr, cr_id = data["cr"], data["cr"]["cr_id"]
+    verb = next((v for v in ("reject", "send back", "validate", "upload", "approve") if v in text.lower()), "approve")
+    if cr["status"] != "in_approval":
+        yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": True, "ui": tl})
+        yield ("text", f"{cr_id} is {tl['status_label'][0].lower()}{tl['status_label'][1:]}, so there is nothing to {verb}.\n")
+        return
+    if cr["current_holder_id"] != scope.user_id:
+        holder = tl["status_label"].split(": ", 1)[-1]
+        yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": True, "ui": tl})
+        yield ("text", f"{cr_id} is with {holder} at {cr['current_step_label']}, not with you, so only they can act on it "
+                       f"— in the MDM tool. I can remind them or escalate it if it's overdue.\n")
+        return
+    chk = await asyncio.to_thread(checklist.check, data)
+    if chk and not chk["complete"]:
+        yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
+    change = bq.is_change(data)
+    rows = (data.get("fields") or []) if change else bq.pick(data, bq.REVIEW_FIELDS)
+    if rows:
+        yield ("tool", "get_batch_fields", {"cr_id": cr_id, "fields": "review"},
+               {"ok": True, "ui": bq.fields_block(tl, rows, scope.role, "Review before you act", "change" if change else "create")})
+    msg = (f"I can't {verb} batches from the chat — you do that in the MDM tool. {cr_id} is with you at "
+           f"{cr['current_step_label']}.")
+    g = bq.gaps(chk)
+    msg += f" Before you {verb}: per the SOP it has {g}." if g else (" Every mandatory document and field the SOP asks for is there."
+                                                                     if chk else "")
+    if verb == "approve" and g:
+        msg += " You can send it back with a reason code instead."
+    yield ("text", msg + sla_sentence(tl) + "\n")
+
+
+async def _ask_batch(scope: Scope, data: dict, tl: dict, text: str):
+    """Free-form question about one batch, answered by the model from that batch's record only."""
+    chk = await asyncio.to_thread(checklist.check, data)
+    if not azure.available():
+        async for ev in _status(scope, data["cr"]["cr_id"]):
+            yield ev
+        return
+    guard = SentenceGuard(scope.role)
+    try:
+        async for delta in azure.stream(bq.messages(text, bq.record_for_model(tl, data, text, chk)), kind="fast",
+                                        max_tokens=220):
+            if out := guard.feed(delta):
+                if leaks_canary(guard.full):
+                    yield ("text", "\n\n[answer withheld]")
+                    return
+                yield ("text", out)
+    except Exception as e:                       # model outage: the status card answers most batch questions
+        log.warning("batch answer failed: %s", azure.describe_error(e))
+        yield ("meta", {"llm_error": type(e).__name__})
+        if not guard.full:
+            async for ev in _status(scope, data["cr"]["cr_id"]):
+                yield ev
+        return
+    if (tail := guard.flush()) and not leaks_canary(guard.full):
+        yield ("text", tail)
 
 
 async def _check(scope: Scope, cr_ids: list[str], drafts_only: bool = False):

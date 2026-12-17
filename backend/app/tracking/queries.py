@@ -60,10 +60,12 @@ def get_cr(scope: Scope, cr_id: str) -> dict | None:
         escalations = conn.execute("SELECT * FROM mdg_escalation WHERE cr_id=%s ORDER BY raised_at", (cr_id,)).fetchall()
         docs = conn.execute("SELECT doc_type, doc_name, uploaded_by, file_name, status FROM mdg_cr_document WHERE cr_id=%s ORDER BY id",
                             (cr_id,)).fetchall()
-        fields = conn.execute("SELECT attribute_group, field, value FROM mdg_cr_field WHERE cr_id=%s", (cr_id,)).fetchall()
+        fields = conn.execute("SELECT attribute_group, field, value, old_value FROM mdg_cr_field WHERE cr_id=%s", (cr_id,)).fetchall()
         vendor = None
         if cr["vendor_code"]:
-            vendor = conn.execute("""SELECT vendor_code, name, status, pan_masked, bank_account_masked, gstin
+            vendor = conn.execute("""SELECT vendor_code, name, status, pan_masked, bank_account_masked, gstin, gst_category, bank_key,
+                                     bank_name, city, postal_code, state_code, country, currency, msme, msme_category, udyam_no,
+                                     payment_terms_days, block_reason
                                      FROM mdg_vendor WHERE vendor_code=%s""", (cr["vendor_code"],)).fetchone()
         ids = [cr["requester_id"], cr["current_approver_id"], cr["current_holder_id"]]
         ids += [s["approver_id"] for s in steps] + [s["acted_by_id"] for s in steps]

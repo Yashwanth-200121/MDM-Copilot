@@ -1,0 +1,72 @@
+/* Themes: each overrides the --mdm-* palette from styles.css. "default" has no block, so it stays exactly as before.
+   Selected via <html data-theme="…"> (see lib/theme.ts). */
+
+html[data-theme="halloween"] {
+  --mdm-bg: #17121f; --mdm-panel: #221a2e; --mdm-ink: #f3ecff; --mdm-muted: #a99cbf; --mdm-line: #3a2e4b;
+  --mdm-brand: #ff7a1a; --mdm-brand-dark: #d95f00; --mdm-brand-bg: #3d2614; --mdm-brand-line: #7a4317;
+  --mdm-green: #7bd88f; --mdm-green-bg: #1f3326; --mdm-amber: #ffb347; --mdm-amber-bg: #3b2a12; --mdm-red: #ff6b6b; --mdm-red-bg: #3d1a1f;
+  --mdm-grey-bg: #2c2239; --mdm-hover-bg: #2a2036; --mdm-hero-end: #2a0f45;
+  --mdm-topbar: linear-gradient(90deg, #221a2e 0%, #2d1b3f 60%, #3a1f2a 100%);
+  --mdm-deco: "🎃";
+}
+
+html[data-theme="christmas"] {
+  --mdm-bg: #f7f4ef; --mdm-panel: #ffffff; --mdm-ink: #1f2a24; --mdm-muted: #6b756e; --mdm-line: #e6dfd3;
+  --mdm-brand: #c0262d; --mdm-brand-dark: #8f1a20; --mdm-brand-bg: #fbe9e9; --mdm-brand-line: #eab0b2;
+  --mdm-green: #17683a; --mdm-green-bg: #e4f3e9; --mdm-grey-bg: #f1ede6; --mdm-hover-bg: #fdf6f4; --mdm-hero-end: #0f4a2a;
+  --mdm-topbar: #ffffff;
+  --mdm-topbar-edge: repeating-linear-gradient(90deg, #c0262d 0 24px, #ffffff 24px 32px, #17683a 32px 56px, #ffffff 56px 64px);
+  --mdm-deco: "🎄";
+}
+
+html[data-theme="festival"] {
+  --mdm-bg: #fff8ee; --mdm-panel: #fffdf8; --mdm-ink: #3a2410; --mdm-muted: #8a6d52; --mdm-line: #f0dfc6;
+  --mdm-brand: #d9480f; --mdm-brand-dark: #a8380b; --mdm-brand-bg: #ffeedd; --mdm-brand-line: #f5bf94;
+  --mdm-amber: #a36a00; --mdm-amber-bg: #fff1cc; --mdm-grey-bg: #f9efe0; --mdm-hover-bg: #fff4e6; --mdm-hero-end: #7a1f5c;
+  --mdm-topbar: linear-gradient(90deg, #fffdf8 0%, #fff3e0 100%);
+  --mdm-topbar-edge: linear-gradient(90deg, #d9480f, #e0a100, #c2185b, #e0a100, #d9480f);
+  --mdm-deco: "🪔";
+}
+
+html[data-theme="midnight"] {
+  --mdm-bg: #0f1420; --mdm-panel: #171e2e; --mdm-ink: #e6ebf5; --mdm-muted: #8d98ad; --mdm-line: #263049;
+  --mdm-brand: #5b8cff; --mdm-brand-dark: #3f6fe6; --mdm-brand-bg: #1c2a4a; --mdm-brand-line: #34508f;
+  --mdm-green: #4cc38a; --mdm-green-bg: #12301f; --mdm-amber: #f0b44c; --mdm-amber-bg: #33260f; --mdm-red: #ff7b7b; --mdm-red-bg: #3a1a1c;
+  --mdm-grey-bg: #1d2537; --mdm-hover-bg: #1b2338; --mdm-hero-end: #0a1a44;
+  --mdm-deco: "🌙";
+}
+
+/* CopilotKit's chat (shadcn-style variables on [data-copilotkit]) follows the active palette in every non-default theme */
+html[data-theme]:not([data-theme="default"]) [data-copilotkit] {
+  --background: var(--mdm-bg); --foreground: var(--mdm-ink);
+  --card: var(--mdm-panel); --card-foreground: var(--mdm-ink);
+  --popover: var(--mdm-panel); --popover-foreground: var(--mdm-ink);
+  --primary: var(--mdm-brand); --primary-foreground: #ffffff;
+  --secondary: var(--mdm-grey-bg); --secondary-foreground: var(--mdm-ink);
+  --muted: var(--mdm-grey-bg); --muted-foreground: var(--mdm-muted);
+  --accent: var(--mdm-grey-bg); --accent-foreground: var(--mdm-ink);
+  --border: var(--mdm-line); --input: var(--mdm-line); --ring: var(--mdm-brand);
+}
+
+/* little seasonal mark after the product name */
+html[data-theme] .topbar .brand-name::after { content: var(--mdm-deco, ""); margin-left: 6px; }
+
+/* theme switcher (top right, beside the user menu) */
+.topbar-right { display: flex; align-items: center; gap: 6px; }
+.theme-menu { position: relative; }
+.theme-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid transparent;
+  background: none; color: var(--mdm-muted); cursor: pointer; }
+.theme-btn:hover, .theme-btn[aria-expanded="true"] { border-color: var(--mdm-line); background: var(--mdm-bg); color: var(--mdm-brand); }
+.theme-pop { position: absolute; right: 0; top: calc(100% + 8px); width: 280px; z-index: 50; padding: 6px; background: var(--mdm-panel);
+  border: 1px solid var(--mdm-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(20, 30, 60, .14); animation: pop .12s ease-out; }
+.theme-pop-head { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--mdm-muted); padding: 6px 8px 4px; }
+.theme-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid transparent; border-radius: 9px;
+  background: none; font: inherit; color: var(--mdm-ink); text-align: left; cursor: pointer; }
+.theme-opt:hover { background: var(--mdm-grey-bg); }
+.theme-opt.on { border-color: var(--mdm-brand-line); background: var(--mdm-brand-bg); }
+.theme-swatch { flex: none; display: flex; width: 42px; height: 24px; border-radius: 6px; overflow: hidden; border: 1px solid var(--mdm-line); }
+.theme-swatch span { flex: 1; }
+.theme-opt-text { flex: 1; display: grid; min-width: 0; line-height: 1.25; }
+.theme-opt-name { font-size: 13px; font-weight: 600; }
+.theme-opt-note { font-size: 11px; color: var(--mdm-muted); }
+.theme-check { flex: none; color: var(--mdm-brand); }

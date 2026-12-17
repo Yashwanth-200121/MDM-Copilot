@@ -5,6 +5,7 @@ import type { Session } from "./lib/api";
 import { AuthScreen } from "./AuthScreen";
 import { Chat } from "./Chat";
 import { UserMenu } from "./UserMenu";
+import { ThemeMenu } from "./ThemeMenu";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
@@ -39,7 +40,10 @@ export default function App() {
             <div className="brand-sub">Vendor master SOPs &amp; batch tracking · Aranya Industries (demo)</div>
           </div>
         </div>
-        <UserMenu user={session.user} onSignOut={() => signOut()} />
+        <div className="topbar-right">
+          <UserMenu user={session.user} onSignOut={() => signOut()} />
+          <ThemeMenu />
+        </div>
       </header>
       <CopilotKit key={session.user.email} runtimeUrl={RUNTIME_URL} agent={AGENT_ID} headers={headers} enableInspector={false}>
         <Chat user={session.user} />

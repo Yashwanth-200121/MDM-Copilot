@@ -1,6 +1,6 @@
 // UI blocks (ARCHITECTURE.md §9). All text is rendered as React text nodes — never as HTML.
 import { useState } from "react";
-import { AlertTriangle, BookOpen, Check, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, Info, Send, ShieldAlert, Undo2, X, XCircle } from "lucide-react";
+import { AlertTriangle, BookOpen, Database, Check, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, Info, Send, ShieldAlert, Undo2, X, XCircle } from "lucide-react";
 import { backend } from "../lib/api";
 import { useApp } from "../lib/context";
 
@@ -19,6 +19,7 @@ export function Block({ ui }: { ui: Any }) {
     case "approval_chain": return <ApprovalChain b={ui} />;
     case "doc_checklist": return <DocChecklist b={ui} />;
     case "missing_items": return <MissingItems b={ui} />;
+    case "batch_fields": return <BatchFields b={ui} />;
     case "action_preview": return <ActionPreview b={ui} />;
     case "action_result": return <ActionResult b={ui} />;
     case "choice": return <Choice b={ui} />;
@@ -62,6 +63,14 @@ function SlaBadge({ sla }: { sla: Any }) {
       <strong>{sla.label}</strong>{sla.urgent ? " · urgent" : ""}{parts ? ` — ${parts}` : ""}
     </div>
   );
+}
+
+// Why Remind / Escalate are disabled: one line per distinct reason ("pending with you" applies to both buttons).
+function disabledReasons(actions: Any[]): [string, string][] {
+  const off = actions.filter((a) => !a.enabled && a.reason);
+  const groups = new Map<string, string[]>();
+  for (const a of off) groups.set(a.reason, [...(groups.get(a.reason) || []), a.kind === "remind" ? "Reminder" : "Escalation"]);
+  return [...groups].map(([reason, labels]) => [labels.length > 1 ? "" : labels[0], reason]);
 }
 
 function StatusTimeline({ b }: { b: Any }) {
@@ -110,8 +119,8 @@ function StatusTimeline({ b }: { b: Any }) {
               {a.kind === "remind" ? <><Send size={14} /> Send reminder</> : <><ShieldAlert size={14} /> Escalate{a.level ? ` (L${a.level})` : ""}</>}
             </button>
           ))}
-          {b.actions.filter((a: Any) => !a.enabled && a.reason).map((a: Any) => (
-            <div key={a.kind + "r"} className="muted small"><Info size={12} /> {a.kind === "remind" ? "Reminder" : "Escalation"}: {a.reason}</div>
+          {disabledReasons(b.actions).map(([label, reason]) => (
+            <div key={reason} className="muted small"><Info size={12} /> {label ? `${label}: ` : ""}{reason}</div>
           ))}
         </div>
       )}
@@ -204,6 +213,41 @@ function DocChecklist({ b }: { b: Any }) {
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+/* ---------------------------------------------------------------- batch field values */
+const FIELDS_NOTE: Record<string, string> = {
+  create: "From the batch record in the MDM tool",
+  change: "Current value in the vendor master → value asked for in this batch",
+  master: "Current values in the vendor master — this batch doesn't change them",
+  mixed: "Changed fields show current → new; the others are current vendor-master values",
+};
+function BatchFields({ b }: { b: Any }) {
+  const many = b.groups.length > 1;
+  return (
+    <Card icon={<Database size={18} />} title={<>{b.cr_id} · {b.heading}</>}
+      sub={<>{b.title} · <span className={`pill small ${STATUS_TONE[b.status] || ""}`}>{STATUS_SHORT[b.status] || b.status.replace("_", " ")}</span></>}>
+      <div className={`field-groups ${many ? "multi" : ""}`}>
+        {b.groups.map((g: Any) => (
+          <section key={g.group} className="field-group">
+            {many && <div className="subhead">{g.group}</div>}
+            <dl className="field-list">
+              {g.fields.map((f: Any) => (
+                <div key={f.field} className="field-item">
+                  <dt>{f.field}{f.master && b.kind === "mixed" ? <span className="field-tag">vendor master</span> : null}</dt>
+                  <dd className={f.value ? "" : "muted"}>
+                    {"old_value" in f && <><span className="field-old">{f.old_value ?? "blank"}</span><span className="field-arrow">→</span></>}
+                    {f.value ?? (("old_value" in f) ? "blank" : "—")}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+      <div className="source-line">{FIELDS_NOTE[b.kind] || FIELDS_NOTE.create} · bank account and PAN are masked</div>
     </Card>
   );
 }

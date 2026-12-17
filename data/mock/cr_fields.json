@@ -19648,5 +19648,4205 @@
   "attribute_group": "Control",
   "field": "Related-party flag",
   "value": "No"
+ },
+ {
+  "cr_id": "BATCH-2026-003874",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "State Bank of India",
+  "old_value": "Kotak Mahindra Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003874",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "SBIN0817292",
+  "old_value": "KKBK0308052",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003874",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX6810",
+  "old_value": "XXXXXX3786",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003874",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003874",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Sahyadri Transport Private Limited",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003889",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": "90 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003893",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Bank of Baroda",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003893",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0596585",
+  "old_value": "BARB0643550",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003893",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX7304",
+  "old_value": "XXXXXX5482",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003893",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003893",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Narmada Hydraulics Private Limited",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003903",
+  "attribute_group": "Communication",
+  "field": "Contact person",
+  "value": "Ms. K. Nair (Accounts)",
+  "old_value": "Mr. V. Rao (Accounts)",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003903",
+  "attribute_group": "Communication",
+  "field": "Mobile number",
+  "value": "6683053062",
+  "old_value": "7202283758",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003907",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003907",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003907",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": null,
+  "old_value": "B03",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003908",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "26, Station Road",
+  "old_value": "98, SIPCOT Industrial Park",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003908",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Manesar",
+  "old_value": "Gurugram",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003908",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "122051",
+  "old_value": "122015",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003909",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Indian Bank",
+  "old_value": "Bank of Baroda",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003909",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "IDIB0046052",
+  "old_value": "BARB0729070",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003909",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX2346",
+  "old_value": "XXXXXX1627",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003909",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003909",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Precision Steel Traders Private Lim",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003914",
+  "attribute_group": "Communication",
+  "field": "Contact person",
+  "value": "Ms. S. Iyer (Accounts)",
+  "old_value": "Ms. N. Gupta (Accounts)",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003914",
+  "attribute_group": "Communication",
+  "field": "Mobile number",
+  "value": "8444438798",
+  "old_value": "9895140915",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003917",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "27ULZFS2389V2ZA (existing) + 32ULZFS2389V2ZJ (KL)",
+  "old_value": "27ULZFS2389V2ZA",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003926",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Paramjit Singh Crane Services Solut",
+  "old_value": "Paramjit Singh Crane Services",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003926",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Paramjit Singh Crane Services Solut",
+  "old_value": "Paramjit Singh Crane Services",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003926",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Paramjit Singh Crane Services Solut",
+  "old_value": "Paramjit Singh Crane Services",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003931",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "21ERTCS1555L1ZX (existing) + 08ERTCS1555L1ZL (RJ)",
+  "old_value": "21ERTCS1555L1ZX",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003933",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003935",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "State Bank of India",
+  "old_value": "Indian Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003935",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "SBIN0644751",
+  "old_value": "IDIB0577816",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003935",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX1268",
+  "old_value": "XXXXXX3332",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003935",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003935",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Konark Instruments Ltd",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003938",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@jyotiinfraproj.example",
+  "old_value": "accounts@jyotiinfraproj.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003942",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO30 – North",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003942",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Ahmedabad Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003942",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003942",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003948",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003948",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003948",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B01",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003953",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003953",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003953",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003956",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "213, MIDC Road",
+  "old_value": "235, Industrial Estate, Phase II",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003956",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Mohali",
+  "old_value": "Coimbatore",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003956",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "160055",
+  "old_value": "641021",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003956",
+  "attribute_group": "Address",
+  "field": "Region (state)",
+  "value": "PB",
+  "old_value": "TN",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003956",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "03TSKCM3056W1Z7",
+  "old_value": "33TSKCM3056W1Z4",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003957",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Sai Krupa Instruments Industries Pv",
+  "old_value": "Sai Krupa Instruments Enterprises",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003957",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Sai Krupa Instruments Industries Pv",
+  "old_value": "Sai Krupa Instruments Enterprises",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003957",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Sai Krupa Instruments Industries Pv",
+  "old_value": "Sai Krupa Instruments Enterprises",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003961",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "206, Industrial Estate, Phase II",
+  "old_value": "115, Peenya 2nd Stage",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003961",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Ghaziabad",
+  "old_value": "Ludhiana",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003961",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "201009",
+  "old_value": "141003",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003961",
+  "attribute_group": "Address",
+  "field": "Region (state)",
+  "value": "UP",
+  "old_value": "PB",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003961",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "09ZWRCV2713U2ZA",
+  "old_value": "03ZWRCV2713U1ZN",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003962",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003962",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "23DULFS3339K1ZQ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003963",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003963",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003963",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B06",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003966",
+  "attribute_group": "Communication",
+  "field": "Contact person",
+  "value": "Mr. R. Patil (Accounts)",
+  "old_value": "Mr. V. Rao (Accounts)",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003966",
+  "attribute_group": "Communication",
+  "field": "Mobile number",
+  "value": "9167744572",
+  "old_value": "9742153627",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003970",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "36TWTFB2481V1ZL (existing) + 09TWTFB2481V1ZI (UP)",
+  "old_value": "36TWTFB2481V1ZL",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003976",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Hoffmann Antriebstechnik GmbH Techn",
+  "old_value": "Hoffmann Antriebstechnik GmbH",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003976",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Hoffmann Antriebstechnik GmbH Techn",
+  "old_value": "Hoffmann Antriebstechnik GmbH",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003976",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Hoffmann Antriebstechnik GmbH Techn",
+  "old_value": "Hoffmann Antriebstechnik GmbH",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003979",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003979",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003979",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": null,
+  "old_value": "B01",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003982",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Axis Bank",
+  "old_value": "Yes Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003982",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "UTIB0051347",
+  "old_value": "YESB0964606",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003982",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX0866",
+  "old_value": "XXXXXX2959",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003982",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003982",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Orbit Industrial Supplies Pvt Ltd",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003992",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@balajicalibrat.example",
+  "old_value": "accounts@balajicalibrat.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003994",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "4, MIDC Road",
+  "old_value": "230, SIPCOT Industrial Park",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003994",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Sriperumbudur",
+  "old_value": "Hosur",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003994",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "602105",
+  "old_value": "635126",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003998",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "State Bank of India",
+  "old_value": "Indian Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003998",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "SBIN0049830",
+  "old_value": "IDIB0825179",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003998",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX7733",
+  "old_value": "XXXXXX1725",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003998",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-003998",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Kaveri Polymers Ltd",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004006",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "224, MIDC Road",
+  "old_value": "182, Sector 18",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004006",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Guwahati",
+  "old_value": "Guwahati",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004006",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "781022",
+  "old_value": "781022",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004009",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Sai Krupa Hydraulics India Ltd",
+  "old_value": "Sai Krupa Hydraulics LLP",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004009",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Sai Krupa Hydraulics India Ltd",
+  "old_value": "Sai Krupa Hydraulics LLP",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004009",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Sai Krupa Hydraulics India Ltd",
+  "old_value": "Sai Krupa Hydraulics LLP",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004011",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Kotak Mahindra Bank",
+  "old_value": "Axis Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004011",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "KKBK0940539",
+  "old_value": "UTIB0686190",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004011",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX4461",
+  "old_value": "XXXXXX7018",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004011",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004011",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Swastik Calibration Services LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004015",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "State Bank of India",
+  "old_value": "Indian Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004015",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "SBIN0889227",
+  "old_value": "IDIB0567874",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004015",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX2394",
+  "old_value": "XXXXXX4976",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004015",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004015",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Annapurna Engineering Enterprises",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004019",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "60 days",
+  "old_value": "45 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004022",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004026",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Axis Bank",
+  "old_value": "Punjab National Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004026",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "UTIB0035356",
+  "old_value": "PUNB0468159",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004026",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX2858",
+  "old_value": "XXXXXX0787",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004026",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004026",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Balaji Transport & Co.",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004029",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "27EZQCK3667T1ZR (existing) + 33EZQCK3667T1ZY (TN)",
+  "old_value": "27EZQCK3667T1ZR",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004032",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO10 – West",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004032",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Chennai Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004032",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004032",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004035",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004035",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "24CRYCO1647A1ZE",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004037",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "90 days",
+  "old_value": "30 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004039",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004041",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004041",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004041",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004044",
+  "attribute_group": "MSME",
+  "field": "MSME indicator",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004044",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Micro",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004044",
+  "attribute_group": "MSME",
+  "field": "Udyam registration number",
+  "value": "UDYAM-KR-12-2279403",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004047",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Orbit Industrial Supplies Industrie",
+  "old_value": "Orbit Industrial Supplies Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004047",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Orbit Industrial Supplies Industrie",
+  "old_value": "Orbit Industrial Supplies Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004047",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Orbit Industrial Supplies Industrie",
+  "old_value": "Orbit Industrial Supplies Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004048",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Yes Bank",
+  "old_value": "State Bank of India",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004048",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "YESB0823216",
+  "old_value": "SBIN0546992",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004048",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX1488",
+  "old_value": "XXXXXX4093",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004048",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004048",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Prakash Hegde (Freelance Translator",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004050",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "State Bank of India",
+  "old_value": "ICICI Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004050",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "SBIN0755053",
+  "old_value": "ICIC0083216",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004050",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX5240",
+  "old_value": "XXXXXX7586",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004050",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004050",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Metro Bearings & Transmission Priva",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004054",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Indian Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004054",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0210667",
+  "old_value": "IDIB0361559",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004054",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX8424",
+  "old_value": "XXXXXX1064",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004054",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004054",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Siddhivinayak Castings Private Limi",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004060",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO30 – North",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004060",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Gurugram Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004060",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "90 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004060",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004062",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@trimurtitechso.example",
+  "old_value": "accounts@trimurtitechso.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004064",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004064",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "06ZMOFS4473F1ZJ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004067",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004067",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "33URCFG3681M1ZQ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004069",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004069",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "21NXHFS6042Z1ZQ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004071",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004071",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004071",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004077",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Apex Fabricators Solutions LLP",
+  "old_value": "Apex Fabricators Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004077",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Apex Fabricators Solutions LLP",
+  "old_value": "Apex Fabricators Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004077",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Apex Fabricators Solutions LLP",
+  "old_value": "Apex Fabricators Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004081",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO30 – North",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004081",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Ahmedabad Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004081",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004081",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004084",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "33YFTFS1064Y1Z5 (existing) + 18YFTFS1064Y1ZX (AS)",
+  "old_value": "33YFTFS1064Y1Z5",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004088",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "HDFC Bank",
+  "old_value": "Canara Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004088",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "HDFC0964068",
+  "old_value": "CNRB0744357",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004088",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX0985",
+  "old_value": "XXXXXX1371",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004088",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004088",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Neelkanth Electricals LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004094",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO20 – South",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004094",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Gurugram Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004094",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004094",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004096",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO20 – South",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004096",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Kolkata Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004096",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004096",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004103",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Kotak Mahindra Bank",
+  "old_value": "Indian Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004103",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "KKBK0827952",
+  "old_value": "IDIB0744003",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004103",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX7288",
+  "old_value": "XXXXXX5564",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004103",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004103",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Jyoti Chemicals Pvt Ltd",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004107",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Kotak Mahindra Bank",
+  "old_value": "Canara Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004107",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "KKBK0435471",
+  "old_value": "CNRB0517568",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004107",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX7996",
+  "old_value": "XXXXXX3049",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004107",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004107",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Shabana Ansari Tailoring Unit",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004115",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004115",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004115",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004127",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "30 days",
+  "old_value": "60 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004130",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "30 days",
+  "old_value": "60 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004133",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO20 – South",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004133",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Kolkata Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004133",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004133",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004134",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO30 – North",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004134",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Chennai Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004134",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "60 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004134",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004135",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO20 – South",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004135",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Gurugram Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004135",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "90 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004135",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004139",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Precision Packaging Solutions LLP",
+  "old_value": "Precision Packaging Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004139",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Precision Packaging Solutions LLP",
+  "old_value": "Precision Packaging Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004139",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Precision Packaging Solutions LLP",
+  "old_value": "Precision Packaging Pvt Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004141",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Indus Polymers India Ltd",
+  "old_value": "Indus Polymers & Co.",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004141",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Indus Polymers India Ltd",
+  "old_value": "Indus Polymers & Co.",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004141",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Indus Polymers India Ltd",
+  "old_value": "Indus Polymers & Co.",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004143",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004146",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO40 – East",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004146",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Kolkata Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004146",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "60 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004146",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004148",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Sai Krupa Hydraulics Technologies P",
+  "old_value": "Sai Krupa Hydraulics & Co.",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004148",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Sai Krupa Hydraulics Technologies P",
+  "old_value": "Sai Krupa Hydraulics & Co.",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004148",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Sai Krupa Hydraulics Technologies P",
+  "old_value": "Sai Krupa Hydraulics & Co.",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004149",
+  "attribute_group": "Communication",
+  "field": "Contact person",
+  "value": "Ms. K. Nair (Accounts)",
+  "old_value": "Mr. M. Das (Accounts)",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004149",
+  "attribute_group": "Communication",
+  "field": "Mobile number",
+  "value": "8636285942",
+  "old_value": "9345751294",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004152",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004152",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004152",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": null,
+  "old_value": "B05",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004160",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "26, GIDC Estate",
+  "old_value": "186, Sector 18",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004160",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Howrah",
+  "old_value": "Cuttack",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004160",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "711102",
+  "old_value": "753010",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004160",
+  "attribute_group": "Address",
+  "field": "Region (state)",
+  "value": "WB",
+  "old_value": "OD",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004160",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "19NXHFS6042Z1ZB",
+  "old_value": "21NXHFS6042Z1ZQ",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004165",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Kaveri Polymers Industries Pvt Ltd",
+  "old_value": "Kaveri Polymers Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004165",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Kaveri Polymers Industries Pvt Ltd",
+  "old_value": "Kaveri Polymers Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004165",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Kaveri Polymers Industries Pvt Ltd",
+  "old_value": "Kaveri Polymers Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004171",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "32BMNCP8056C1ZP (existing) + 23BMNCP8056C2ZN (MP)",
+  "old_value": "32BMNCP8056C1ZP",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004178",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004181",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "128, Sector 18",
+  "old_value": "215, Sector 18",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004181",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Pithampur",
+  "old_value": "Indore",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004181",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "454775",
+  "old_value": "452010",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004184",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004184",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "27KYOFS8002E1ZJ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004186",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "161, MIDC Road",
+  "old_value": "158, Station Road",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004186",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Rajkot",
+  "old_value": "Vadodara",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004186",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "360024",
+  "old_value": "390010",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004188",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO40 – East",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004188",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Ahmedabad Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004188",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004188",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004189",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004189",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004189",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B01",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004190",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Kotak Mahindra Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004190",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0506901",
+  "old_value": "KKBK0311852",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004190",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX8111",
+  "old_value": "XXXXXX3654",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004190",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004190",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Mahalaxmi Consultants Private Limit",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004193",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@drkavyareddyin.example",
+  "old_value": "accounts@drkavyareddyin.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004196",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004196",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004196",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": null,
+  "old_value": "B06",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004197",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Kotak Mahindra Bank",
+  "old_value": "Axis Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004197",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "KKBK0367951",
+  "old_value": "UTIB0613952",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004197",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX3553",
+  "old_value": "XXXXXX8452",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004197",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004197",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Coromandel Engineering LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004198",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Adv. Meenal Joshi Solutions LLP",
+  "old_value": "Adv. Meenal Joshi",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004198",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Adv. Meenal Joshi Solutions LLP",
+  "old_value": "Adv. Meenal Joshi",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004198",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Adv. Meenal Joshi Solutions LLP",
+  "old_value": "Adv. Meenal Joshi",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004202",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004202",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004202",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": null,
+  "old_value": "B06",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004203",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "HDFC Bank",
+  "old_value": "Bank of Baroda",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004203",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "HDFC0759724",
+  "old_value": "BARB0729070",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004203",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX0934",
+  "old_value": "XXXXXX1627",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004203",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004203",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Precision Steel Traders Private Lim",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004204",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004204",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004204",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004208",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Axis Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004208",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0905543",
+  "old_value": "UTIB0613952",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004208",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX2831",
+  "old_value": "XXXXXX8452",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004208",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004208",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Coromandel Engineering LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004211",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Yes Bank",
+  "old_value": "Punjab National Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004211",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "YESB0184395",
+  "old_value": "PUNB0727123",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004211",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX6968",
+  "old_value": "XXXXXX1921",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004211",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004211",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Annapurna Civil Works LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004215",
+  "attribute_group": "Communication",
+  "field": "Contact person",
+  "value": "Ms. S. Iyer (Accounts)",
+  "old_value": "Mr. M. Das (Accounts)",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004215",
+  "attribute_group": "Communication",
+  "field": "Mobile number",
+  "value": "7889855500",
+  "old_value": "7257726831",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004216",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Axis Bank",
+  "old_value": "ICICI Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004216",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "UTIB0652264",
+  "old_value": "ICIC0898103",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004216",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX0710",
+  "old_value": "XXXXXX7562",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004216",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004216",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Sai Krupa Electrical Contractors Pv",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004224",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004224",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "24CRYCO1647A1ZE",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004233",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "129, SIPCOT Industrial Park",
+  "old_value": "68, Tower B, Business Park",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004233",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Chakan",
+  "old_value": "Chakan",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004233",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "410501",
+  "old_value": "410501",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004237",
+  "attribute_group": "Communication",
+  "field": "Contact person",
+  "value": "Mr. A. Khan (Accounts)",
+  "old_value": "Ms. N. Gupta (Accounts)",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004237",
+  "attribute_group": "Communication",
+  "field": "Mobile number",
+  "value": "8134299628",
+  "old_value": "6381225161",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004244",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO40 – East",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004244",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Gurugram Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004244",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004244",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004247",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004247",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004247",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B01",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004249",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004249",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "27JTXFS1507Z1ZI",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004250",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "State Bank of India",
+  "old_value": "Axis Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004250",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "SBIN0481204",
+  "old_value": "UTIB0503629",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004250",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX0984",
+  "old_value": "XXXXXX6226",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004250",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004250",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Deccan Infra Projects LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004260",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "216, Main Road",
+  "old_value": "138, GIDC Estate",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004260",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Faridabad",
+  "old_value": "Durgapur",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004260",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "121003",
+  "old_value": "713212",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004260",
+  "attribute_group": "Address",
+  "field": "Region (state)",
+  "value": "HR",
+  "old_value": "WB",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004260",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "06NGYCG5965E1ZB",
+  "old_value": "19NGYCG5965E1Z4",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004264",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Bank of Baroda",
+  "old_value": "Axis Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004264",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "BARB0933330",
+  "old_value": "UTIB0675303",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004264",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX3060",
+  "old_value": "XXXXXX8724",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004264",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004264",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Indus Security Services & Co.",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004267",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Yes Bank",
+  "old_value": "Canara Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004267",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "YESB0426069",
+  "old_value": "CNRB0869117",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004267",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX7062",
+  "old_value": "XXXXXX7046",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004267",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004267",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Indus Polymers & Co.",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004270",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "90 days",
+  "old_value": "45 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004274",
+  "attribute_group": "Communication",
+  "field": "Contact person",
+  "value": "Mr. R. Patil (Accounts)",
+  "old_value": "Ms. S. Iyer (Accounts)",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004274",
+  "attribute_group": "Communication",
+  "field": "Mobile number",
+  "value": "7446823951",
+  "old_value": "8130035932",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004277",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Axis Bank",
+  "old_value": "Punjab National Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004277",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "UTIB0357700",
+  "old_value": "PUNB0241960",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004277",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX8625",
+  "old_value": "XXXXXX8205",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004277",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004277",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Greenfield Hydraulics & Co.",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004279",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Yes Bank",
+  "old_value": "Bank of Baroda",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004279",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "YESB0086074",
+  "old_value": "BARB0194138",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004279",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX7376",
+  "old_value": "XXXXXX2018",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004279",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004279",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Balaji Infra Projects Private Limit",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004286",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004286",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "29NWYCS8754S2ZZ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004289",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004289",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004289",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B01",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004290",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO30 – North",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004290",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Kolkata Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004290",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004290",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004291",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "204, Ring Road",
+  "old_value": "231, SIPCOT Industrial Park",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004291",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Lucknow",
+  "old_value": "New Delhi",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004291",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "226012",
+  "old_value": "110020",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004291",
+  "attribute_group": "Address",
+  "field": "Region (state)",
+  "value": "UP",
+  "old_value": "DL",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004291",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "09TAKCT2111Y1ZZ",
+  "old_value": "07TAKCT2111Y1Z3",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004293",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "102, Tower B, Business Park",
+  "old_value": "69, Tower B, Business Park",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004293",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Surat",
+  "old_value": "Surat",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004293",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "394221",
+  "old_value": "394221",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004297",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Yes Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004297",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0524622",
+  "old_value": "YESB0462715",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004297",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX5572",
+  "old_value": "XXXXXX2039",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004297",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004297",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Sunrise Facility Services LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004303",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Canara Bank",
+  "old_value": "Kotak Mahindra Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004303",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "CNRB0051563",
+  "old_value": "KKBK0467480",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004303",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX8827",
+  "old_value": "XXXXXX7426",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004303",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004303",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Sunrise Paints & Co.",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004308",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004308",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "33JWMFO6685A1ZO",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004311",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004312",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "248, GIDC Estate",
+  "old_value": "46, Sector 18",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004312",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Delhi",
+  "old_value": "Delhi",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004312",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "110092",
+  "old_value": "110092",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004315",
+  "attribute_group": "MSME",
+  "field": "MSME indicator",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004315",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004315",
+  "attribute_group": "MSME",
+  "field": "Udyam registration number",
+  "value": "UDYAM-TN-10-0009751",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004322",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Punjab National Bank",
+  "old_value": "Kotak Mahindra Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004322",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "PUNB0841351",
+  "old_value": "KKBK0262171",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004322",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX0547",
+  "old_value": "XXXXXX8157",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004322",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004322",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Om Sai Electricals & Co.",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004324",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "COBADEFFXXX",
+  "old_value": "CHASUS33",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004324",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX8947",
+  "old_value": "XXXXXX0728",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004324",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004324",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Shenzhen Brightway Automation Co., ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004330",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004330",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "09JEZCA3408I1ZR",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004332",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@shenzhenbright.example",
+  "old_value": "accounts@shenzhenbright.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004334",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "60 days",
+  "old_value": "45 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004335",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@omsaielectrica.example",
+  "old_value": "accounts@omsaielectrica.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004338",
+  "attribute_group": "General",
+  "field": "Name 1 (legal name)",
+  "value": "Ashirwad Castings Technologies Pvt ",
+  "old_value": "Ashirwad Castings Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004338",
+  "attribute_group": "Tax",
+  "field": "PAN holder name",
+  "value": "Ashirwad Castings Technologies Pvt ",
+  "old_value": "Ashirwad Castings Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004338",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Ashirwad Castings Technologies Pvt ",
+  "old_value": "Ashirwad Castings Ltd",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004340",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004340",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004340",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B01",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004342",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004342",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004342",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B06",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004345",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004345",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "03TDIPH2993Q2ZH",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004350",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Canara Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004350",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0035632",
+  "old_value": "CNRB0517568",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004350",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX2141",
+  "old_value": "XXXXXX3049",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004350",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004350",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Shabana Ansari Tailoring Unit",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004352",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "60 days",
+  "old_value": "90 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004356",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "90 days",
+  "old_value": "45 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004361",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004361",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004361",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B06",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004365",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "68, Industrial Estate, Phase II",
+  "old_value": "202, MIDC Road",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004365",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Noida",
+  "old_value": "Noida",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004365",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "201305",
+  "old_value": "201305",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004369",
+  "attribute_group": "Tax",
+  "field": "GST category",
+  "value": "Registered",
+  "old_value": "Unregistered",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004369",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "08LROCV4162K1ZH",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004375",
+  "attribute_group": "MSME",
+  "field": "MSME indicator",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004375",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Micro",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004375",
+  "attribute_group": "MSME",
+  "field": "Udyam registration number",
+  "value": "UDYAM-WB-21-5420682",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004387",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "3, Tower B, Business Park",
+  "old_value": "62, SIPCOT Industrial Park",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004387",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Thiruvananthapuram",
+  "old_value": "Chakan",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004387",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "695014",
+  "old_value": "410501",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004387",
+  "attribute_group": "Address",
+  "field": "Region (state)",
+  "value": "KL",
+  "old_value": "MH",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004387",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "32IGDFA2750I2ZB",
+  "old_value": "27IGDFA2750I2Z2",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004404",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO20 – South",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004404",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Ahmedabad Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004404",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "30 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004404",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004408",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004408",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004408",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B01",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004412",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004412",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004412",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004413",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Kotak Mahindra Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004413",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0449083",
+  "old_value": "KKBK0244028",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004413",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX2620",
+  "old_value": "XXXXXX5301",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004413",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004413",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Municipal Water Supply Department –",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004415",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Bank of Baroda",
+  "old_value": "Canara Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004415",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "BARB0426910",
+  "old_value": "CNRB0875856",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004415",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX4065",
+  "old_value": "XXXXXX2904",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004415",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004415",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Jyoti Infra Projects Private Limite",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004418",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "196, Station Road",
+  "old_value": "92, Station Road",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004418",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Medchal",
+  "old_value": "Medchal",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004418",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "501401",
+  "old_value": "501401",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004422",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "30 days",
+  "old_value": "45 days",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004424",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004428",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Axis Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004428",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0982070",
+  "old_value": "UTIB0997055",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004428",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX5449",
+  "old_value": "XXXXXX8414",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004428",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004428",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Harish Bhat (Electrical Contractor)",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004433",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO40 – East",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004433",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Ahmedabad Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004433",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004433",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004436",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004436",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004436",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004438",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Kotak Mahindra Bank",
+  "old_value": "Canara Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004438",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "KKBK0261253",
+  "old_value": "CNRB0744357",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004438",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX3249",
+  "old_value": "XXXXXX1371",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004438",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Cancelled cheque",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004438",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Neelkanth Electricals LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004441",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "ICICI Bank",
+  "old_value": "Yes Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004441",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "ICIC0976790",
+  "old_value": "YESB0196412",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004441",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX8000",
+  "old_value": "XXXXXX0721",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004441",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004441",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Swastik Paints Private Limited",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004447",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Kotak Mahindra Bank",
+  "old_value": "ICICI Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004447",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "KKBK0591316",
+  "old_value": "ICIC0135233",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004447",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX4767",
+  "old_value": "XXXXXX5802",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004447",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004447",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Vijay Polymers Ltd",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004448",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@balajicalibrat.example",
+  "old_value": "accounts@balajicalibrat.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004453",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": "Micro",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004456",
+  "attribute_group": "MSME",
+  "field": "MSME indicator",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004456",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004456",
+  "attribute_group": "MSME",
+  "field": "Udyam registration number",
+  "value": "UDYAM-MH-34-9630385",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004461",
+  "attribute_group": "Communication",
+  "field": "E-mail",
+  "value": "payables@induscastingsp.example",
+  "old_value": "accounts@induscastingsp.example",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004462",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO10 – West",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004462",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Gurugram Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004462",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004462",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004463",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004463",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004463",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": "B03",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004465",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004465",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004465",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": null,
+  "old_value": "B03",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004473",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "84, Industrial Estate, Phase II",
+  "old_value": "134, MIDC Road",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004473",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Gurugram",
+  "old_value": "Bengaluru",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004473",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "122015",
+  "old_value": "560058",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004473",
+  "attribute_group": "Address",
+  "field": "Region (state)",
+  "value": "HR",
+  "old_value": "KA",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004473",
+  "attribute_group": "Tax",
+  "field": "Tax Number 3 (GSTIN)",
+  "value": "06CJXGM2683N1ZQ",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004476",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "Axis Bank",
+  "old_value": "ICICI Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004476",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "UTIB0531069",
+  "old_value": "ICIC0938207",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004476",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX1767",
+  "old_value": "XXXXXX8935",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004476",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004476",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Navkar Chemicals & Co.",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004480",
+  "attribute_group": "Address",
+  "field": "Street / house number",
+  "value": "6, GIDC Estate",
+  "old_value": "247, Ring Road",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004480",
+  "attribute_group": "Address",
+  "field": "City",
+  "value": "Medchal",
+  "old_value": "Medchal",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004480",
+  "attribute_group": "Address",
+  "field": "Postal code",
+  "value": "501401",
+  "old_value": "501401",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004482",
+  "attribute_group": "Bank",
+  "field": "Bank name",
+  "value": "State Bank of India",
+  "old_value": "Canara Bank",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004482",
+  "attribute_group": "Bank",
+  "field": "Bank key (IFSC)",
+  "value": "SBIN0610836",
+  "old_value": "CNRB0744357",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004482",
+  "attribute_group": "Bank",
+  "field": "Bank account number",
+  "value": "XXXXXX9963",
+  "old_value": "XXXXXX1371",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004482",
+  "attribute_group": "Bank",
+  "field": "Bank proof type",
+  "value": "Bank letter",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004482",
+  "attribute_group": "Bank",
+  "field": "Account holder name",
+  "value": "Neelkanth Electricals LLP",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004486",
+  "attribute_group": "Purchasing",
+  "field": "Purchasing organisation",
+  "value": "PO10 – West",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004486",
+  "attribute_group": "Purchasing",
+  "field": "Plant",
+  "value": "Kolkata Plant",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004486",
+  "attribute_group": "Company code",
+  "field": "Payment terms",
+  "value": "45 days",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004486",
+  "attribute_group": "Company code",
+  "field": "Reconciliation account",
+  "value": "160000",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004490",
+  "attribute_group": "Control",
+  "field": "Purchasing block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004490",
+  "attribute_group": "Control",
+  "field": "Posting block",
+  "value": "No",
+  "old_value": "Yes",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004490",
+  "attribute_group": "Control",
+  "field": "Block reason",
+  "value": null,
+  "old_value": "B01",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004496",
+  "attribute_group": "MSME",
+  "field": "MSME indicator",
+  "value": "Yes",
+  "old_value": "No",
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004496",
+  "attribute_group": "MSME",
+  "field": "MSME category",
+  "value": "Small",
+  "old_value": null,
+  "change": true
+ },
+ {
+  "cr_id": "BATCH-2026-004496",
+  "attribute_group": "MSME",
+  "field": "Udyam registration number",
+  "value": "UDYAM-MH-17-8038561",
+  "old_value": null,
+  "change": true
  }
 ]

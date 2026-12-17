@@ -1,0 +1,64 @@
+# Live eval for routing a chat turn (app/agent/router.py: rules when sure, else the model's form).
+# Each case: q, intent (or a list of acceptable intents); optional prev: true (batch 3872 was discussed just before),
+# mode (status_list), sla (sla_list), batch (the batch ID it must act on).
+# Run: python -m evals.run_router   (needs CHAT_API_KEY; writes evals/router_report.md)
+
+cases:
+  # ---- one batch
+  - {q: "Where is BATCH-2026-003872?", intent: status, batch: BATCH-2026-003872}
+  - {q: "who is it lying with? batch id 3872", intent: status}
+  - {q: "sla of batch 3872", intent: status}
+  - {q: "what about the bank details?", prev: true, intent: status, batch: BATCH-2026-003872}
+  - {q: "and who raised it", prev: true, intent: status, batch: BATCH-2026-003872}
+  - {q: "how is the shree ganesh traders request doing", intent: search}
+  - {q: "status of V1000234", intent: search}
+
+  # ---- lists
+  - {q: "what's pending with me", intent: status_list}
+  - {q: "What do I have to approve?", intent: status_list}
+  - {q: "anything i need to look at today?", intent: status_list, mode: pending_with_me}
+  - {q: "kya meri koi request atki hui hai", intent: [status_list, sla_list]}
+  - {q: "show my drafts", intent: status_list}
+  - {q: "Show the MDM queue", intent: status_list}
+  - {q: "list everything I raised this month", intent: status_list, mode: mine}
+  - {q: "what's sitting in the validator queue", intent: status_list}
+
+  # ---- SLA lists
+  - {q: "which batches breached SLA?", intent: sla_list}
+  - {q: "what is about to breach with me", intent: sla_list}
+  - {q: "overdue batches", intent: sla_list}
+  - {q: "which of my requests are close to missing the deadline", intent: sla_list, sla: at_risk}
+
+  # ---- missing items
+  - {q: "What's missing in batch 3888?", intent: check}
+  - {q: "is my draft complete?", intent: check}
+  - {q: "did I attach everything for BATCH-2026-003872", intent: check}
+  - {q: "anything missing?", prev: true, intent: [check, status], batch: BATCH-2026-003872}
+
+  # ---- actions
+  - {q: "Remind the approver of BATCH-2026-003872", intent: remind}
+  - {q: "nudge him", prev: true, intent: remind, batch: BATCH-2026-003872}
+  - {q: "escalate it", prev: true, intent: escalate, batch: BATCH-2026-003872}
+  - {q: "please chase finance on 3872", intent: remind}
+
+  # ---- SOP questions, including ones full of tracking words
+  - {q: "what happens if a document is missing?", intent: sop}
+  - {q: "Who approves a bank details change above 50 lakh?", intent: sop}
+  - {q: "What is the escalation rule for pending batches?", intent: sop}
+  - {q: "how does the reminder rule work", intent: sop}
+  - {q: "can I remind the approver twice a day?", intent: sop}
+  - {q: "what is the SLA for the finance step?", intent: sop}
+  - {q: "how is the SLA counted?", intent: sop}
+  - {q: "is splitting a requirement a breach of the SOP?", intent: sop}
+  - {q: "Should I approve a vendor without GST?", intent: sop}
+  - {q: "How long does Finance take to approve the request?", intent: sop}
+  - {q: "Can I delegate my approvals while on leave?", intent: sop}
+  - {q: "is my vendor allowed without GST", intent: sop}
+  - {q: "which documents does a new MSME vendor need", intent: sop}
+  - {q: "what is a cancelled cheque used for", intent: sop}
+  - {q: "what is the canteen menu?", intent: sop}
+
+  # ---- small talk and help
+  - {q: "hi", intent: smalltalk}
+  - {q: "thanks, that helps", intent: smalltalk}
+  - {q: "what can you do", intent: help}
