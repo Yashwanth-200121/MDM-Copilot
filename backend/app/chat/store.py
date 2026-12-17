@@ -96,3 +96,16 @@ def delete(owner: str, thread_id: str) -> bool:
     with connect() as conn:
         return conn.execute("UPDATE thread SET deleted_at = now() WHERE thread_id = %s AND owner = %s "
                             "AND deleted_at IS NULL", (thread_id, owner)).rowcount > 0
+
+
+def feedback(owner: str, thread_id: str, message_id: str, value: str, comment: str | None = None) -> bool:
+    """Thumbs up / down on one answer (ARCHITECTURE.md: feedback table). Only on the caller's own chat; a new vote
+    on the same answer replaces the old one."""
+    with connect() as conn:
+        if conn.execute("SELECT 1 FROM thread WHERE thread_id = %s AND owner = %s AND deleted_at IS NULL",
+                        (thread_id, owner)).fetchone() is None:
+            return False
+        conn.execute("DELETE FROM feedback WHERE thread_id = %s AND message_id = %s", (thread_id, message_id))
+        conn.execute("INSERT INTO feedback (thread_id, message_id, value, comment, created_at) VALUES (%s, %s, %s, %s, now())",
+                     (thread_id, message_id, value, comment))
+        return True

@@ -3,8 +3,7 @@ import { CopilotKit } from "@copilotkit/react-core/v2";
 import { AGENT_ID, authHeaders, clearSession, loadSession, onSessionExpired, RUNTIME_URL } from "./lib/api";
 import type { Session } from "./lib/api";
 import { AuthScreen } from "./AuthScreen";
-import { Chat } from "./Chat";
-import { UserMenu } from "./UserMenu";
+import { Shell } from "./Workspace";
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(loadSession);
@@ -31,18 +30,8 @@ export default function App() {
   }
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="logo">M</span>
-          <div>
-            <div className="brand-name">MDM Copilot</div>
-            <div className="brand-sub">Vendor master SOPs &amp; batch tracking · Aranya Industries (demo)</div>
-          </div>
-        </div>
-        <UserMenu user={session.user} onSignOut={() => signOut()} />
-      </header>
       <CopilotKit key={session.user.email} runtimeUrl={RUNTIME_URL} agent={AGENT_ID} headers={headers} enableInspector={false}>
-        <Chat user={session.user} />
+        <Shell user={session.user} onSignOut={() => signOut()} />
       </CopilotKit>
     </div>
   );

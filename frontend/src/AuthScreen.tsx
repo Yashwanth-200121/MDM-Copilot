@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import type React from "react";
 import {
   AlertCircle, ArrowRight, BadgeCheck, BookOpenText, Briefcase, Building2, Database, Eye, EyeOff, FileText, Loader2,
-  Lock, Mail, Route, ShieldCheck, User as UserIcon,
+  Lock, Mail, Route, ShieldCheck, User as UserIcon, Zap,
 } from "lucide-react";
 import { fetchAuthMeta, login, ROLE_LABEL, signup } from "./lib/api";
 import type { AuthMeta, Role, Session } from "./lib/api";
@@ -46,14 +47,14 @@ export function AuthScreen({ onSignedIn, notice }: { onSignedIn: (s: Session) =>
     <div className="auth">
       <aside className="auth-hero">
         <div className="auth-hero-inner">
+          <img src="/brand/welspun-white.svg" alt="Welspun" className="auth-welspun" />
           <div className="brand">
-            <span className="logo light">M</span>
             <div>
               <div className="brand-name">MDM Copilot</div>
               <div className="auth-hero-sub">Code Titans Technologies · demo</div>
             </div>
           </div>
-          <h1>Vendor master answers and batch tracking, in one chat.</h1>
+          <h1>Your vendor master worklist, with a Copilot that knows the SOPs.</h1>
           <ul className="auth-points">
             <li><span><BookOpenText size={18} /></span>SOP answers grounded in the current version, with the passage cited</li>
             <li><span><Route size={18} /></span>Where every batch is, who holds it and how long against its SLA</li>
@@ -101,10 +102,14 @@ function PasswordInput({ value, onChange, autoComplete, placeholder }: {
   value: string; onChange: (v: string) => void; autoComplete: string; placeholder?: string;
 }) {
   const [show, setShow] = useState(false);
+  const [caps, setCaps] = useState(false);
+  const capsCheck = (e: React.KeyboardEvent<HTMLInputElement>) => setCaps(e.getModifierState?.("CapsLock") ?? false);
   return (
     <>
       <input type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)}
-        autoComplete={autoComplete} placeholder={placeholder} required />
+        autoComplete={autoComplete} placeholder={placeholder} required onKeyUp={capsCheck} onKeyDown={capsCheck}
+        onBlur={() => setCaps(false)} />
+      {caps && <span className="caps-hint" role="status">Caps Lock is on</span>}
       <button type="button" className="field-eye" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"}>
         {show ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>
@@ -154,7 +159,7 @@ function SignIn({ meta, onSignedIn, onSwitch }: { meta: AuthMeta | null; onSigne
 
       {meta && meta.demo_accounts.length > 0 && (
         <section className="demo">
-          <div className="demo-head"><span>or try a demo account</span></div>
+          <div className="demo-head"><span><Zap size={12} /> or try a demo account · one click, no password</span></div>
           <div className="demo-grid">
             {meta.demo_accounts.map((a) => (
               <button key={a.email} type="button" className="demo-card" disabled={!!busy}
@@ -177,6 +182,7 @@ function SignIn({ meta, onSignedIn, onSwitch }: { meta: AuthMeta | null; onSigne
 
 function SignUp({ meta, onSignedIn, onSwitch }: { meta: AuthMeta | null; onSignedIn: (s: Session) => void; onSwitch: () => void }) {
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "requester" as Role, title: "", department: "" });
+  const roles: Role[] = meta?.roles?.length ? meta.roles : ["requester"];
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -200,7 +206,7 @@ function SignUp({ meta, onSignedIn, onSwitch }: { meta: AuthMeta | null; onSigne
   return (
     <>
       <h2>Create your account</h2>
-      <p className="auth-lead">Pick the role you want to try MDM Copilot as.</p>
+      <p className="auth-lead">{roles.length > 1 ? "Pick the role you want to try MDM Copilot as." : "Raise and track vendor master requests, and ask the SOPs."}</p>
       <form onSubmit={submit} className="auth-form">
         <Field label="Full name" icon={<UserIcon size={16} />}>
           <input value={form.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" placeholder="e.g. Priya Raman" required maxLength={80} autoFocus />
@@ -209,10 +215,11 @@ function SignUp({ meta, onSignedIn, onSwitch }: { meta: AuthMeta | null; onSigne
           <input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" placeholder="you@company.com" required />
         </Field>
 
+        {roles.length > 1 ? (
         <div className="field">
           <span className="field-label">Role</span>
           <div className="role-pick" role="radiogroup">
-            {(meta?.roles ?? (["requester", "approver", "mdm_team"] as Role[])).map((r) => (
+            {roles.map((r) => (
               <button key={r} type="button" role="radio" aria-checked={form.role === r}
                 className={`role-opt ${r}${form.role === r ? " on" : ""}`} onClick={() => set("role", r)}>
                 <span className="role-opt-icon">{ROLE_INFO[r].icon}</span>
@@ -222,6 +229,10 @@ function SignUp({ meta, onSignedIn, onSwitch }: { meta: AuthMeta | null; onSigne
             ))}
           </div>
         </div>
+        ) : (
+          <p className="auth-fine auth-role-note"><ShieldCheck size={15} /><span>You join as a <b>{ROLE_LABEL[roles[0]]}</b> and see only your own
+            batches. Approver or MDM team access is given by the MDM team.</span></p>
+        )}
 
         <div className="field-row">
           <Field label="Department" icon={<Building2 size={16} />}>

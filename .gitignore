@@ -10,3 +10,4 @@ data/.ingest_log.txt
 frontend/dist/
 *.egg-info/
 .pytest_cache/
+backend/eval/results/

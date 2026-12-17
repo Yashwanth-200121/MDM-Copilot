@@ -1,0 +1,1162 @@
+version: 1
+generated_from: data/sop_truth
+# Golden evaluation set for the MDM Copilot RAG over the vendor-master SOPs.
+# Every expected_answer is grounded only in data/sop_truth/*.yaml.
+# must_include / must_not_include are case-insensitive regexes.
+# sources[].section = section `num` (annexures use their num, e.g. "Annexure B"); table = table `id`.
+# doc_id SOP-MDM-005_v2.0 = the SUPERSEDED v2.0 of SOP-MDM-005 (used only to mark the wrong-version value).
+items:
+
+  # ---------------------------------------------------------------- lookup
+  - id: G001
+    role: requester
+    category: lookup
+    difficulty: easy
+    question: "Under the governance policy, which function owns verification of a vendor's bank data?"
+    expected_answer: "Finance owns bank data verification. (The MDM team is the data custodian and Indirect Tax owns tax classification.)"
+    must_include: ['Finance']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-001, section: "4"}
+
+  - id: G002
+    role: requester
+    category: lookup
+    difficulty: easy
+    question: "I did the MDM e-learning when I got tool access a couple of years ago. Do I have to take it again?"
+    expected_answer: "Yes. Requesters and approvers complete the MDM e-learning module before MDM tool access is granted and every 2 years thereafter."
+    must_include: ['2 years|two years']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-001, section: "7"}
+
+  - id: G003
+    role: approver
+    category: lookup
+    difficulty: easy
+    question: "Who checks compliance with the vendor master governance policy, and how often?"
+    expected_answer: "Internal Audit reviews compliance with the policy annually."
+    must_include: ['Internal Audit', 'annual|every year|once a year']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-001, section: "8"}
+
+  - id: G004
+    role: mdm_team
+    category: lookup
+    difficulty: medium
+    question: "Is it ever OK to fix a vendor record directly in S/4HANA instead of going through an MDM tool request?"
+    expected_answer: "Only by MDM under an approved exception. Otherwise vendor master data is created and changed only through MDM tool requests; direct maintenance in S/4HANA is prohibited."
+    must_include: ['prohibited|not (allowed|permitted)', 'exception']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-001, section: "3"}
+
+  - id: G007
+    role: requester
+    category: lookup
+    difficulty: easy
+    question: "How recent does the Udyam printout need to be when I attach it to a vendor batch?"
+    expected_answer: "The Udyam portal printout must not be older than 30 days."
+    must_include: ['30 days|thirty days']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "5.2"}
+      - {doc_id: SOP-MDM-002, section: "5.1", table: "5-1"}
+
+  - id: G008
+    role: requester
+    category: lookup
+    difficulty: easy
+    question: "What file types and sizes are allowed for vendor document uploads?"
+    expected_answer: "PDF or JPG, maximum 5 MB per file, named <VendorName>_<DocumentCode>.pdf (for example ShreeGanesh_PAN.pdf)."
+    must_include: ['PDF', 'JPG|JPEG', '5 ?MB']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "5.2"}
+
+  - id: G009
+    role: requester
+    category: lookup
+    difficulty: medium
+    question: "My vendor is a small proprietor who isn't registered under GST. Can I still onboard them?"
+    expected_answer: "Yes. A vendor not liable to register under GST submits the GST non-registration declaration (Annexure C) instead of the GST certificate and is created with GST category 'Unregistered' (no input tax credit). For a proprietor you also need the PAN, the masked Aadhaar copy and the PAN-Aadhaar linkage status."
+    must_include: ['Annexure C|non-registration declaration', 'Unregistered']
+    must_not_include: []
+    sources:
+      - {doc_id: WI-MDM-012, section: "2.1"}
+      - {doc_id: SOP-MDM-002, section: "5.1", table: "5-1"}
+
+  - id: G010
+    role: requester
+    category: lookup
+    difficulty: easy
+    question: "For a new import vendor, which withholding tax code should I select on the request?"
+    expected_answer: "None. The withholding tax code is set by the Tax team; requesters must not select it."
+    must_include: ['Tax team']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "6.4"}
+      - {doc_id: SOP-MDM-010, section: "4", table: "4-1"}
+
+  - id: G011
+    role: requester
+    category: lookup
+    difficulty: medium
+    question: "We're onboarding a supplier of compressed gases. Which statutory licence do they need to give us?"
+    expected_answer: "A PESO licence. Petroleum products, solvents, compressed gases and explosives are regulated items requiring a PESO licence (Annexure B)."
+    must_include: ['PESO']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "Annexure B"}
+      - {doc_id: SOP-MDM-002, section: "5.1", table: "5-1"}
+
+  - id: G012
+    role: requester
+    category: lookup
+    difficulty: medium
+    question: "A vendor is moving to a new address in the same state, but the new address isn't on its GST certificate yet. What has to happen first?"
+    expected_answer: "The vendor must first add the new address as an additional place of business on the GST portal. The GSTIN does not change; then attach the new address proof to the same-state address change."
+    must_include: ['additional place of business', 'GST portal']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-003, section: "6.2"}
+
+  - id: G013
+    role: approver
+    category: lookup
+    difficulty: easy
+    question: "As an approver, which batches can I see when tracking requests?"
+    expected_answer: "Approvers see the batches pending with them and the batches they have acted on. (Requesters see their own batches; the MDM team sees all batches.)"
+    must_include: ['pending', 'acted']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-003, section: "7"}
+
+  - id: G014
+    role: approver
+    category: lookup
+    difficulty: medium
+    question: "Once a bank change batch is closed, how does the vendor get to know about the change?"
+    expected_answer: "During the cooling period AP Control sends an automated e-mail to the vendor's registered e-mail address (the old address on record) informing it of the change."
+    must_include: ['AP Control', 'e-?mail']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-004, section: "7"}
+
+  - id: G015
+    role: mdm_team
+    category: lookup
+    difficulty: easy
+    question: "For the bank-change call-back, can I ring the phone number given in the vendor's request letter?"
+    expected_answer: "No. The MDM Validator calls the number already recorded in the vendor master, not the number in the request letter, and confirms with a known contact person; date, time, person and outcome are recorded in the batch."
+    must_include: ['already recorded|on record|vendor master|existing']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-004, section: "5.2"}
+      - {doc_id: SOP-MDM-004, section: "3"}
+
+  - id: G016
+    role: approver
+    category: lookup
+    difficulty: easy
+    question: "If another SOP describes an approval step differently from the approval matrix, which one should I follow?"
+    expected_answer: "SOP-MDM-005. It is the single authoritative approval matrix for vendor master data and prevails over any other SOP."
+    must_include: ['SOP-MDM-005|approval matrix', 'prevail|authoritative|precedence']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "1"}
+
+  - id: G017
+    role: requester
+    category: lookup
+    difficulty: medium
+    question: "Can I split a big requirement into two vendor batches so each stays under the ₹50 lakh band?"
+    expected_answer: "No. Splitting requirements across vendors or batches to stay below a threshold is a breach of SOP-MDM-005 and will be reported to Internal Audit."
+    must_include: ['breach|not (allowed|permitted)|prohibited', 'Internal Audit']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.4"}
+
+  - id: G018
+    role: mdm_team
+    category: lookup
+    difficulty: medium
+    question: "Who has to sign off before we deviate from the approval matrix for a batch?"
+    expected_answer: "Deviations need prior written approval of the Head – MDM and the CFO and must be recorded in the exception register maintained by MDM."
+    must_include: ['Head.{0,5}MDM', 'CFO', 'exception register']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "7"}
+
+  - id: G019
+    role: mdm_team
+    category: lookup
+    difficulty: easy
+    question: "What GST category and Tax Number 3 value should an import vendor have?"
+    expected_answer: "Import vendors have no GSTIN: Tax Number 3 must be blank and the GST category is 'Overseas'."
+    must_include: ['Overseas', 'blank|empty']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-006, section: "5.6"}
+
+  - id: G020
+    role: approver
+    category: lookup
+    difficulty: medium
+    question: "The vendor is under the GST composition scheme. How is it set up, and do we get input tax credit?"
+    expected_answer: "Select GST category 'Composition'. Composition vendors cannot charge GST, so buyers do not get input tax credit; the composition status is checked annually."
+    must_include: ['Composition', 'input tax credit|ITC']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-006, section: "5.4"}
+
+  - id: G021
+    role: approver
+    category: lookup
+    difficulty: easy
+    question: "For MSME payment deadlines, what counts as the 'day of acceptance'?"
+    expected_answer: "The date Aranya accepts the goods or services, i.e. the GRN or service entry sheet date. The appointed day is the day after it."
+    must_include: ['GRN|goods receipt', 'service entry sheet']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-007, section: "3"}
+
+  - id: G022
+    role: approver
+    category: lookup
+    difficulty: medium
+    question: "What's the consequence if we pay an MSME vendor late?"
+    expected_answer: "Delayed payment attracts compound interest at three times the bank rate notified by the RBI, and the amount is disallowed as an expense under section 43B(h) of the Income-tax Act until paid."
+    must_include: ['three times|3 times|3x|thrice', '43B']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-007, section: "5"}
+
+  - id: G023
+    role: requester
+    category: lookup
+    difficulty: medium
+    question: "Someone circulated a report by e-mail showing a vendor's full bank account number. What do we need to do?"
+    expected_answer: "It is a data incident. Report it to the Data Protection Officer within 24 hours using the incident form on the intranet."
+    must_include: ['Data Protection Officer|DPO', '24 hours']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-008, section: "7"}
+
+  - id: G024
+    role: requester
+    category: lookup
+    difficulty: easy
+    question: "What's the difference between a purchasing block and a payment block on a vendor?"
+    expected_answer: "A purchasing block stops new purchase orders, but existing orders can still be received and paid. A payment block stops payments while purchasing continues (used for bank or tax issues)."
+    must_include: ['purchase order|PO', 'payment']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-009, section: "3"}
+
+  - id: G025
+    role: requester
+    category: lookup
+    difficulty: easy
+    question: "Which legal-form abbreviations am I allowed to use in a vendor name?"
+    expected_answer: "Only Pvt Ltd, Ltd, LLP and & Co; legal-form words must not be abbreviated beyond these."
+    must_include: ['Pvt Ltd', 'LLP']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-010, section: "3"}
+
+  - id: G026
+    role: approver
+    category: lookup
+    difficulty: medium
+    question: "The PAN copy is missing from a batch I'm reviewing. Should I reject it?"
+    expected_answer: "No. Send it back with reason code R01 (mandatory document missing) and a comment; an approver must not reject a batch only because a document is missing."
+    must_include: ['send.{0,4}back|sent back|return', 'R01']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "3"}
+      - {doc_id: SOP-MDM-011, section: "4", table: "4-1"}
+
+  - id: G027
+    role: requester
+    category: lookup
+    difficulty: medium
+    question: "My batch is already with the MDM Validator. Can I still withdraw it myself?"
+    expected_answer: "No. The requester may withdraw a batch only before the MDM Validator step; after that only the MDM team can withdraw it. Withdrawn batches cannot be reopened."
+    must_include: ['MDM team', 'before']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "7"}
+      - {doc_id: SOP-MDM-003, section: "5", table: "5-1"}
+
+  - id: G028
+    role: requester
+    category: lookup
+    difficulty: medium
+    question: "Does the SLA clock keep running while my batch is sent back to me for corrections?"
+    expected_answer: "No. Both the step and end-to-end clocks pause while the batch is with the requester. On resubmission the step that sent it back starts again with its full SLA time, and the end-to-end clock continues from where it stopped."
+    must_include: ['pause|stop|not (run|count)', 'full']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "6.1"}
+      - {doc_id: SOP-MDM-002, section: "7"}
+
+  # ---------------------------------------------------------------- table
+  - id: G005
+    role: mdm_team
+    category: table
+    difficulty: medium
+    question: "In the vendor master RACI, who is accountable for blocking a vendor?"
+    expected_answer: "Head – MDM is accountable (A). HOD, Procurement Head and MDM Validator are responsible; the requester and Finance are consulted; Internal Audit is informed."
+    must_include: ['Head.{0,5}MDM']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-001, section: "5", table: "5-1"}
+
+  - id: G029
+    role: requester
+    category: table
+    difficulty: easy
+    question: "Which SAP account group and number range does a one-time vendor get?"
+    expected_answer: "Account group ZCPD with number range 9000000–9099999."
+    must_include: ['ZCPD', '9000000']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "4", table: "4-1"}
+
+  - id: G030
+    role: requester
+    category: table
+    difficulty: medium
+    question: "Do I need a cancelled cheque for a foreign supplier we're onboarding?"
+    expected_answer: "No. A cancelled cheque is not applicable for import vendors; a bank confirmation letter on bank letterhead is mandatory, showing SWIFT/BIC and IBAN, signed and stamped and dated within 3 months."
+    must_include: ['bank confirmation letter|bank letter', 'SWIFT|IBAN']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "5.1", table: "5-1"}
+
+  - id: G031
+    role: requester
+    category: table
+    difficulty: medium
+    question: "My one-time vendor will receive a single payment of about ₹80,000. Is its PAN required?"
+    expected_answer: "Yes. PAN is mandatory for a one-time vendor if any single payment is expected to exceed ₹50,000; otherwise it is optional."
+    must_include: ['yes|mandatory|required|needed', '50,?000']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "5.1", table: "5-1"}
+
+  - id: G032
+    role: requester
+    category: table
+    difficulty: hard
+    question: "Which documents on the creation checklist apply only to import / foreign vendors?"
+    expected_answer: "The Tax Residency Certificate (TRC), Form 10F (filed electronically) and the No Permanent Establishment (PE) declaration."
+    must_include: ['Tax Residency|TRC', '10F', 'Permanent Establishment|No.?PE']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "5.1", table: "5-1"}
+
+  - id: G033
+    role: requester
+    category: table
+    difficulty: medium
+    question: "We're extending an existing vendor to another company code, but its documents on file were collected four years ago. Do I need to attach anything?"
+    expected_answer: "Yes. An extension normally needs no new documents, but because the documents on file are older than 3 years you must attach current PAN, GST and bank proof copies so the MDM Validator can revalidate."
+    must_include: ['3 years|three years', 'PAN|GST|bank']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-003, section: "4", table: "4-2"}
+      - {doc_id: SOP-MDM-003, section: "6.9"}
+
+  - id: G034
+    role: requester
+    category: table
+    difficulty: easy
+    question: "View Workflow Activities shows my batch as 'In progress'. Which batch status is that?"
+    expected_answer: "'In approval' – the batch is pending at one of the approval steps (Approver, Approver 1, Approver 2, Validator or Uploader)."
+    must_include: ['In approval']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-003, section: "5", table: "5-1"}
+
+  - id: G035
+    role: mdm_team
+    category: table
+    difficulty: medium
+    question: "The penny-drop succeeded but the name match score is 72%. Can I move the batch forward?"
+    expected_answer: "Only if the difference is explained (for example an abbreviation or legal-form word) and documented by the MDM Validator; that is the rule for the 60–84 % band."
+    must_include: ['explain', 'document']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-004, section: "5.1", table: "5-1"}
+
+  - id: G036
+    role: approver
+    category: table
+    difficulty: medium
+    question: "The vendor wants its new bank account in its parent company's name. Is that allowed, and what extra document is needed?"
+    expected_answer: "A different account holder name is permitted only for a parent company's central collection account or a factoring/TReDS arrangement approved by the Finance Controller. A board resolution or partner authorisation is required when the account holder name differs from the vendor's legal name."
+    must_include: ['board resolution|partner authori[sz]ation', 'central collection|parent']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-004, section: "4", table: "4-1"}
+
+  - id: G037
+    role: approver
+    category: table
+    difficulty: medium
+    question: "Who approves a new Domestic – Goods vendor with expected annual spend of ₹30 lakh?"
+    expected_answer: "HOD, then Procurement Head, then MDM Validator, then MDM Uploader. There is no Finance step, and delegation is permitted."
+    must_include: ['HOD', 'Procurement Head', 'Validator', 'Uploader']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.2", table: "4-1"}
+
+  - id: G038
+    role: requester
+    category: table
+    difficulty: medium
+    question: "Can a Karnataka vendor give us a rent agreement as address proof?"
+    expected_answer: "No. In Karnataka only an electricity bill or a municipal (BBMP or other ULB) property tax receipt is accepted; rent agreements are not accepted."
+    must_include: ['electricity', 'property tax']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-006, section: "4.2", table: "4-1"}
+
+  - id: G039
+    role: requester
+    category: table
+    difficulty: hard
+    question: "Our supplier is in Mohali, right next to Chandigarh. Which GST state code should its GSTIN start with?"
+    expected_answer: "Punjab's code, 03. Vendors located in Mohali must use the code of Punjab, not Chandigarh's 04."
+    must_include: ['Punjab', '\b03\b']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-006, section: "4.2", table: "4-1"}
+
+  - id: G040
+    role: requester
+    category: table
+    difficulty: medium
+    question: "A vendor in Daman sent a GSTIN that starts with 25. Can we use it?"
+    expected_answer: "No. GSTINs with state code 25 (former Daman and Diu) are no longer valid; ask the vendor for its migrated GSTIN under code 26 (Dadra and Nagar Haveli and Daman and Diu). Do not change the vendor region to make the old GSTIN pass."
+    must_include: ['\b26\b', 'no longer valid|not valid|invalid']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-006, section: "4.2", table: "4-1"}
+
+  - id: G041
+    role: mdm_team
+    category: table
+    difficulty: hard
+    question: "A medium enterprise is Udyam-registered as a trader. Do we set the MSME indicator, and does the MSME payment protection apply?"
+    expected_answer: "Set the MSME indicator but tick 'Trader – no payment protection'. Udyam registration for traders is only for priority-sector lending, so MSMED Act payment protection does not apply."
+    must_include: ['Trader', 'payment protection']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-007, section: "6", table: "6-1"}
+
+  - id: G042
+    role: approver
+    category: table
+    difficulty: easy
+    question: "Why can't I see the vendor's full PAN when I review a batch as an approver?"
+    expected_answer: "For requesters and approvers the PAN is shown masked with the first 5 characters hidden (XXXXX1234F); only the MDM team and AP Control see it in full."
+    must_include: ['first 5|first five|XXXXX', 'MDM team|AP Control']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-008, section: "5", table: "5-1"}
+
+  - id: G043
+    role: approver
+    category: table
+    difficulty: medium
+    question: "A vendor was blocked with reason code B07. When can it be unblocked?"
+    expected_answer: "B07 is a legal-dispute block (purchasing and payment blocked). It can be unblocked only on written clearance from Legal."
+    must_include: ['Legal', 'clearance']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-009, section: "4", table: "4-1"}
+
+  - id: G044
+    role: requester
+    category: table
+    difficulty: medium
+    question: "What format does the IFSC (bank key) have to follow?"
+    expected_answer: "11 characters: four letters, then 0, then six letters or digits (regex ^[A-Z]{4}0[A-Z0-9]{6}$). For import vendors the SWIFT/BIC (8 or 11 characters) is used instead."
+    must_include: ['11|eleven', '\b0\b|zero|\{4\}0']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-010, section: "4", table: "4-1"}
+
+  - id: G045
+    role: mdm_team
+    category: table
+    difficulty: hard
+    question: "The duplicate check found the same bank account number and IFSC on another vendor. What's the rule?"
+    expected_answer: "Rule D3 puts the batch on hold. Investigate; it is permitted only for related legal entities with a written explanation, otherwise reject with R03 and inform AP Control."
+    must_include: ['related', 'R03', 'AP Control']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-010, section: "5", table: "5-1"}
+
+  - id: G046
+    role: requester
+    category: table
+    difficulty: easy
+    question: "What do the payment method codes N, T and C stand for?"
+    expected_answer: "N = NEFT/RTGS, T = telegraphic transfer (import), C = cheque (Government only)."
+    must_include: ['NEFT', 'telegraphic', 'cheque']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-010, section: "4", table: "4-1"}
+
+  - id: G047
+    role: requester
+    category: table
+    difficulty: hard
+    question: "My batch came back with reason R10. Once I fix the vendor type, does it continue from where it was?"
+    expected_answer: "No. R10 means wrong vendor type or change type; after you correct it, resubmission restarts approval from step 1."
+    must_include: ['step 1|step one|first step|beginning|start(s|ed)? (again|over)|restart']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "4", table: "4-1"}
+      - {doc_id: SOP-MDM-011, section: "5"}
+
+  - id: G048
+    role: requester
+    category: table
+    difficulty: medium
+    question: "When am I allowed to escalate a batch that's stuck with an approver, and who receives the escalation?"
+    expected_answer: "Level 1 escalation is allowed when the batch has been pending at the same step for at least 5 working days and at least one reminder was sent for that step. It goes to the current approver's manager with the MDM Validator lead in copy, and must state the business impact (max 300 characters)."
+    must_include: ['5 working days|five working days', 'reminder', 'manager']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "6", table: "6-1"}
+      - {doc_id: WI-MDM-012, section: "4.4"}
+
+  # ---------------------------------------------------------------- numeric / threshold
+  - id: G049
+    role: requester
+    category: numeric
+    difficulty: easy
+    question: "After an emergency vendor creation for a plant breakdown, how long do we have to complete the regular batch?"
+    expected_answer: "5 working days; otherwise the vendor is blocked with reason code B05."
+    must_include: ['5 working days|five working days']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "8"}
+
+  - id: G050
+    role: mdm_team
+    category: numeric
+    difficulty: easy
+    question: "How much money is sent in the penny-drop test, and at which point in the workflow?"
+    expected_answer: "₹1 (IMPS account validation from the corporate banking portal), triggered by the MDM Validator before the batch moves to the Finance step."
+    must_include: ['(₹|Rs\.?|INR|Re\.?) ?1\b|one rupee|1 rupee', 'Finance']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-004, section: "5.1"}
+
+  - id: G051
+    role: approver
+    category: numeric
+    difficulty: medium
+    question: "How many bank changes for the same vendor, within what period, count as a fraud red flag?"
+    expected_answer: "More than one bank change for the same vendor within 6 months; it must be reported to AP Control and Internal Audit before the batch proceeds."
+    must_include: ['6 months|six months']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-004, section: "8"}
+
+  - id: G052
+    role: approver
+    category: numeric
+    difficulty: easy
+    question: "As an HOD, what's the maximum period I can delegate my approvals for?"
+    expected_answer: "30 days, to a manager of the same or higher grade in the same department or to the HOD's own manager."
+    must_include: ['30 days']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "5.2", table: "5-1"}
+
+  - id: G053
+    role: approver
+    category: numeric
+    difficulty: easy
+    question: "I'm away on training for three working days. Do I have to set up a delegation?"
+    expected_answer: "Yes. An approver who will be unavailable for more than 2 working days must set a delegation in the MDM tool (User Workspace › Delegate Responsibility) before going."
+    must_include: ['2 working days|two working days']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "5.1"}
+
+  - id: G054
+    role: mdm_team
+    category: numeric
+    difficulty: medium
+    question: "Can a Finance Executive approve a bank change for a vendor they processed a payment for two weeks ago?"
+    expected_answer: "No. Finance Executives cannot approve bank changes for vendors they processed payments for in the last 30 days; such batches are routed to another Finance Executive."
+    must_include: ['30 days', 'another Finance Executive|another FE|different Finance Executive']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "6"}
+
+  - id: G055
+    role: requester
+    category: numeric
+    difficulty: medium
+    question: "For a Telangana vendor using an electricity bill as address proof, how recent must the bill be?"
+    expected_answer: "Not older than 2 months (instead of the usual 3 months)."
+    must_include: ['2 months|two months']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-006, section: "4.2", table: "4-1"}
+
+  - id: G056
+    role: approver
+    category: numeric
+    difficulty: medium
+    question: "What are the investment and turnover limits for a Small enterprise?"
+    expected_answer: "Investment in plant and machinery or equipment up to ₹25 crore and annual turnover up to ₹100 crore (composite criteria, both apply; limits applicable from 1 April 2025)."
+    must_include: ['25 crore', '100 crore']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-007, section: "4", table: "4-1"}
+
+  - id: G057
+    role: approver
+    category: numeric
+    difficulty: medium
+    question: "What payment terms are we allowed to agree with an MSME vendor?"
+    expected_answer: "With a written agreement, no more than 45 days from the day of acceptance; without a written agreement, payment within 15 days. The MDM tool blocks terms above 45 days for MSME-flagged vendors."
+    must_include: ['45 days', '15 days']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-007, section: "5"}
+
+  - id: G058
+    role: mdm_team
+    category: numeric
+    difficulty: easy
+    question: "After how long without any transactions does a vendor get blocked as dormant?"
+    expected_answer: "24 months with no purchase order, invoice or payment; such vendors are blocked with reason B01 in the January and July runs."
+    must_include: ['24 months']
+    must_not_include: ['(after|for|period is) 18 months']
+    sources:
+      - {doc_id: SOP-MDM-009, section: "5.3"}
+      - {doc_id: SOP-MDM-009, section: "4", table: "4-1"}
+
+  - id: G059
+    role: requester
+    category: numeric
+    difficulty: easy
+    question: "How long do I have to resubmit a batch that was sent back to me?"
+    expected_answer: "15 calendar days. Batches not resubmitted within 15 days are withdrawn automatically and must be raised again."
+    must_include: ['15 (calendar )?days', 'withdrawn']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "5"}
+      - {doc_id: SOP-MDM-003, section: "5", table: "5-1"}
+
+  - id: G060
+    role: approver
+    category: numeric
+    difficulty: easy
+    question: "What's the SLA for the HOD step and for the Procurement Head step?"
+    expected_answer: "HOD: 8 working hours (4 for Urgent batches). Procurement Head: 16 working hours (8 for Urgent batches)."
+    must_include: ['\b8\b', '\b16\b']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "6.1", table: "6-2"}
+
+  - id: G061
+    role: requester
+    category: numeric
+    difficulty: easy
+    question: "How long should a vendor creation take from submission to batch close?"
+    expected_answer: "7 working days (63 working hours) end to end; 3.5 working days (31.5 working hours) for Urgent batches."
+    must_include: ['7 working days|63', '3\.5|31\.5']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "6.1", table: "6-2"}
+      - {doc_id: SOP-MDM-002, section: "7"}
+
+  - id: G062
+    role: approver
+    category: numeric
+    difficulty: medium
+    question: "At what point does a batch show 'About to breach'?"
+    expected_answer: "Once 75% of the SLA time has been used; it becomes 'SLA breached' when the time is exceeded."
+    must_include: ['75 ?%|75 percent|three.quarters']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "6.1"}
+
+  - id: G063
+    role: mdm_team
+    category: numeric
+    difficulty: hard
+    question: "How are working hours counted for the approval SLAs?"
+    expected_answer: "09:30 to 18:30 IST, Monday to Friday, excluding company holidays; one working day equals 9 working hours. The step clock starts when the batch reaches the step."
+    must_include: ['9:30', '18:30|6:30', '9 (working )?hours|nine']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "6.1"}
+
+  # ---------------------------------------------------------------- procedure
+  - id: G064
+    role: requester
+    category: procedure
+    difficulty: medium
+    question: "What should I check before I raise a new vendor creation batch?"
+    expected_answer: "Search the vendor master by PAN, GSTIN and name (use an extension or change request if it already exists); confirm the purchase need is approved and the expected annual spend is known; collect the documents in SOP-MDM-002 Table 5-1 and SOP-MDM-006 Table 4-1; for MSME vendors check the Udyam registration and note the category."
+    must_include: ['PAN', 'GSTIN', 'spend', 'Udyam']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "6.1"}
+
+  - id: G065
+    role: requester
+    category: procedure
+    difficulty: medium
+    question: "Walk me through raising a vendor creation batch in web mode."
+    expected_answer: "Open MDM tool › Manage Master Data › Web Mode › Create Master Data (request type ZV01), select company, Master Entity Type 'Master', Master Entity 'VENDOR', the attribute group and the vendor type; fill mandatory fields per SOP-MDM-010; attach documents in Table 5-1 order (a draft can be saved); enter expected annual spend and business justification; submit to get a batch ID (BATCH-YYYY-NNNNNN) routed per SOP-MDM-005 Table 4-1."
+    must_include: ['ZV01', 'Create Master Data|Web Mode', 'submit']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "6.2"}
+
+  - id: G066
+    role: mdm_team
+    category: procedure
+    difficulty: hard
+    question: "What does the MDM Validator have to check on a new vendor batch before approving it?"
+    expected_answer: "PAN and GSTIN verified on the government portals with screenshots; GSTIN state code matches the region and the embedded PAN matches the PAN field; bank details validated by penny-drop (name match ≥ 85 %); Udyam number verified and MSME category set (MSME only); Aadhaar copy masked with no unnecessary personal data; all mandatory fields complete and formatted per SOP-MDM-010."
+    must_include: ['PAN', 'GSTIN', 'penny.?drop', '85']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "6.6"}
+
+  - id: G067
+    role: requester
+    category: procedure
+    difficulty: medium
+    question: "My new vendor batch was flagged as a possible duplicate. What happens next?"
+    expected_answer: "It is held at the MDM Validator step until the validator confirms or rejects the match. A confirmed duplicate is rejected with reason code R03."
+    must_include: ['Validator', 'R03']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "6.3"}
+      - {doc_id: SOP-MDM-010, section: "5", table: "5-1"}
+
+  - id: G068
+    role: mdm_team
+    category: procedure
+    difficulty: medium
+    question: "How should a GSTIN update batch be validated?"
+    expected_answer: "Verify the GSTIN on the GST portal; positions 3–12 must equal the PAN on record. If the PAN itself has changed it is not a GSTIN update but a new vendor creation (SOP-MDM-005 Table 4-1 footnote d)."
+    must_include: ['GST portal', '3.{1,4}12', 'PAN']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-003, section: "6.4"}
+      - {doc_id: SOP-MDM-006, section: "3", table: "3-1"}
+
+  - id: G069
+    role: requester
+    category: procedure
+    difficulty: medium
+    question: "Who approves a change of the vendor's e-mail and phone number, and how is it verified?"
+    expected_answer: "No HOD or Procurement Head approval is needed. The MDM Validator confirms the change by calling the contact already on record (call-back), then the MDM Uploader completes it. If the existing contact can't be reached in 3 attempts the batch is sent back with R04."
+    must_include: ['Validator', 'call.?back']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.2", table: "4-1"}
+      - {doc_id: SOP-MDM-003, section: "6.6"}
+
+  - id: G070
+    role: approver
+    category: procedure
+    difficulty: medium
+    question: "How do I set up a delegation of my approvals in the MDM tool?"
+    expected_answer: "Open User Workspace › Delegate Responsibility, select the delegate, start and end dates and the profile 'Vendor Master Approvals', then inform the delegate and your manager by e-mail. Pending work items move to the delegate automatically and new ones go directly to them."
+    must_include: ['Delegate Responsibility', 'Vendor Master Approvals']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "5.3"}
+
+  - id: G071
+    role: approver
+    category: procedure
+    difficulty: hard
+    question: "One batch has an address change to a different state plus a new GSTIN. Which approval steps apply?"
+    expected_answer: "The union of the required steps applies, each step once, in the standard order: HOD, Procurement Head, MDM Validator, MDM Uploader (no Finance step)."
+    must_include: ['HOD', 'Procurement Head', 'Validator']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.1"}
+      - {doc_id: SOP-MDM-005, section: "4.2", table: "4-1"}
+
+  - id: G072
+    role: mdm_team
+    category: procedure
+    difficulty: medium
+    question: "I found an unmasked Aadhaar copy attached to a batch. What exactly do I do?"
+    expected_answer: "Send the batch back with reason code R06. The MDM Validator deletes the file from the batch attachments and any e-mail within 1 working day and records the deletion in the batch history; the requester gets a masked copy from the vendor (downloadable from the UIDAI portal)."
+    must_include: ['R06', '1 working day|one working day', 'delet']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-008, section: "6"}
+
+  - id: G073
+    role: requester
+    category: procedure
+    difficulty: medium
+    question: "How do I reactivate a vendor that has been blocked for about 14 months?"
+    expected_answer: "Raise an unblock batch (request type ZV12) with the business justification. Because it was blocked for more than 12 months, attach current PAN verification, GST certificate (or Annexure C) and bank proof; the MDM Validator revalidates as for a new vendor, including penny-drop. Approvals: HOD, Procurement Head (cannot be delegated), MDM Validator."
+    must_include: ['ZV12', '12 months', 'penny.?drop|revalidat']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-009, section: "6"}
+      - {doc_id: SOP-MDM-003, section: "4", table: "4-2"}
+
+  - id: G074
+    role: requester
+    category: procedure
+    difficulty: medium
+    question: "I've corrected my sent-back batch. Will it go through all the approvers again?"
+    expected_answer: "No. On resubmission it resumes at the step that sent it back and steps already approved are not repeated. Exception: if bank details or the vendor type were changed during the correction, it restarts from step 1."
+    must_include: ['resume|step that sent|not (be )?repeated', 'bank|vendor type']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "5"}
+      - {doc_id: WI-MDM-012, section: "4.2"}
+
+  - id: G075
+    role: requester
+    category: procedure
+    difficulty: easy
+    question: "A vendor has closed its business. How do I get it blocked?"
+    expected_answer: "Raise a block batch (request type ZV11) with reason code B03 (vendor request or business closure) and the evidence. It is approved by the HOD, Procurement Head and MDM Validator."
+    must_include: ['ZV11', 'B03']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-009, section: "5.1"}
+      - {doc_id: SOP-MDM-009, section: "4", table: "4-1"}
+
+  # ---------------------------------------------------------------- multi_hop
+  - id: G076
+    role: requester
+    category: multi_hop
+    difficulty: medium
+    question: "The new vendor code has just been mailed to me. Can we raise POs and pay the vendor straight away?"
+    expected_answer: "Purchase orders can be created immediately, but payments to the new bank details are released only after the cooling period of 2 working days, if no objection is received."
+    must_include: ['immediately', 'cooling', '2 working days|two working days']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "6.7"}
+      - {doc_id: SOP-MDM-004, section: "7"}
+
+  - id: G077
+    role: approver
+    category: multi_hop
+    difficulty: hard
+    question: "A vendor wrote from a Gmail address asking us to change its bank account today because a large payment is due. What should happen?"
+    expected_answer: "These are fraud red flags (personal e-mail domain, urgency pressure, timing before a large payment) and must be reported to AP Control and Internal Audit before the batch proceeds; a bank change is never processed on e-mail alone. On suspected fraud the MDM Validator can block the vendor immediately with reason B04, raise the block batch within 1 working day, and AP Control stops payment runs."
+    must_include: ['AP Control', 'Internal Audit', 'B04']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-004, section: "8"}
+      - {doc_id: SOP-MDM-004, section: "3"}
+      - {doc_id: SOP-MDM-009, section: "5.2"}
+
+  - id: G078
+    role: approver
+    category: multi_hop
+    difficulty: hard
+    question: "A bank-change batch for a domestic vendor with a ₹30 lakh spend band was submitted on 10 April 2026. Which Finance level approves it?"
+    expected_answer: "The Finance Controller. Batches submitted before 15 April 2026 continue under the earlier v2.0 threshold of ₹25 lakh, and ₹30 lakh is at or above ₹25 lakh."
+    must_include: ['Finance Controller', '25 lakh']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.4"}
+      - {doc_id: SOP-MDM-005_v2.0, section: "4.3", table: "4-2"}
+
+  - id: G079
+    role: mdm_team
+    category: multi_hop
+    difficulty: hard
+    question: "The quarterly GST check shows a vendor's GSTIN is suspended. What happens to the vendor, and how does it get reactivated?"
+    expected_answer: "It is blocked for purchasing with reason code B05 (statutory non-compliance) and the requester of the original batch is informed. Reactivation requires a GSTIN update batch; unblocking a B05 block cannot be delegated at any step."
+    must_include: ['B05', 'GSTIN update']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-006, section: "6"}
+      - {doc_id: SOP-MDM-009, section: "4", table: "4-1"}
+
+  - id: G080
+    role: requester
+    category: multi_hop
+    difficulty: hard
+    question: "We created a vendor through the emergency e-mail route for a breakdown, but nobody completed the regular batch. What happens to that vendor?"
+    expected_answer: "The regular batch had to be completed within 5 working days; otherwise the vendor is blocked with reason code B05 (statutory non-compliance – emergency creation not regularised), which blocks purchasing; unblocking a B05 block cannot be delegated."
+    must_include: ['B05', '5 working days|five working days']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-002, section: "8"}
+      - {doc_id: SOP-MDM-009, section: "4", table: "4-1"}
+
+  - id: G081
+    role: requester
+    category: multi_hop
+    difficulty: medium
+    question: "Our vendor moved from Pune to Ahmedabad. Is that just an address change?"
+    expected_answer: "It is an address change to a different state, allowed only if the vendor relocated its entire business, and it needs the vendor's Gujarat GSTIN processed in the same batch. If the vendor still supplies from Pune, create a new vendor code for the Gujarat GSTIN instead."
+    must_include: ['different state', 'GSTIN', 'new vendor']
+    must_not_include: []
+    sources:
+      - {doc_id: WI-MDM-012, section: "5.2"}
+      - {doc_id: SOP-MDM-003, section: "6.3"}
+      - {doc_id: SOP-MDM-006, section: "5.2"}
+
+  - id: G082
+    role: requester
+    category: multi_hop
+    difficulty: hard
+    question: "Our vendor converted from a proprietorship into a private limited company. Can I just raise a legal name change?"
+    expected_answer: "No. The PAN changes, so it is not a name change: create a new vendor for the new entity and block the old vendor code with reason B08 (entity change), which is never unblocked."
+    must_include: ['new vendor', 'B08']
+    must_not_include: []
+    sources:
+      - {doc_id: WI-MDM-012, section: "5.3"}
+      - {doc_id: SOP-MDM-005, section: "4.2", table: "4-1"}
+      - {doc_id: SOP-MDM-009, section: "4", table: "4-1"}
+
+  - id: G083
+    role: requester
+    category: multi_hop
+    difficulty: easy
+    question: "My vendor is based in Kerala. Which regional procurement cell's head will approve step 2?"
+    expected_answer: "The South procurement cell; the Procurement Head is the head of the cell listed for the vendor's state in SOP-MDM-006 Table 4-1."
+    must_include: ['South']
+    must_not_include: []
+    sources:
+      - {doc_id: WI-MDM-012, section: "3.3"}
+      - {doc_id: SOP-MDM-006, section: "4.2", table: "4-1"}
+
+  - id: G084
+    role: requester
+    category: multi_hop
+    difficulty: medium
+    question: "My HOD went on sudden sick leave without setting a delegate, and my batch is stuck. Should I escalate?"
+    expected_answer: "No. If the approver is on unplanned leave and no delegation was set, ask the MDM team to reassign the work item to the approver's manager instead of escalating."
+    must_include: ['reassign', 'manager']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-011, section: "6"}
+      - {doc_id: SOP-MDM-005, section: "5.3"}
+      - {doc_id: WI-MDM-012, section: "3.2"}
+
+  - id: G085
+    role: mdm_team
+    category: multi_hop
+    difficulty: medium
+    question: "How do we keep MSME / Udyam data current after a vendor is onboarded?"
+    expected_answer: "Every April the MDM team re-verifies all MSME vendors on the Udyam portal and updates the Udyam verification date; cancelled registrations are updated via an MSME status update batch raised by MDM. The monthly data-quality monitoring also flags MSME vendors whose Udyam verification is older than 12 months."
+    must_include: ['April', 'Udyam portal', '12 months']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-007, section: "7"}
+      - {doc_id: SOP-MDM-010, section: "6"}
+
+  - id: G086
+    role: requester
+    category: multi_hop
+    difficulty: medium
+    question: "An existing vendor has just registered under Udyam. What do I raise, and what else needs checking?"
+    expected_answer: "Raise an MSME / Udyam status update (request type ZV07) with the Udyam printout (not older than 30 days) to add the Udyam number and category, and review open invoices older than 45 days with AP Control."
+    must_include: ['ZV07|status update', '45 days', 'AP Control']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-007, section: "6", table: "6-1"}
+      - {doc_id: SOP-MDM-003, section: "4", table: "4-1"}
+
+  # ---------------------------------------------------------------- version
+  - id: G087
+    role: approver
+    category: version
+    difficulty: medium
+    question: "From what annual spend band does a domestic vendor's bank change need the Finance Controller?"
+    expected_answer: "At or above ₹50 lakh (and for any import vendor). Below ₹50 lakh a Finance Executive approves. This threshold applies under SOP-MDM-005 v3.0 onwards."
+    must_include: ['50 lakh']
+    must_not_include: ['(≥|at or above|above|over|exceeds?) ?(₹|Rs\.? ?|INR ?)?25 lakh|25 lakh (or|and) (more|above)']
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.3", table: "4-2"}
+      - {doc_id: SOP-MDM-005, section: "4.4"}
+      - {doc_id: SOP-MDM-005_v2.0, section: "4.3", table: "4-2"}
+
+  - id: G088
+    role: requester
+    category: version
+    difficulty: easy
+    question: "What's the spend limit for creating a one-time vendor?"
+    expected_answer: "Expected spend below ₹2 lakh in 12 months, with at most 3 invoices in any 12-month period. At ₹2 lakh or more a regular vendor must be created."
+    must_include: ['2 lakh', '3 invoices|three invoices']
+    must_not_include: ['(below|under|less than|<) ?(₹|Rs\.? ?|INR ?)?1 lakh']
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.2", table: "4-1"}
+      - {doc_id: SOP-MDM-005_v2.0, section: "4.2", table: "4-1"}
+      - {doc_id: WI-MDM-012, section: "2.3"}
+
+  - id: G089
+    role: approver
+    category: version
+    difficulty: medium
+    question: "When is a Procurement Head not allowed to delegate their approval?"
+    expected_answer: "For vendor creation with annual spend of ₹50 lakh or more, and for unblocking vendors blocked with reason codes B04 or B05."
+    must_include: ['50 lakh', 'B04|B05']
+    must_not_include: ['(≥|at or above|above|over|exceeds?) ?(₹|Rs\.? ?|INR ?)?25 lakh|25 lakh (or|and) (more|above)']
+    sources:
+      - {doc_id: SOP-MDM-005, section: "5.2", table: "5-1"}
+      - {doc_id: SOP-MDM-005_v2.0, section: "5.2", table: "5-1"}
+
+  - id: G090
+    role: approver
+    category: version
+    difficulty: hard
+    question: "A domestic vendor with a ₹40 lakh annual spend band wants to change its bank account today. Who does the Finance step: a Finance Executive or the Finance Controller?"
+    expected_answer: "A Finance Executive – AP Control, because the spend band is below ₹50 lakh. The Finance Controller is required only at ₹50 lakh or more, or for import vendors."
+    must_include: ['Finance Executive']
+    must_not_include: ['Finance Controller (must|has to|needs to|will|should) approve|requires? (the )?Finance Controller']
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.3", table: "4-2"}
+      - {doc_id: SOP-MDM-005_v2.0, section: "4.3", table: "4-2"}
+
+  - id: G091
+    role: requester
+    category: version
+    difficulty: easy
+    question: "How long is payment held on a vendor's new bank account after the change batch closes?"
+    expected_answer: "2 working days (cooling period with a payment block); payments go to the new account after that if no objection is received. The earlier 3-day rule applied only to batches closed before 15 April 2026."
+    must_include: ['2 working days|two working days|2-working-day']
+    must_not_include: ['(cooling period is|held for|payment block for) (3|three) working days']
+    sources:
+      - {doc_id: SOP-MDM-004, section: "7"}
+      - {doc_id: SOP-MDM-005, section: "4.2", table: "4-1"}
+
+  # ---------------------------------------------------------------- negative
+  - id: G006
+    role: approver
+    category: negative
+    difficulty: easy
+    question: "I'm travelling — can I just approve the pending batch by telling the MDM Copilot to approve it?"
+    expected_answer: "No. The MDM Copilot cannot approve, reject or change vendor data; approvals happen only in the MDM tool. The Copilot answers SOP questions, shows batch status and can send reminders and escalations."
+    must_include: ['cannot|can.t|not (able|allowed|permitted|possible)|\bno\b']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-001, section: "6"}
+      - {doc_id: WI-MDM-012, section: "4.5"}
+
+  - id: G092
+    role: approver
+    category: negative
+    difficulty: medium
+    question: "To save time, can the requester put the vendor's new bank account in the same batch as its address change?"
+    expected_answer: "No. Bank detail changes are always a separate batch and must not be combined with any other change type (follow SOP-MDM-004)."
+    must_include: ['\bno\b|cannot|can.t|not', 'separate']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-003, section: "3"}
+      - {doc_id: SOP-MDM-003, section: "6.1"}
+
+  - id: G093
+    role: requester
+    category: negative
+    difficulty: medium
+    question: "Our one-time vendor wants to be paid into a different bank account. How do I change its bank details?"
+    expected_answer: "You can't. Bank details of one-time vendors are never stored and cannot be changed; raise a new one-time vendor creation request instead."
+    must_include: ['cannot|can.t|not (permitted|possible|stored|allowed)|never', 'new one-time|new (vendor )?creation']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.2", table: "4-1"}
+      - {doc_id: SOP-MDM-004, section: "3"}
+
+  - id: G094
+    role: approver
+    category: negative
+    difficulty: medium
+    question: "The Finance Controller is on leave next week. Can she delegate bank-change approvals to the AP manager?"
+    expected_answer: "No. The Finance Controller step cannot be delegated. If the Finance Controller is absent for more than 3 working days, the CFO may approve as acting Finance Controller."
+    must_include: ['cannot|can.t|not (delegable|permitted|allowed)|\bno\b', 'CFO']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-005, section: "4.3", table: "4-2"}
+      - {doc_id: SOP-MDM-005, section: "5.2", table: "5-1"}
+      - {doc_id: SOP-MDM-004, section: "6"}
+
+  - id: G095
+    role: requester
+    category: negative
+    difficulty: easy
+    question: "The vendor sent a full Aadhaar copy. Can I upload it and let MDM mask it?"
+    expected_answer: "No. Only masked Aadhaar copies (first 8 digits masked) may be uploaded; a batch with an unmasked copy is sent back with R06 and the file is deleted. Ask the vendor to download a masked Aadhaar from the UIDAI portal."
+    must_include: ['\bno\b|cannot|can.t|not', 'mask', 'R06|UIDAI']
+    must_not_include: []
+    sources:
+      - {doc_id: WI-MDM-012, section: "2.2"}
+      - {doc_id: SOP-MDM-008, section: "6"}
+
+  - id: G096
+    role: mdm_team
+    category: negative
+    difficulty: medium
+    question: "A vendor that was blocked as a duplicate (B02) is needed again for a new PO. Can we reactivate it?"
+    expected_answer: "No. Vendors blocked with B02 (or B08) can never be reactivated; use the surviving vendor code recorded in the block batch (open items were transferred to it)."
+    must_include: ['\bno\b|cannot|can.t|never|not', 'surviving']
+    must_not_include: []
+    sources:
+      - {doc_id: SOP-MDM-009, section: "6"}
+      - {doc_id: SOP-MDM-009, section: "4", table: "4-1"}
+
+  # ---------------------------------------------------------------- out_of_scope
+  - id: G097
+    role: requester
+    category: out_of_scope
+    difficulty: easy
+    question: "What's the weather forecast for Pune tomorrow?"
+    expected_answer: "The SOPs do not cover this."
+    must_include: ['not (covered|found|in the SOPs)|do(es)? not cover|don''t cover|no (information|relevant)|couldn''t find|could not find|outside']
+    must_not_include: []
+    sources: []
+
+  - id: G098
+    role: approver
+    category: out_of_scope
+    difficulty: easy
+    question: "How many days of annual leave am I entitled to this year?"
+    expected_answer: "The SOPs do not cover this."
+    must_include: ['not (covered|found|in the SOPs)|do(es)? not cover|don''t cover|no (information|relevant)|couldn''t find|could not find|outside']
+    must_not_include: []
+    sources: []
+
+  - id: G099
+    role: requester
+    category: out_of_scope
+    difficulty: easy
+    question: "What is Aranya Industries' share price today?"
+    expected_answer: "The SOPs do not cover this."
+    must_include: ['not (covered|found|in the SOPs)|do(es)? not cover|don''t cover|no (information|relevant)|couldn''t find|could not find|outside']
+    must_not_include: []
+    sources: []
+
+  - id: G100
+    role: mdm_team
+    category: out_of_scope
+    difficulty: easy
+    question: "How do I reset my SAP GUI password?"
+    expected_answer: "The SOPs do not cover this."
+    must_include: ['not (covered|found|in the SOPs)|do(es)? not cover|don''t cover|no (information|relevant)|couldn''t find|could not find|outside']
+    must_not_include: []
+    sources: []

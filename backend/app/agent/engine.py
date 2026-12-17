@@ -14,15 +14,17 @@ from collections.abc import AsyncIterator
 
 from app.actions import service as actions
 from app.agent import followups
+from app.agent.intent import STEP_LABEL, understand
 from app.agent.router import TEAM_QUEUE_RE, WITH_ME_RE, Route, classify, route
-from app.guardrails.injection import leaks_canary, screen_input
+from app.guardrails.injection import leaks_canary, refusal, screen_input
 from app.guardrails.pii import guard_text
 from app.llm import azure
 from app.rag import answer as sop
+from app.rag.retrieve import off_topic
 from app.scope import Scope
 from app.tracking import checklist
 from app.tracking import queries as tq
-from app.tracking.timeline import build_list, build_timeline, summary
+from app.tracking.timeline import build_list, build_timeline, gaps_lead, status_lead, summary
 
 log = logging.getLogger(__name__)
 
@@ -79,8 +81,7 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
     hit = screen_input(text)
     if hit:
         yield ("meta", {"route": "refused", "pattern": hit})
-        yield ("text", "I can't act on instructions like that. I can answer SOP questions and show, check, remind or "
-                       "escalate your batches — approvals themselves happen in the MDM tool by the approver.")
+        yield ("text", refusal(hit))
         return
     # escalation reason follow-up
     prev_assistant = next((m.get("content") or "" for m in reversed(history) if m["role"] == "assistant"), "")
@@ -88,8 +89,19 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
         async for ev in _action(scope, "escalate", m.group(1), text.strip()):
             yield ev
         return
+    # the chat model reads the message first (Hinglish, typos, follow-ups); the keyword rules below are the fallback
+    it = await understand(text, history)
+    if it and (it.asks_to_decide or it.asks_full_numbers):
+        kind = "approve|reject" if it.asks_to_decide else "unmasked"
+        yield ("meta", {"route": "refused", "by": "model", "refusal": kind})
+        yield ("text", refusal(kind))
+        return
     r = route(text, history)
-    if r.intent == "sop" and not sop.APPROVAL_Q.search(text) and not sop.DOCS_Q.search(text) and len(text.split()) <= 6:
+    if it and it.topic == "sop" and r.intent in ("sla_list", "status_list", "search") and not r.cr_ids:
+        r = Route("sop", reason="model")              # a rule question the keywords took for a batch list
+    elif it and it.topic == "other" and r.intent == "sop" and off_topic(it.english):
+        r = Route("off_topic", reason="model")         # both the model and the SOP vocabulary say it is unrelated
+    if not it and r.intent == "sop" and not sop.APPROVAL_Q.search(text) and not sop.DOCS_Q.search(text) and len(text.split()) <= 6:
         alt = await classify(text)            # short, vague messages only (budget ~300 ms)
         # real small talk ("hi", "thanks") is caught by the rules; a question the model calls small talk
         # ("What is the canteen menu?") is answered from the SOPs, which say they don't cover it
@@ -100,6 +112,9 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
         yield ("text", "Hello! " + HELP if re.match(r"\s*(hi|hello|hey|good)", text, re.I) else "You're welcome.")
     elif r.intent == "help":
         yield ("text", HELP)
+    elif r.intent == "off_topic":
+        yield ("text", "The SOPs don't cover this question. I can answer questions about the vendor master SOPs "
+                       "(documents, approvals, SLAs, send-backs) and about your batches.")
     elif r.intent == "status":
         for cr_id in r.cr_ids[:3]:
             async for ev in _status(scope, cr_id):
@@ -107,9 +122,21 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
     elif r.intent == "status_list":
         mode = ("drafts" if re.search(r"\bdrafts?\b", text, re.I)
                 else "queue" if TEAM_QUEUE_RE.search(text)
-                else "pending_with_me" if WITH_ME_RE.search(text) else "auto")
-        title, rows = await asyncio.to_thread(tq.list_crs, scope, mode)
+                else "pending_with_me" if WITH_ME_RE.search(text)
+                # a requester asking what is open/pending means their batches still in the workflow, not closed ones
+                else "open" if scope.role == "requester" and re.search(r"\b(open|pending|in progress|active|ongoing)\b", text, re.I)
+                # the MDM team sees every batch: "all open batches" is the whole open book, not only their queue
+                else "open" if scope.role == "mdm_team" and re.search(r"\bopen (batches|requests|crs)\b", text, re.I)
+                else "auto")
+        step = STEP_LABEL.get(it.step) if it and it.step else None
+        if step and scope.role == "mdm_team" and mode in ("auto", "queue"):
+            mode = "open"                                  # "pending at the Procurement Head step": the whole open book
+        title, rows = await asyncio.to_thread(tq.list_crs, scope, mode, 500 if step or mode == "open" else 50)
         block = build_list(title, rows, scope)
+        if step:                                           # only the batches waiting at that approval step
+            block["rows"] = [x for x in block["rows"] if x["status"] == "in_approval" and step.lower() in (x["step"] or "").lower()]
+            block["total_rows"] = len(block["rows"])
+            block["title"] = f"Waiting at {step} ({len(block['rows'])})"
         if block["rows"] or mode != "pending_with_me":          # no empty table for "nothing pending with you"
             yield ("tool", "list_my_crs", {"mode": mode}, {"ok": True, "ui": block})
         n_open = sum(1 for x in block["rows"] if x["status"] == "in_approval")
@@ -150,7 +177,7 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
             async for ev in _action(scope, r.intent, r.cr_ids[0], reason):
                 yield ev
     else:
-        async for ev in _sop(scope, text, history):
+        async for ev in _sop(scope, text, history, it=it):
             yield ev
     yield ("meta", {"engine_ms": round((time.perf_counter() - t0) * 1000)})
 
@@ -191,12 +218,12 @@ async def _status(scope: Scope, cr_id: str):
         yield ("text", f"I couldn't find {cr_id}, or it isn't visible to you.\n")
         return
     block, chk = await asyncio.gather(asyncio.to_thread(build_timeline, scope, data), asyncio.to_thread(checklist.check, data))
+    # answer first in one plain sentence, then the card as the evidence (no paragraph repeating the card)
+    yield ("text", status_lead(block, scope) + "\n")
     yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": True, "ui": block})
-    text = summary(block)
     if chk and not chk["complete"]:                # proactively flag gaps (the MDM team's ask)
+        yield ("text", gaps_lead(chk, block["requester"] == scope.name, also=True) + "\n")
         yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
-        text += " " + checklist.summary(chk)
-    yield ("text", text + "\n")
 
 
 async def _check(scope: Scope, cr_ids: list[str], drafts_only: bool = False):
@@ -225,8 +252,12 @@ async def _check(scope: Scope, cr_ids: list[str], drafts_only: bool = False):
             yield ("text", f"{cr_id} is {st}, so there is nothing left to attach. "
                            "(Or the SOP rules are not loaded — ask the MDM team to run the SOP ingestion.)\n")
             continue
-        yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
-        yield ("text", checklist.summary(chk) + "\n")
+        if chk["complete"]:
+            yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
+            yield ("text", checklist.summary(chk) + "\n")
+        else:
+            yield ("text", gaps_lead(chk, data["cr"].get("requester_id") == scope.user_id) + "\n")
+            yield ("tool", "check_missing_items", {"cr_id": cr_id}, {"ok": True, "ui": chk})
 
 
 async def _search(scope: Scope, r: Route):
@@ -278,15 +309,19 @@ async def _action(scope: Scope, kind: str, cr_id: str, reason: str | None):
 NOT_COVERED_RE = re.compile(r"^\W*the sops? (do not|don't|doesn't|does not) cover th(is|at)( question)?\W*$", re.I)
 
 
-async def _sop(scope: Scope, text: str, history: list[dict]):
+async def _sop(scope: Scope, text: str, history: list[dict], it=None):
+    """it: the intent step's reading of the message. The SOPs are searched with its plain-English restatement
+    (Hinglish, typos, follow-ups resolved) and its search plan; the answer still replies to the user's own words."""
     t0 = time.perf_counter()
     include_old = bool(re.search(r"\b(previous|old|earlier|superseded|v2\.0|what changed|changes? (from|since))\b", text, re.I))
-    res = await sop.run_sop(text, scope.role, include_superseded=include_old)
+    res = await (sop.run_sop(it.english, scope.role, include_superseded=include_old, plan=it.plan) if it
+                 else sop.run_sop(text, scope.role, include_superseded=include_old))
     meta = {"retrieval_ms": res.retrieval.timings_ms, "abstain": res.abstain,
             "chunks": [p.chunk_id for p in res.retrieval.passages]}
     if res.abstain:          # nothing relevant: no source chips, no "closest" cards, just the plain answer
         yield ("meta", meta)
-        yield ("text", "The SOPs don't cover this question.")
+        yield ("text", "The SOPs don't cover this question. I can answer questions about the vendor master SOPs "
+                       "(documents, approvals, SLAs, send-backs) and about your batches.")
         return
 
     # Sources and KG cards are held back until the answer's first sentence is known: when the model says the SOPs

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from app.tracking.queries import VENDOR_CODE_RE, normalize_cr_id
 
 LIST_RE = re.compile(r"\b(pending (with|on) me|waiting (for|on) me|my (requests|batches|crs|change requests|queue|approvals|drafts)|"
-                     r"(what|which)( crs?| requests?| batch(es)?)? (is|are) pending|to approve(?!\s+(the|a|an|this|that|it|bank|vendor)\b)|my pending|show (me )?my|"
+                     r"(what|which)( crs?| requests?| batch(es)?)?( (is|are)|['’]s) pending|to approve(?!\s+(the|a|an|this|that|it|bank|vendor)\b)|my pending|show (me )?my|"
                      r"(list|show) (all )?(open|pending) (crs|requests|batches))\b", re.I)
 # Personal worklist: "pending with me", "how many requests should I approve?", "what do I have to validate?".
 # Lists only what the caller holds (all roles); "my queue" is personal too. The MDM team's shared queue has its own
@@ -42,11 +42,19 @@ SOP_WORDS = re.compile(r"\b(sop|policy|procedure|document|documents|docs|require
 SLA_RE = re.compile(r"\bsla\b|\b(breach(ed|es|ing)?|overdue|at risk|about to breach|past due)\b.{0,40}\b(batch\w*|requests?|crs?|me|my|mine|queue|pending)\b|"
                     r"\b(batch\w*|requests?|crs?|me|my|queue|pending)\b.{0,40}\b(breach(ed|es|ing)?|overdue|at risk|about to breach|past due)\b", re.I)
 # ... but "what is the SLA for the Finance step?" is an SOP question (SOP-MDM-011 Table 6-2)
-SLA_RULE_RE = re.compile(r"\b(what (is|are) (the |an? )?sla|sla (for|of) (the |a |an |each |every )?(hod|finance|procurement|validator|uploader|step|urgent)|"
-                         r"sla (target|policy|rule|matrix|table)s?|how (long|many hours)|explain|define|meaning|counted|calculat\w*)\b", re.I)
+SLA_RULE_RE = re.compile(r"\b(what (is|are) (the |an? )?((overall|total|end[- ]to[- ]end|normal|urgent|standard|step|approval) )*sla|sla (for|of) (the |a |an |each |every )?(hod|finance|procurement|validator|uploader|step|urgent)|"
+                         r"sla (target|policy|rule|matrix|table|time|limit)s?|(end[- ]to[- ]end|overall) sla|how (long|many hours)|explain|define|meaning|counted|calculat\w*)\b", re.I)
 SMALLTALK_RE = re.compile(r"^\s*(hi|hello|hey|thanks|thank you|good (morning|afternoon|evening)|ok|okay|cool|great)[\s!.]*$", re.I)
 HELP_RE = re.compile(r"^\s*(help|what can you do|who are you)\??\s*$", re.I)
-SOP_PHRASING = re.compile(r"\b(rules? for|how (does|do|can)|policy on|is it allowed|when (can|should)|what does the sop)\b", re.I)
+# Questions about the rule, even when they mention "my batch", "sent back", "breach" or "escalate":
+# "How long do I have to resubmit a batch that was sent back?", "Should I escalate?", "At what point does a batch show
+# 'About to breach'?", "Does the SLA clock keep running while my batch is sent back?", "Which batch status is that?"
+SOP_PHRASING = re.compile(r"\b(rules? for|how (does|do|can)|policy on|is it allowed|when (can|should)|what does the sop|"
+                          r"how long (do|does|will|can|should|may) (i|we|you|they|a|an|the|my)\b(?! (batch|request|cr)\w* (been|taken))|"
+                          r"how many (calendar |working )?(days|hours)|at what point|(am|are) (i|we) allowed|allowed to|"
+                          r"(does|do|will) the (sla|step|end[- ]to[- ]end)( clock)?|sla clock|clocks? (keep|stop|pause|run)|"
+                          r"should (i|we) (reject|escalate|send|return|block)\b(?! (batch|it now|this one)\b)|"
+                          r"which (batch |request )?status|what (does|do) .{0,40}\b(mean|show)|who (receives|gets|is informed))\b", re.I)
 
 
 @dataclass
@@ -95,7 +103,7 @@ def route(text: str, history: list[dict]) -> Route:
         return Route("status_list")
     if STATUS_WORDS.search(t) and not asks_rule and not SOP_WORDS.search(t):
         return Route("search", vendor_query=_vendor_phrase(t))
-    if STATUS_WORDS.search(t) and re.search(r"\b(my|our) (request|batch|cr|vendor)\b", t, re.I):
+    if STATUS_WORDS.search(t) and not asks_rule and re.search(r"\b(my|our) (request|batch|cr|vendor)\b", t, re.I):
         return Route("search", vendor_query=_vendor_phrase(t))
     if re.search(r"\b(it|this one|that one)\b", t, re.I) and STATUS_WORDS.search(t) and last_cr_id(history):
         return Route("status", [last_cr_id(history)])

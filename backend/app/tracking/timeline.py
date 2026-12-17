@@ -2,6 +2,9 @@
 Steps use the MDM tool slot names: Creator -> Approver (HOD) -> Approver1 -> Approver2 -> Validator -> Uploader."""
 from __future__ import annotations
 
+import re
+from datetime import datetime
+
 from app import clock
 from app.tracking import sla
 from app.actions.service import check
@@ -113,6 +116,65 @@ def summary(block: dict) -> str:
     return f"{block['cr_id']}: {block['status_label']}." + sla_sentence(block)
 
 
+def _role_name(label: str) -> str:
+    """'Approver1 (Procurement Head)' -> 'Procurement Head'; 'Validator (MDM)' -> 'MDM Validator'."""
+    m = re.match(r"^(\w+)\s*\((.+)\)$", label or "")
+    if not m:
+        return label or "the current step"
+    return f"MDM {m.group(1)}" if m.group(2) == "MDM" else m.group(2)
+
+
+def _day(iso: str | None) -> str:
+    try:
+        return datetime.fromisoformat(iso).strftime("%d %b").lstrip("0") if iso else ""
+    except ValueError:
+        return (iso or "")[:10]
+
+
+def status_lead(block: dict, scope) -> str:
+    """The answer to "where is batch X?" in one or two plain sentences, said before the card. No LLM."""
+    cid, st, k = f"**{block['cr_id']}**", block["status"], block.get("sla") or {}
+    mine = block.get("requester") == scope.name
+    if st == "in_approval":
+        cur = next((x for x in block["steps"] if x["state"] == "current"), None)
+        who = (cur or {}).get("who")
+        holder = "**you**" if who and who == scope.name else f"**{who}**" if who else "the approver"
+        s = f"{cid} is waiting on {holder} ({_role_name((cur or {}).get('label', ''))})"
+        d = block.get("since_working_days")
+        if d is not None:
+            s += f", {d} working day{'s' if d != 1 else ''} so far"
+        step = (k.get("step") or {}).get("status")
+        s += {"breached": ", which is **past its SLA**.", "at_risk": ", close to its SLA."}.get(step, ", within its SLA.")
+        rem = [e for e in block.get("events", []) if e["kind"] == "reminder"]
+        if rem:
+            by = "You" if rem[-1].get("by") == scope.name else rem[-1].get("by")
+            s += f" {by} last sent a reminder on {_day(rem[-1].get('at'))}."
+        return s
+    if st in ("sent_back", "rejected") and block.get("sent_back"):
+        sb = block["sent_back"]
+        why = f" ({sb['reason_code']})" if sb.get("reason_code") else ""
+        if st == "rejected":
+            return f"{cid} was **rejected** by {sb['by']}{why}: *{sb['comment']}*"
+        s = f"{cid} was **sent back{' to you' if mine else ''}** by {sb['by']}{why}: *{sb['comment']}*"
+        return s + (" Fix it and resubmit; the SLA clock is paused until you do." if mine
+                    else " It is with the requester for rework, so the SLA clock is paused.")
+    if st == "closed":
+        ov = (k.get("overall") or {}).get("status")
+        return f"{cid} is **closed**" + (" and finished within its SLA." if ov == "met" else ", but it missed its SLA." if ov else ".")
+    if st == "draft":
+        return f"{cid} is still a **draft**; it has not been submitted yet."
+    return summary(block)
+
+
+def gaps_lead(chk: dict, mine: bool, also: bool = False) -> str:
+    """One sentence before the missing-items card."""
+    n = len(chk.get("missing_docs") or []) + len(chk.get("problem_docs") or []) + len(chk.get("missing_fields") or [])
+    what = f"**{n} thing{'s' if n != 1 else ''} to fix**" if n else "**a few things to confirm**"
+    if also:
+        return f"{'You also have' if mine else 'It also has'} {what} against the SOP checklist:"
+    return f"**{chk['cr_id']}** has {what} before it can move on:"
+
+
 SLA_WORD = {"on_track": "on track", "at_risk": "about to breach", "breached": "breached"}
 
 
@@ -142,7 +204,7 @@ def _row_sla(r: dict, now) -> dict | None:
         return None
     main = k["step"] or k["overall"]
     return {"status": k["status"], "label": k["label"], "text": main["text"] if r["status"] != "closed" else k["overall"]["text"],
-            "urgent": k["urgent"]}
+            "urgent": k["urgent"], "pct": main.get("pct")}
 
 
 def build_list(title: str, rows: list[dict], scope: Scope) -> dict:

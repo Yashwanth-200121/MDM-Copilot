@@ -60,6 +60,9 @@ class Settings(BaseSettings):
     scope_max_age_s: int = 300
     # Shared password of every seeded demo user (data/mock/users.json); self-registered users choose their own.
     demo_password: SecretStr = SecretStr("Aranya@2026")
+    # Roles a person may pick when they sign up themselves. Approver and MDM team see or receive other people's
+    # batches, so they are granted (added to mdg_user by the MDM team), never self-chosen. Comma-separated.
+    signup_roles: str = "requester"
     reminder_cooldown_h: int = 24
     escalate_after_days: int = 5
     action_ttl_s: int = 600

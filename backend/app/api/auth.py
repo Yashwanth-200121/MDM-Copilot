@@ -69,5 +69,5 @@ async def meta():
     """What the sign-in / sign-up screens need: the demo personas (one click signs in with the shared demo password,
     which is a published demo value, not a secret), roles and departments."""
     return {"demo_accounts": await asyncio.to_thread(auth.demo_accounts),
-            "demo_password": get_settings().demo_password.get_secret_value(), "roles": list(auth.ROLES),
+            "demo_password": get_settings().demo_password.get_secret_value(), "roles": auth.signup_roles(),
             "departments": list(auth.DEPARTMENTS), "min_password": auth.MIN_PASSWORD}
