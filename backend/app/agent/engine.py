@@ -21,6 +21,7 @@ from app.llm import azure
 from app.rag import answer as sop
 from app.scope import Scope
 from app.tracking import batch_intent as bi
+from app.tracking import catalog
 from app.tracking import batch_qa as bq
 from app.tracking import checklist
 from app.tracking import queries as tq
@@ -285,9 +286,65 @@ async def _batch(scope: Scope, cr_id: str, text: str):
     elif kind == "action":
         async for ev in _review(scope, data, tl, text):
             yield ev
+    elif kind == "edit":
+        yield ("tool", "get_cr_status", {"cr_id": cr_id}, {"ok": True, "ui": tl})
+        yield ("text", edit_answer(scope, data, tl, q.targets, text) + "\n")
     else:
         async for ev in _ask_batch(scope, data, tl, text):
             yield ev
+
+
+def edit_answer(scope: Scope, data: dict, tl: dict, targets: list[str], text: str) -> str:
+    """"Change the bank account in 3872": the chat can't edit a batch, and neither can anyone while it is in approval.
+    Say how it can be changed from where it is now (SOP-MDM-003 §5, SOP-MDM-011 §4, §5 and §7), naming who acts."""
+    cr, cr_id = data["cr"], data["cr"]["cr_id"]
+    cat = catalog.get()
+    what = "the " + bq.asked_label(targets) if targets else "its details"
+    groups = {t.split(":", 1)[1] if t.startswith("group:") else cat.fields[t].group for t in targets if
+              t.startswith("group:") or t in cat.fields}
+    bank = "Bank" in groups or bool(re.search(r"\bbank|ifsc|account (number|no)\b", text, re.I))
+    vtype = bool(re.search(r"\bvendor type\b", text, re.I))
+    me_req, me_hold = cr["requester_id"] == scope.user_id, cr.get("current_holder_id") == scope.user_id
+    requester = "you" if me_req else tl["requester"]
+    restart = (" Because the bank details change, approval restarts from step 1 once it is resubmitted (SOP-MDM-011 §5),"
+               " and the change needs a cancelled cheque of the new account or a bank confirmation letter (SOP-MDM-004)." if bank else
+               " Because the vendor type changes, approval restarts from step 1 once it is resubmitted (SOP-MDM-011 §5)."
+               if vtype else " On resubmission it resumes at the step that sent it back (SOP-MDM-011 §5).")
+    new_batch = ("raise a new bank details change batch (SOP-MDM-004)" if bank
+                 else "raise a new change request batch (SOP-MDM-003)")
+    st = cr["status"]
+    msg = f"I can't change a batch from the chat — changes are made in the MDM tool. "
+    if st == "draft":
+        return msg + (f"{cr_id} is still a draft, so {requester} can change {what} in the MDM tool (View Drafts) "
+                      f"before submitting it.")
+    if st == "sent_back":
+        return msg + (f"{cr_id} has been sent back to {requester} for rework, so {requester} can change {what} in the MDM "
+                      f"tool and resubmit it within 15 calendar days of the send-back; after that it is withdrawn "
+                      f"automatically (SOP-MDM-011 §5).{restart}")
+    if st in ("closed", "rejected", "withdrawn"):
+        how = {"closed": "is closed — the record is already updated in SAP", "rejected": "was rejected",
+               "withdrawn": "was withdrawn"}[st]
+        return msg + f"{cr_id} {how}, and a closed batch can't be reopened. To change {what} now, {new_batch}."
+    # submitted / in approval: no one can edit it in place; it has to come back to the requester first
+    step = cr.get("current_step_label") or "the current step"
+    holder = tl["status_label"].split(": ", 1)[-1] if st == "in_approval" else None
+    pending = next((s for s in data.get("steps") or [] if s.get("state") == "pending"), None)
+    past_validator = bool(pending and pending.get("step_role") in ("validator", "uploader"))
+    msg += f"{cr_id} is in approval, and a batch in approval can't be edited. "
+    if me_hold:
+        msg += (f"It's with you at {step}: to have {what} changed, send it back to {tl['requester']} in the MDM tool with a "
+                f"reason code — R04 if the data doesn't match the documents"
+                + (", R07 if the bank name or penny-drop check failed" if bank else "") + " (SOP-MDM-011 §4). ")
+    else:
+        msg += (f"To change {what}, the approver holding it{f' — {holder} at {step} —' if holder else ''} sends it back "
+                f"to {requester} with a reason code, and {requester} {'correct' if me_req else 'corrects'} it in the MDM tool and "
+                f"{'resubmit' if me_req else 'resubmits'} it within "
+                f"15 calendar days (SOP-MDM-011 §4–5). ")
+        if me_req and not past_validator:
+            msg += "You can also withdraw it and raise a new batch instead (SOP-MDM-011 §7). "
+        elif me_req:
+            msg += "It is past the MDM Validator step, so only the MDM team can withdraw it now (SOP-MDM-011 §7). "
+    return (msg + restart.strip()).strip()
 
 
 async def _review(scope: Scope, data: dict, tl: dict, text: str):

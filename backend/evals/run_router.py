@@ -21,7 +21,7 @@ from app.tracking import batch_intent as bi
 
 HERE = Path(__file__).parent
 PREV = [{"role": "user", "content": "Where is batch 3872?"},
-        {"role": "assistant", "content": "BATCH-2026-003872 is in progress with R. Iyer."}]
+        {"role": "assistant", "content": "BATCH-2026-003872 (Shree Ganesh Hydraulics Pvt Ltd) is in progress with R. Iyer."}]
 
 
 def judge(case: dict, r: router.Route) -> str | None:
