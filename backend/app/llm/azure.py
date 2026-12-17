@@ -59,33 +59,35 @@ def deployment(kind: str) -> str:
     return (s.chat_model_strong or s.chat_model) if kind == "strong" else s.chat_model
 
 
-def _kwargs(dep: str, max_tokens: int) -> dict:
+def _kwargs(dep: str, max_tokens: int, effort: str | None = None) -> dict:
     kw = {"model": dep, "max_completion_tokens": max_tokens}
     if dep not in _no_temperature:
         kw["temperature"] = 0
-    effort = get_settings().chat_reasoning_effort.strip()
+    effort = (effort or get_settings().chat_reasoning_effort).strip()
     if effort and dep not in _no_reasoning:
         kw["reasoning_effort"] = effort
     return kw
 
 
-async def _create(dep: str, max_tokens: int, **extra):
+async def _create(dep: str, max_tokens: int, effort: str | None = None, **extra):
     """chat.completions.create, dropping parameters the deployment rejects (remembered per deployment)."""
     from openai import BadRequestError
     for _ in range(3):
         try:
-            return await _client().chat.completions.create(**_kwargs(dep, max_tokens), **extra)
+            return await _client().chat.completions.create(**_kwargs(dep, max_tokens, effort), **extra)
         except BadRequestError as e:
             msg = str(e)
             # no "already known" check: two calls made at the same time can both be rejected, and the second must
             # retry without the parameter too (it is dropped from the next request either way)
             if "temperature" in msg:
                 _no_temperature.add(dep)
+            elif "reasoning_effort" in msg and effort:
+                effort = None             # this call's value is unsupported: use the configured one, remember nothing
             elif "reasoning_effort" in msg:
                 _no_reasoning.add(dep)
             else:
                 raise
-    return await _client().chat.completions.create(**_kwargs(dep, max_tokens), **extra)
+    return await _client().chat.completions.create(**_kwargs(dep, max_tokens, effort), **extra)
 
 
 async def stream(messages: list[dict], kind: str = "strong", max_tokens: int = 700) -> AsyncIterator[str]:
@@ -98,10 +100,12 @@ async def stream(messages: list[dict], kind: str = "strong", max_tokens: int = 7
             yield chunk.choices[0].delta.content
 
 
-async def complete(messages: list[dict], kind: str = "fast", max_tokens: int = 200, json_mode: bool = False) -> str:
+async def complete(messages: list[dict], kind: str = "fast", max_tokens: int = 200, json_mode: bool = False,
+                   effort: str | None = None) -> str:
+    """effort overrides CHAT_REASONING_EFFORT for this call (e.g. "minimal" for form filling)."""
     extra = {"response_format": {"type": "json_object"}} if json_mode else {}
     dep = deployment(kind)
-    r = await _create(dep, max_tokens, messages=messages, **extra)
+    r = await _create(dep, max_tokens, effort, messages=messages, **extra)
     usage.record_chat(dep, getattr(r, "usage", None))
     return r.choices[0].message.content or ""
 

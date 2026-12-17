@@ -100,12 +100,18 @@ export function createApp(env = process.env) {
     user: { user_id: u.user_id, email: u.email, name: u.name, role: u.role, title: u.title ?? null, department: u.department ?? null },
   });
 
+  // STATIC_DIR: the built frontend, served from this same address (Azure deployment). Unset in local dev.
+  const STATIC_DIR = env.STATIC_DIR || "";
+
   const app = express();
   app.disable("x-powered-by");
-  app.use(cors({
-    origin: (o, cb) => (!o || ORIGINS.includes(o) ? cb(null, true) : cb(new Error(`Origin not allowed: ${o}`))),
-    credentials: true,
-    allowedHeaders: ["content-type", "accept", "authorization", "last-event-id"],
+  app.use(cors((req, cb) => {
+    const o = req.headers.origin;
+    // a request from the page this runtime serves itself is same-origin, never cross-site
+    const self = STATIC_DIR && o && (o === `https://${req.headers.host}` || o === `http://${req.headers.host}`);
+    cb(!o || self || ORIGINS.includes(o) ? null : new Error(`Origin not allowed: ${o}`), {
+      origin: true, credentials: true, allowedHeaders: ["content-type", "accept", "authorization", "last-event-id"],
+    });
   }));
   app.use((req, res, next) => {
     const t = Date.now();
@@ -181,6 +187,11 @@ export function createApp(env = process.env) {
       clearTimeout(timer);
     }
   });
+
+  if (STATIC_DIR) {
+    app.use(express.static(STATIC_DIR, { index: "index.html", maxAge: "1h" }));
+    app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile("index.html", { root: STATIC_DIR }));
+  }
 
   app.use((_req, res) => res.status(404).json({ error: "Not found" }));
   return app;

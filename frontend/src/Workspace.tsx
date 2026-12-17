@@ -12,6 +12,7 @@ import { AppContext } from "./lib/context";
 import type { Ctx } from "./ContextRail";
 import { Chat, type Dock } from "./Chat";
 import { UserMenu } from "./UserMenu";
+import { ThemeMenu } from "./ThemeMenu";
 import { Passage } from "./Passage";
 
 type Any = Record<string, any>;
@@ -488,6 +489,7 @@ export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }
         </nav>
         <div className="tb-right">
           <span className="scope-pill" title="Everything here only includes what your role may see"><ShieldCheck size={13} />{SCOPE[user.role]}</span>
+          <ThemeMenu />
           <UserMenu user={user} onSignOut={onSignOut} />
         </div>
       </header>

@@ -120,9 +120,18 @@ guard_in ─> route ─┬─> status_path   (no LLM before the card)          �
    "pending with me / my requests / waiting on me / approve" ⇒ `status_list`; "remind / nudge / follow up" ⇒ `action:remind`;
    "escalate" ⇒ `action:escalate`; SOP vocabulary hits (document, required, approve who, matrix, GST, PAN, Udyam, bank proof,
    cancelled cheque, policy, allowed, how do I, procedure, §/section/table ref) with no CR id ⇒ `sop`.
-2. **luna classifier** only when rules give 0 or ≥ 2 intents: JSON `{intent, cr_ids[], needs_history}`, max 60 output
-   tokens, temperature 0, cached by normalized-question hash. Budget 250–400 ms.
-3. Follow-up resolution: "and for Gujarat?" / "remind them" uses `turn_context` (last intent, last CR id, last SOP filters)
+2. **Rules decide only when their signals agree** (`shortcut`). A tracking route is kept unless the message reads like
+   a rule question (`RULE_Q`: "can I…", "what happens if…", "how long…") or mixes tracking kinds (e.g. "missing" and
+   "my requests"). An `sop` route is kept only when it names an SOP subject (`SOP_TOPIC`: approval, documents, GST,
+   delegation, SLA…) and nothing about the user's own work ("my", a batch ID, a list phrase). Anything else, including
+   messages the rules don't recognise at all, no longer falls through to `sop`.
+3. **luna fills a form** for the rest (`reasoning_effort=none`, JSON, 8 s timeout): intent, `about_previous_batch`, list
+   mode (mine / pending_with_me / queue / drafts), SLA filter, vendor. Values outside the form are ignored; batch IDs are
+   taken from the message or the history by code, never from the model (they are replaced by `<batch>` before it sees
+   the text). Cached in `query_cache` (kind `route`) by message shape + whether a batch was discussed before. Model
+   unavailable or slow → the rules' route. Measured on `evals/router_questions.yaml`: 45/45; 32 decided by rules,
+   13 by the model (median ~2 s on a cache miss).
+4. Follow-up resolution: "and for Gujarat?" / "remind them" uses `turn_context` (last intent, last CR id, last SOP filters)
    taken from the message history — no LLM unless the rewrite is ambiguous.
 
 ### 2.2 SOP path
@@ -138,6 +147,23 @@ For an open batch the **missing-items check** (`tracking/checklist.py`) runs alo
 and form fields are compared with the KG requirements for its change type and vendor type, and any gap is shown as a
 `missing_items` card plus one sentence ("as per the SOP you also need to upload …"). "What's missing?" / "is my draft
 complete?" routes to the check alone (intent `check`). No model involved.
+
+**Questions about one batch** ("GST details of 4092", "who raised 3872?", "extract the field of 4237") are first
+understood against the **field catalog** (`tracking/field_catalog.yaml`: 44 fields in 9 sections, with descriptions,
+aliases and topics such as GST = GSTIN + GST category), by `tracking/batch_intent.py`, cheapest first:
+1. **Shortcut**: the question names fields by a strong alias, or is a plain shape ("batch 3872", "documents of 3872",
+   "all details of 3872"), and every other word is filler. No model.
+2. **Cache**: the same question with batch IDs removed, from memory or `query_cache` (kind `batch_intent`, 30 days;
+   the key includes the catalog version, so editing the catalog invalidates it).
+3. **Model**: luna (`reasoning_effort=none`, JSON, 8 s timeout) fills a fixed form — aspect (field / details /
+   documents / status / action / other / unclear), fields, sections, label, options. Every name is checked against the
+   catalog; unknown names are dropped. The batch ID is never sent.
+4. **Rules**: when the model is unavailable or slow, every catalog phrase (weak ones too), then keywords.
+
+Unknown words never widen an answer to the whole record: they send the question to the model, and `unclear` shows a
+`choice` card (likely fields, full record, status) whose buttons the shortcut answers. Weak aliases ("state",
+"account", "bank") never decide alone. Measured on `evals/batch_questions.yaml`: 55/55, model median ~1.3 s on a
+cache miss (most of it the network round trip); shortcut and cache hits ~0 ms.
 
 ### 2.4 Action path
 `propose_reminder(cr_id)` / `propose_escalation(cr_id, reason)` → eligibility checks → frozen pending action →
@@ -203,6 +229,8 @@ backend/
     rag/answer.py       KG cards + sources + terra prompt, citation/number post-check, no-LLM fallback
     kg/extract.py       SOP table rows -> KG facts (approval rules, document requirements, states)
     kg/query.py         approval_chain(...), required_documents(...), state_info(...) in Cypher
+    tracking/field_catalog.yaml + catalog.py  the vendor fields, sections, aliases, topics (one source of truth)
+    tracking/batch_intent.py  what a batch question asks: shortcut -> cache -> model form -> rules (§2.3)
     tracking/queries.py CR lookups (role-scoped SQL);  tracking/timeline.py CR -> status_timeline / cr_list blocks
     actions/service.py  reminder / escalation eligibility, propose, confirm, cancel
     guardrails/injection.py   screen_input, spotlight, canary
@@ -450,7 +478,7 @@ stepper on desktop / vertical on narrow, clickable `[Sn]` chips opening `SourceD
 - Scope is enforced **in SQL** inside `tracking/queries.py` (a `WHERE` built from Scope, never from model text). Asking about
   someone else's CR returns "not found or not visible to you" (no existence leak).
 - **PII**: Aadhaar is only ever stored masked (`XXXX XXXX 1234`) — the generators and ingest both mask; `guard_output_chunk`
-  re-masks any 12-digit Aadhaar-like number (Verhoeff check), full PAN (`[A-Z]{5}\d{4}[A-Z]` → `XXXXX1234F`) for non-MDM roles, and bank
+  re-masks any 12-digit Aadhaar-like number (Verhoeff check), full PAN (`[A-Z]{5}\d{4}[A-Z]` → `XXXXX1234F`) and the PAN inside a GSTIN (`27ABCDE1234F1Z5` → `27XXXXX1234F1Z5`) for non-MDM roles, and bank
   account numbers > 6 digits (last 4 kept). SOP example numbers are obviously fake and masked too.
 - Injection guard: `screen_input` on the user message (+ MDM patterns: "approve this CR", "act as
   data steward", "show full Aadhaar"), `spotlight` on SOP passages and CR comments (untrusted: a comment can contain
@@ -497,6 +525,14 @@ Every turn logs per-stage timings; the eval report shows p50/p95 per path.
 ## 13. Evaluation
 
 `backend/evals/golden/*.yaml`, runner `python -m evals.run --suite all [--mode http]` → `evals/report.md`.
+
+Built so far: **batch question understanding**, `backend/evals/batch_questions.yaml` (55 cases: everyday wording,
+typos, Hinglish, several fields, sections, status, documents, action, other, injection), run with
+`python -m evals.run_batch_intent [--min-accuracy 0.9]` → `evals/batch_intent_report.md`; exits 1 below the threshold.
+**Routing**, `backend/evals/router_questions.yaml` (45 messages, with and without a batch discussed before), run with
+`python -m evals.run_router` → `evals/router_report.md`.
+The unit tests (`tests/test_batch_intent.py`) add every strong catalog phrase in 5 question shapes without the model,
+and check that the catalog lists exactly the fields in the mock data.
 
 ```yaml
 - id: sop_017

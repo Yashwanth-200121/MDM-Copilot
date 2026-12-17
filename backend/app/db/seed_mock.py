@@ -82,7 +82,7 @@ def seed(shift_days: int | None = None) -> dict:
         insert(cur, "mdg_cr_step", data["cr_steps"], ["cr_id", "seq", "step_no", "step_role", "step_label", "finance_level",
                "approver_id", "acted_by_id", "delegation_id", "state", "entered_at", "acted_at", "comment", "reason_code"])
         insert(cur, "mdg_cr_document", data["cr_documents"], ["cr_id", "doc_type", "doc_name", "uploaded_by", "file_name", "status"])
-        insert(cur, "mdg_cr_field", data["cr_fields"], ["cr_id", "attribute_group", "field", "value"])
+        insert(cur, "mdg_cr_field", data["cr_fields"], ["cr_id", "attribute_group", "field", "value", "old_value"])
         insert(cur, "mdg_reminder", data["reminders"], ["reminder_id", "cr_id", "step_no", "sent_by", "sent_to", "sent_at", "channel"])
         insert(cur, "mdg_escalation", data["escalations"], ["escalation_id", "cr_id", "step_no", "level", "raised_by",
                "escalated_to", "cc", "reason", "raised_at"])

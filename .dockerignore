@@ -1,0 +1,13 @@
+**/node_modules
+**/.venv*
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.pytest_cache
+.git
+.claude
+.env
+audit
+frontend/dist
+data/.ingest_log.txt
+backend/tests

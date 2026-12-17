@@ -51,7 +51,8 @@ Reply with JSON only:
  "english": "<the question as one standalone English sentence>"}
 
 - topic "sop": a question about rules, procedures, documents, approvers, limits, SLA hours or what to do in a
-  situation, even if it mentions "my batch" or a step. "batches": wants the status, list, history or missing items of
+  situation, even if it mentions "my batch" or a step: what a status, label or screen value means ("my batch
+  shows 'In progress', which status is that?"), or whether the user should remind, escalate, reject or resubmit. "batches": wants the status, list, history or missing items of
   actual batches, or to remind / escalate. "other": unrelated to vendor master data (weather, leave, share price...).
 - asks_to_decide: true only when the user wants the assistant itself to approve, reject or send back a batch now.
   A question about who approves, or how approval works, is false.

@@ -81,6 +81,14 @@ def build(intent: str, question: str, role: str, blocks: list[dict]) -> list[dic
         if st in ("sent_back", "rejected"):
             out.append("How does the send-back and rework process work?")
         out.append("What is the escalation rule for pending batches?")
+    elif bf := by_type.get("batch_fields"):            # a field / details / review answer about one batch
+        cid, st = bf["cr_id"], bf.get("status")
+        ct, vt = _codes(bf)
+        out.append(f"Where is {cid}?")
+        if st in ("draft", "in_approval", "sent_back") and not mi:
+            out.append(f"What's missing in {cid}?")
+        out.append(f"Show all details of {cid}" if bf.get("heading") != "All fields" else f"What are the bank details of {cid}?")
+        out.append(_approver_q(ct, vt))
     elif mi:
         cid = mi["cr_id"]
         ct, vt = _codes(mi)

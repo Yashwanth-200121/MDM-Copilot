@@ -1,0 +1,219 @@
+# Vendor master field catalog: the one list of fields a batch can carry (mdg_cr_field), in display order.
+# Everything that needs to know the fields reads this file: question understanding (aliases, the model's prompt),
+# card group order, and the tests that check it matches the mock data.
+#
+# aliases       words people use for the field. A question that names a field this way is answered without the model.
+# weak_aliases  words that usually mean the field but can mean something else ("state" of a batch = its status;
+#               "account" = bank account or reconciliation account). They never decide alone: the model decides, and
+#               they are used only when the model is unavailable.
+# The field's own name is always an alias. Every group also gets "<group> details / data / info / fields / section".
+#
+# topics are named bundles across a group ("GST" = GSTIN + GST category, not the whole Tax section).
+#
+# Adding a field: add it here (name exactly as in mdg_cr_field). No code change needed.
+
+groups:
+  - name: General
+    description: The vendor's names
+    weak_aliases: [general, names]
+    fields:
+      - name: Name 1 (legal name)
+        description: Registered legal name of the vendor
+        aliases: [legal name, vendor name, company name, registered name, supplier name, firm name, name 1]
+        weak_aliases: [name]
+      - name: Name 2
+        description: Second line of the name
+        aliases: [name 2, second name, name line 2]
+      - name: Search term
+        description: Short search key used to find the vendor in the tool
+        aliases: [search term, search key, sort term]
+      - name: Trade name
+        description: Trading / brand name if different from the legal name
+        aliases: [trade name, brand name, trading name, doing business as]
+
+  - name: Address
+    description: Postal address of the vendor
+    aliases: [address, location, located, where is the vendor]
+    fields:
+      - name: Street / house number
+        description: Street, building and house number
+        aliases: [street, house number, building, door number, street address]
+      - name: Postal code
+        description: PIN code
+        aliases: [postal code, pin code, pincode, zip code, zip, postcode]
+        weak_aliases: [pin]
+      - name: City
+        description: City or town
+        aliases: [city, town]
+      - name: Region (state)
+        description: State code (e.g. MH, TS)
+        aliases: [region, state code, vendor state]
+        weak_aliases: [state]
+      - name: Country
+        description: Country key (IN for India)
+        aliases: [country]
+
+  - name: Communication
+    description: Contact person, e-mail and mobile number
+    aliases: [contact details, contact info, contact information, communication]
+    weak_aliases: [contact, contacts]
+    fields:
+      - name: Contact person
+        description: Name of the person to contact at the vendor
+        aliases: [contact person, contact name, point of contact, spoc, poc]
+      - name: E-mail
+        description: E-mail address of the vendor
+        aliases: [email, e mail, email id, mail id, email address]
+        weak_aliases: [mail]
+      - name: Mobile number
+        description: Mobile / phone number of the vendor
+        aliases: [mobile, mobile number, mobile no, phone, phone number, contact number, telephone, cell number]
+        weak_aliases: [cell, number]
+
+  - name: Control
+    description: Vendor type, PAN group key, related-party flag and blocks
+    weak_aliases: [control]
+    fields:
+      - name: Group key (PAN)
+        description: Group key, filled with the PAN to link vendors of the same business
+        aliases: [group key]
+      - name: Vendor type indicator
+        description: Vendor type (e.g. domestic goods, service, MSME, import)
+        aliases: [vendor type, supplier type, vendor category, vendor classification, type of vendor]
+      - name: Related-party flag
+        description: Whether the vendor is a related party (conflict of interest)
+        aliases: [related party, related party flag, conflict of interest]
+      - name: Block reason
+        description: Why the vendor is blocked
+        aliases: [block reason, reason for block, blocking reason, why blocked]
+      - name: Posting block
+        description: Whether postings to the vendor are blocked
+        aliases: [posting block]
+      - name: Purchasing block
+        description: Whether purchasing from the vendor is blocked
+        aliases: [purchasing block, purchase block]
+
+  - name: Tax
+    description: PAN, GSTIN, GST category, withholding tax and Aadhaar
+    aliases: [tax details, tax info, tax data, statutory details, tax registrations]
+    weak_aliases: [tax]
+    fields:
+      - name: Tax Number 1 (PAN)
+        description: PAN (permanent account number) of the vendor
+        aliases: [pan, pan number, pan no, permanent account number, tax number 1]
+      - name: PAN holder name
+        description: Name as printed on the PAN
+        aliases: [pan holder name, pan holder, pan name, name on pan, name as per pan]
+      - name: Tax Number 3 (GSTIN)
+        description: 15-character GST registration number
+        aliases: [gstin, gstn, gst number, gst no, gst id, gst registration number, gst reg no, tax number 3]
+      - name: GST category
+        description: Whether the vendor is registered under GST, and how (registered, composition, unregistered)
+        aliases: [gst category, gst status, gst type, gst registration type, gst registration status, registered under gst]
+      - name: Withholding tax type / code
+        description: Withholding tax (TDS) type and section code
+        aliases: [withholding tax, withholding, tds, tds section, tds code, wht]
+      - name: Aadhaar (last 4 digits)
+        description: Last 4 digits of the proprietor's Aadhaar (always masked)
+        aliases: [aadhaar, aadhar, uid number]
+
+  - name: MSME
+    description: MSME (Udyam) registration
+    aliases: [msme]
+    fields:
+      - name: MSME indicator
+        description: Whether the vendor is an MSME
+        aliases: [msme indicator, msme flag, is msme, msme registered]
+      - name: MSME category
+        description: Micro, small or medium enterprise
+        aliases: [msme category, enterprise category, micro small or medium, msme type]
+      - name: Udyam registration number
+        description: Udyam registration number (URN)
+        aliases: [udyam number, udyam registration number, udyam no, udyam id, urn]
+      - name: Udyam verification date
+        description: Date the Udyam certificate was verified
+        aliases: [udyam verification date, udyam verified, udyam date]
+
+  - name: Bank
+    description: Bank account the vendor is paid into
+    aliases: [bank details, banking details, bank info, bank data, bank information]
+    weak_aliases: [bank]
+    fields:
+      - name: Bank country
+        description: Country of the bank
+        aliases: [bank country]
+      - name: Bank key (IFSC)
+        description: IFSC code (SWIFT/BIC for a foreign bank)
+        aliases: [ifsc, ifsc code, bank key, branch code, swift, swift code, bic]
+      - name: Bank name
+        description: Name of the bank
+        aliases: [bank name, name of the bank, which bank]
+      - name: Bank account number
+        description: Bank account number (masked)
+        aliases: [bank account number, bank account, account number, account no, a c number, a c no, acct number, acct no]
+        weak_aliases: [account, a c, acct]
+      - name: Account holder name
+        description: Name of the account holder / beneficiary
+        aliases: [account holder, account holder name, beneficiary, beneficiary name, account name]
+      - name: Bank proof type
+        description: Proof of bank account given (e.g. cancelled cheque, bank letter)
+        aliases: [bank proof, bank proof type, proof of bank, cancelled cheque, bank letter]
+
+  - name: Company code
+    description: Accounting data for the company code (payments, reconciliation)
+    aliases: [company code, accounting data, accounting details, finance data]
+    fields:
+      - name: Reconciliation account
+        description: G/L reconciliation account
+        aliases: [reconciliation account, recon account, gl account, g l account, reconciliation]
+      - name: Payment terms
+        description: Payment terms in days
+        aliases: [payment terms, payment term, credit period, credit days, credit terms]
+      - name: Payment methods
+        description: Allowed payment methods
+        aliases: [payment methods, payment method, mode of payment, payment mode]
+      - name: Check double invoice
+        description: Whether duplicate invoices are checked
+        aliases: [check double invoice, double invoice, duplicate invoice, duplicate invoice check]
+
+  - name: Purchasing
+    description: Purchasing organisation data
+    aliases: [purchasing data, purchasing details, purchase data, procurement data]
+    weak_aliases: [purchasing, purchase]
+    fields:
+      - name: Purchasing organisation
+        description: Purchasing organisation
+        aliases: [purchasing organisation, purchasing organization, purchasing org, purch org, porg]
+      - name: Plant
+        description: Plant the vendor supplies
+        aliases: [plant, plant code]
+      - name: Order currency
+        description: Currency of purchase orders
+        aliases: [order currency, currency, po currency]
+      - name: Incoterms
+        description: Delivery terms (Incoterms)
+        aliases: [incoterms, incoterm, delivery terms, inco terms]
+      - name: GR-based invoice verification
+        description: Whether invoices are verified against goods receipt
+        aliases: [gr based invoice verification, gr based, gr iv, goods receipt based]
+      - name: Purchasing group
+        description: Buyer group responsible for the vendor
+        aliases: [purchasing group, buyer group, purchase group]
+
+topics:
+  - name: GST
+    fields: [Tax Number 3 (GSTIN), GST category]
+    aliases: [gst, gst details, gst info, gst information, gst data, goods and services tax, gst registration]
+  - name: Udyam
+    fields: [Udyam registration number, Udyam verification date]
+    aliases: [udyam, udyam details, udyam registration]
+  - name: Blocks
+    fields: [Posting block, Purchasing block, Block reason]
+    aliases: [block status, blocks, blocked, blocking]
+    weak_aliases: [block]
+  - name: PAN
+    fields: [Tax Number 1 (PAN), PAN holder name]
+    aliases: [pan details, pan info]
+  - name: Payment
+    fields: [Payment terms, Payment methods]
+    aliases: [payment details, payment info]

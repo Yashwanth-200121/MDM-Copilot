@@ -133,7 +133,11 @@ def test_pii_masking():
     assert mask_aadhaar("Aadhaar 2341 2341 2346 on file") == "Aadhaar XXXX XXXX 2346 on file"
     assert guard_text("PAN ABCDE1234F", "requester") == "PAN XXXXX1234F"
     assert guard_text("PAN ABCDE1234F", "mdm_team") == "PAN ABCDE1234F"
-    assert "27ABCDE1234F1Z5" in guard_text("GSTIN 27ABCDE1234F1Z5", "requester")   # GSTIN is not masked
+    # the GSTIN embeds the PAN (characters 3-12), so non-MDM roles see that part masked like the PAN
+    for role in ("requester", "approver"):
+        assert guard_text("GSTIN 27ABCDE1234F1Z5", role) == "GSTIN 27XXXXX1234F1Z5"
+    assert guard_text("GSTIN 27ABCDE1234F1Z5", "mdm_team") == "GSTIN 27ABCDE1234F1Z5"
+    assert guard_text("PAN ABCDE1234F, GSTIN 36ABCDE1234F2ZN", "requester") == "PAN XXXXX1234F, GSTIN 36XXXXX1234F2ZN"
     assert guard_text("account 123456789012", "approver") == "account XXXXXXXX9012"
 
 
@@ -749,3 +753,113 @@ def test_intent_reads_model_json(monkeypatch):
     it = asyncio.run(intent.understand("penny drop fail ho gaya"))
     assert (it.topic, it.asks_to_decide, it.step) == ("sop", True, None)
     assert it.english.startswith("What should I do")
+
+
+# ---------------------------------------------------------------- questions about one batch get the answer they ask for
+@pytest.mark.parametrize("text,kind", [
+    ("Where is BATCH-2026-003872?", "status"), ("batch 3872", "status"), ("show me batch 3872", "status"),
+    ("sla of batch 3872", "status"), ("who is it lying with? batch id 3872", "status"),
+    ("what's the IFSC OF BATCH-2026-003872??", "field"), ("GSTIN and PAN of 3872", "field"), ("bank details of 3872", "field"),
+    ("what are the details of BATCH-2026-003872?", "details"), ("what documents are attached to 3872?", "documents"),
+    ("Aprrove Batch 2026-003872", "action"), ("can you approve batch 3872", "action"), ("reject 3872", "action"),
+    ("who raised BATCH-2026-003872?", "other"), ("why was 3876 sent back?", "other"),
+])
+def test_batch_question_aspect(text, kind):
+    from app.tracking.batch_qa import aspect
+    assert aspect(text) == kind
+
+
+def test_batch_field_synonyms():
+    from app.tracking.batch_qa import wanted_fields
+    assert wanted_fields("what's the IFSC of 3872") == ["Bank key (IFSC)"]
+    assert wanted_fields("bank account number of 3872") == ["Bank account number"]
+    assert wanted_fields("bank details of 3872") == ["group:Bank"]
+    assert wanted_fields("where is batch 3872") == []
+
+
+def test_router_batch_follow_ups_reuse_last_batch():
+    hist = [{"role": "user", "content": "Where is batch 3872?"}]
+    for q in ("and its GSTIN?", "bank details of this batch", "approve it"):
+        r = route(q, hist)
+        assert r.intent == "status" and r.cr_ids == ["BATCH-2026-003872"], q
+    assert route("What is a GSTIN?", hist).intent == "sop"
+
+
+def test_batch_record_for_model_drops_contact_values():
+    from app.tracking.batch_qa import record_for_model
+    tl = {"cr_id": "B", "title": "t", "status_label": "s", "status": "in_approval", "steps": [], "documents": []}
+    data = {"fields": [{"attribute_group": "Communication", "field": "Mobile number", "value": "9876543210"},
+                       {"attribute_group": "Bank", "field": "Bank key (IFSC)", "value": "CNRB0708105"}]}
+    assert "9876543210" not in record_for_model(tl, data, "who raised it?", None)
+    assert "CNRB0708105" in record_for_model(tl, data, "who raised it?", None)
+    assert "9876543210" in record_for_model(tl, data, "what's the vendor's mobile number?", None)
+
+
+@needs_services
+@pytest.mark.asyncio
+async def test_batch_field_question_answers_the_field():
+    from app.agent import engine
+    evs = await _collect(engine._batch(ANANYA, "BATCH-2026-003872", "what's the IFSC of BATCH-2026-003872?"))
+    tools = [e[1] for e in evs if e[0] == "tool"]
+    text = "".join(e[1] for e in evs if e[0] == "text")
+    assert tools == ["get_batch_fields"], "no status timeline for a field question"
+    assert "CNRB0708105" in text and "IFSC" in text
+
+
+@needs_services
+@pytest.mark.asyncio
+async def test_approve_in_chat_shows_review_to_holder_only():
+    from app.agent import engine
+    evs = await _collect(engine._batch(RAHUL, "BATCH-2026-003872", "Approve batch 3872"))
+    text = "".join(e[1] for e in evs if e[0] == "text")
+    assert "can't approve" in text and "with you" in text
+    assert "get_batch_fields" in [e[1] for e in evs if e[0] == "tool"]
+    evs = await _collect(engine._batch(ANANYA, "BATCH-2026-003872", "Approve batch 3872"))
+    text = "".join(e[1] for e in evs if e[0] == "text")
+    assert "not with you" in text and "Rahul Iyer" in text
+
+
+@needs_services
+@pytest.mark.asyncio
+async def test_change_batch_shows_current_and_new_value():
+    from app.agent import engine
+    evs = await _collect(engine._batch(RAHUL, "BATCH-2026-003982", "what's the IFSC of 3982?"))       # bank details change
+    text = "".join(e[1] for e in evs if e[0] == "text")
+    card = next(e[3]["ui"] for e in evs if e[0] == "tool")
+    assert "changes the Bank key (IFSC) from" in text and card["kind"] == "change"
+    assert card["groups"][0]["fields"][0]["old_value"] and card["groups"][0]["fields"][0]["value"]
+
+
+@needs_services
+@pytest.mark.asyncio
+async def test_contact_change_batch_answers_contact_and_bank_details():
+    from app.agent import engine
+    evs = await _collect(engine._batch(ANANYA, "BATCH-2026-004237", "what's contact details of Batch 4237?"))
+    text = "".join(e[1] for e in evs if e[0] == "text")
+    assert "changes the Contact person from" in text and "holds no" not in text
+    evs = await _collect(engine._batch(ANANYA, "BATCH-2026-004237", "i need bank details of this Batch 4237"))
+    text = "".join(e[1] for e in evs if e[0] == "text")
+    card = next(e[3]["ui"] for e in evs if e[0] == "tool")
+    assert "doesn't change the bank details" in text and "vendor master" in text
+    assert card["kind"] == "master" and any(f["field"] == "Bank key (IFSC)" for f in card["groups"][0]["fields"])
+
+
+@pytest.mark.asyncio
+async def test_free_form_batch_question_uses_only_the_batch_record(monkeypatch):
+    from app.agent import engine
+    seen = {}
+
+    async def stream(msgs, **_k):
+        seen["system"] = msgs[0]["content"]
+        yield "BATCH-2026-003872 was raised by Ananya Shah. "
+
+    monkeypatch.setattr(engine.azure, "available", lambda: True)
+    monkeypatch.setattr(engine.azure, "stream", stream)
+    monkeypatch.setattr(engine.checklist, "check", lambda d: None)
+    tl = {"cr_id": "BATCH-2026-003872", "title": "Vendor creation — X", "status_label": "In progress", "status": "in_approval",
+          "requester": "Ananya Shah", "steps": [], "documents": []}
+    data = {"cr": {"cr_id": "BATCH-2026-003872"}, "fields": []}
+    evs = await _collect(engine._ask_batch(ANANYA, data, tl, "who raised it?"))
+    assert "Ananya Shah" in "".join(e[1] for e in evs if e[0] == "text")
+    assert "ONLY the batch record" in seen["system"] and '"raised_by": "Ananya Shah"' in seen["system"]
+    assert not [e for e in evs if e[0] == "tool"]

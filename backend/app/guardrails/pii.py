@@ -44,17 +44,20 @@ def mask_account_value(acct: str | None) -> str | None:
     return "X" * max(0, len(acct) - 4) + acct[-4:]
 
 
+def mask_gstin_value(gstin: str | None) -> str | None:
+    """Characters 3-12 of a GSTIN are the business's PAN, so they are masked like the PAN itself:
+    36EIJCV5931V1ZN -> 36XXXXX5931V1ZN (state code, PAN's last 5 and the GSTIN suffix stay readable)."""
+    if not gstin or not GSTIN_RE.fullmatch(gstin):
+        return gstin
+    return f"{gstin[:2]}XXXXX{gstin[7:]}"
+
+
 def guard_text(text: str, role: str) -> str:
-    """Re-mask anything that looks like Aadhaar (always), PAN and bank account numbers (non-MDM roles).
-    PANs inside a GSTIN are left alone (the GSTIN itself is not masked by SOP-MDM-008)."""
+    """Re-mask anything that looks like Aadhaar (always), PAN, the PAN inside a GSTIN and bank account numbers
+    (non-MDM roles). The GSTIN embeds the PAN, so showing it whole would undo the PAN masking."""
     out = mask_aadhaar(text)
     if role != "mdm_team":
-        gst_spans = [m.span() for m in GSTIN_RE.finditer(out)]
-
-        def pan_rep(m):
-            if any(a <= m.start() < b for a, b in gst_spans):
-                return m.group(0)
-            return f"XXXXX{m.group(2)}{m.group(3)}"
-        out = PAN_RE.sub(pan_rep, out)
+        out = GSTIN_RE.sub(lambda m: mask_gstin_value(m.group(0)), out)
+        out = PAN_RE.sub(lambda m: f"XXXXX{m.group(2)}{m.group(3)}", out)
         out = ACCOUNT_RE.sub(lambda m: mask_account_value(m.group(1)), out)
     return out
