@@ -446,8 +446,10 @@ html, body, #root { height: 100%; margin: 0; }
 .typing i:nth-child(2) { animation-delay: .15s; }
 .typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes typing { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
-.thinking { position: absolute; left: 50%; transform: translateX(-50%); bottom: 132px; width: min(100% - 48px, 860px); z-index: 4;
-  padding-left: 42px; pointer-events: none; animation: msg-in .2s ease both; }
+/* centred with auto margins, not translateX(-50%): the msg-in animation ends at transform:none, which used to undo the
+   centring and push the bubble's left edge to the middle of the pane (it ran off the right edge in the side panel) */
+.thinking { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 132px; width: min(100% - 48px, 860px); z-index: 4;
+  box-sizing: border-box; padding-left: 42px; pointer-events: none; animation: msg-in .2s ease both; }
 .thinking .msg-avatar { top: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .chat-inner .copilotKitAssistantMessage, .chat-inner .copilotKitUserMessage > div:first-child, .thinking { animation: none; }
@@ -949,7 +951,7 @@ html, body, #root { height: 100%; margin: 0; }
 .dlg-actions button:disabled { opacity: .5; cursor: not-allowed; }
 .dlg-actions .primary { background: #18794e; border-color: #18794e; color: #fff; }
 .dlg-actions .danger { background: #b42318; border-color: #b42318; color: #fff; }
-.ws-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 8px; background: #1d2433; color: #fff;
+.ws-toast { position: fixed; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100vw - 32px); bottom: 28px; z-index: 90; display: flex; align-items: center; gap: 8px; background: #1d2433; color: #fff;
   font-size: 14px; padding: 11px 18px; border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); animation: msg-in .2s ease both; }
 .ws-toast svg { color: #4cc38a; }
 
@@ -1198,6 +1200,9 @@ html, body, #root { height: 100%; margin: 0; }
   display: inline-grid; place-items: center; margin-left: 2px; }
 .src-chip .tag.reviewed { background: var(--th-green-bg, #e7f6ee); color: var(--th-green-ink, #12603e); }
 .rv-main { overflow: auto; }
+/* Review answers / SOP library: the page fills the row (it shrank to its content, leaving a blank strip on the right);
+   the content column stays centred by .rv's max-width + auto margins */
+.shell-body > .rv-main { flex: 1; min-width: 0; }
 .rv { max-width: 920px; margin: 0 auto; padding: 28px 28px 48px; }
 .rv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .rv-head h1 { margin: 0; font-size: 24px; letter-spacing: -.015em; color: var(--mdm-ink); }
