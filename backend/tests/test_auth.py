@@ -47,8 +47,8 @@ def test_signup_then_login_and_duplicate_refused():
     from app.db.pg import connect
     email = f"test.{uuid.uuid4().hex[:8]}@example.com"
     try:
-        acc = auth.signup("Test User", email.upper(), "s3cret-pass", "approver", "Buyer", "Purchase")
-        assert acc.email == email and acc.role == "approver" and acc.user_id.startswith("U")
+        acc = auth.signup("Test User", email.upper(), "s3cret-pass", "requester", "Buyer", "Purchase")
+        assert acc.email == email and acc.role == "requester" and acc.user_id.startswith("U")
         assert auth.login(email, "s3cret-pass").user_id == acc.user_id
         with pytest.raises(auth.AuthError) as e:
             auth.signup("Someone Else", email, "another-pass", "requester", None, None)
@@ -57,7 +57,13 @@ def test_signup_then_login_and_duplicate_refused():
             auth.signup("X", "bad-email", "s3cret-pass", "requester", None, None)
         with pytest.raises(auth.AuthError):
             auth.signup("Role Hacker", "r." + email, "s3cret-pass", "admin", None, None)
+        # approver / MDM team see or receive other people's batches: they are granted, never self-chosen
+        for role in ("approver", "mdm_team"):
+            with pytest.raises(auth.AuthError) as e:
+                auth.signup("Self Promoter", f"{role}." + email, "s3cret-pass", role, "Procurement Head", None)
+            assert e.value.status == 403
     finally:
         with connect() as c:
-            c.execute("DELETE FROM app_account WHERE email = %s", (email,))
-            c.execute("DELETE FROM mdg_user WHERE lower(email) = %s", (email,))
+            gone = [email, "approver." + email, "mdm_team." + email]
+            c.execute("DELETE FROM app_account WHERE email = ANY(%s)", (gone,))
+            c.execute("DELETE FROM mdg_user WHERE lower(email) = ANY(%s)", (gone,))

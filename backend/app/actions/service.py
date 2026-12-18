@@ -181,6 +181,9 @@ def confirm(scope: Scope, action_id: str) -> dict:
         if a["expires_at"] < clock.now():
             conn.execute("UPDATE action SET state='expired' WHERE action_id=%s", (action_id,))
             return {"ok": False, "status": 410, "text": "This preview expired. Ask again to get a fresh one."}
+    if a["kind"] in ("approve", "send_back"):                       # step decisions: app/actions/decide.py
+        from app.actions import decide
+        return decide.confirm(scope, a)
     data = get_cr(scope, a["cr_id"])
     e = check(scope, data, a["kind"]) if data else None
     p = a["payload"]

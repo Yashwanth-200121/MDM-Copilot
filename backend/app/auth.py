@@ -2,7 +2,8 @@
 `/auth/*` with the internal token, then issues its own session token and signs scope headers from it.
 
 - Seeded users (data/mock/users.json) all share the demo password (DEMO_PASSWORD, default in config.py).
-- Anyone can sign up with any e-mail and pick their role; the new user is added to mdg_user so scope resolves.
+- Anyone can sign up as a requester (SIGNUP_ROLES); approver and MDM team access is granted, never self-chosen.
+  The new user is added to mdg_user so scope resolves, and sees only batches they are part of.
 - Passwords are stored as scrypt hashes (stdlib, no extra dependency)."""
 from __future__ import annotations
 
@@ -97,6 +98,11 @@ def _clear_fails(email: str) -> None:
 
 
 # ---------------------------------------------------------------- accounts
+def signup_roles() -> list[str]:
+    allowed = [r.strip() for r in get_settings().signup_roles.split(",")]
+    return [r for r in ROLES if r in allowed] or ["requester"]
+
+
 def ensure_accounts() -> dict:
     """Idempotent, run at startup and after a re-seed:
     1. put self-registered users back into mdg_user (seed_mock truncates it),
@@ -160,6 +166,8 @@ def signup(name: str, email: str, password: str, role: str, title: str | None, d
         raise AuthError(400, f"Use a password of at least {MIN_PASSWORD} characters.")
     if role not in ROLES:
         raise AuthError(400, "Pick a role.")
+    if role not in signup_roles():
+        raise AuthError(403, "New accounts start as Requester. Approver and MDM team access is granted by the MDM team.")
     if department is not None and department not in DEPARTMENTS:
         raise AuthError(400, "Pick a department from the list.")
     if title is not None and len(title) > 80:

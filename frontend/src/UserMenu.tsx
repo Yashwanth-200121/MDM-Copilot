@@ -12,7 +12,7 @@ export function Avatar({ name, role, size = "md" }: { name: string; role: Role; 
   return <span className={`avatar ${size} ${role}`} aria-hidden>{initials(name)}</span>;
 }
 
-export function UserMenu({ user, onSignOut }: { user: User; onSignOut: () => void }) {
+export function UserMenu({ user, onSignOut, up = false }: { user: User; onSignOut: () => void; up?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -37,10 +37,10 @@ export function UserMenu({ user, onSignOut }: { user: User; onSignOut: () => voi
           <span className="user-btn-name">{user.name}</span>
           <span className="user-btn-role">{ROLE_LABEL[user.role]}</span>
         </span>
-        <ChevronDown size={16} className={open ? "flip" : ""} />
+        <ChevronDown size={16} className={open !== up ? "flip" : ""} />
       </button>
       {open && (
-        <div className="user-pop" role="menu">
+        <div className={`user-pop${up ? " up" : ""}`} role="menu">
           <div className="user-pop-head">
             <Avatar name={user.name} role={user.role} size="lg" />
             <div className="user-pop-id">

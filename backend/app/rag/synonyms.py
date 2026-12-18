@@ -13,13 +13,15 @@ SYNONYMS: list[tuple[str, str]] = [
     (r"\b(cancell?ed )?cheque\b", "cancelled cheque bank proof"),
     (r"\bbank (proof|letter|details?|account)\b", "bank details cancelled cheque bank letter"),
     (r"\bpenny[- ]?drop\b", "penny drop bank account validation"),
+    # "how is a bank account verified?" is answered by the penny-drop and call-back sections (SOP-MDM-004 §5)
+    (r"\bbank\b.*\b(verif\w*|validat\w*|check(ed)?|confirm\w*)\b|\b(verif\w*|validat\w*)\b.*\bbank\b", "penny drop validation call-back verification"),
     (r"\bifsc\b", "IFSC bank branch code"),
     (r"\bpan\b", "PAN permanent account number"),
     (r"\baadha?ar\b", "Aadhaar masking KYC"),
     (r"\bkyc\b", "KYC identity proof"),
     (r"\b(doa|delegation of authority)\b", "delegation of authority approval matrix"),
     (r"\b(approver|approve|approval|sign[- ]?off)s?\b", "approval matrix approver"),
-    (r"\bon leave|absent|out of office|ooo\b", "delegation leave delegate"),
+    (r"\bon leave|absent|out of office|ooo\b", "delegation leave delegate permitted delegate maximum period"),
     (r"\b(sent back|send[- ]back|returned)\b", "send-back rework"),
     (r"\b(reject(ed|ion)?)\b", "rejection reason code"),
     (r"\b(remind(er)?|nudge|follow[- ]?up)\b", "reminder"),
@@ -108,6 +110,9 @@ def analyse(q: str) -> QueryInfo:
     if m := AMOUNT_RE.search(q):
         n = float(m.group(1))
         amount = int(n * (10_000_000 if m.group(2).lower().startswith("cr") else 100_000))
+        # spend bands are [min, max): "below/under ₹50 lakh" means just under the amount, not the amount itself
+        if re.search(r"\b(below|under|less than|lower than)\s*$|<\s*$", q[:m.start()].rstrip(), re.I):
+            amount -= 1
     doc_ids = sorted(set(re.findall(r"\b((?:SOP|WI)-MDM-\d{3})\b", q.upper())))
     if states:
         extra.append("state " + " ".join(states))

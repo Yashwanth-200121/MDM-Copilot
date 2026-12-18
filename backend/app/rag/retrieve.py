@@ -6,10 +6,12 @@ CLI: python -m app.rag.retrieve "who approves a bank change above 50 lakh?"
 from __future__ import annotations
 
 import sys
+from collections import Counter
+from functools import lru_cache
 import time
 from dataclasses import asdict, dataclass, field
 
-from app.config import get_settings
+from app.config import REPO_ROOT, get_settings
 from app.rag import rerank as rr
 from app.rag import sparse
 from app.rag.synonyms import QueryInfo, analyse
@@ -122,9 +124,58 @@ def retrieve(query: str, *, role: str = "requester", include_superseded: bool = 
     out.passages = final
     if out.reranked:
         out.abstain = max((c.rerank or 0) for c in final) < get_settings().rag_min_score
+    else:   # keyword-only search always returns *something*; without a reranker score, judge the question itself
+        out.abstain = off_topic(query)
     t["total"] = (time.perf_counter() - t0) * 1000
     out.timings_ms = {k: round(v, 1) for k, v in t.items()}
     return out
+
+
+def add_related(main: Retrieval, extras: list[Retrieval], per_query: int = 3, budget_tokens: int = 1600) -> int:
+    """Add the best new passages from the planned searches (app.rag.plan) after the main search's own, within a token
+    budget, and renumber S1..Sn. Returns how many were added."""
+    have = {p.chunk_id for p in main.passages}
+    added: list[Passage] = []
+    for ex in extras:
+        n = 0
+        for p in ex.passages:
+            if n >= per_query:
+                break
+            cost = round(len((p.context_prefix + " " + p.content).split()) * 1.33)
+            if p.chunk_id in have or cost > budget_tokens:
+                continue
+            budget_tokens -= cost
+            have.add(p.chunk_id)
+            p.via = p.via or "related search"
+            added.append(p)
+            n += 1
+    main.passages += added
+    for i, p in enumerate(main.passages, start=1):
+        p.source_id = f"S{i}"
+    return len(added)
+
+
+@lru_cache(maxsize=1)
+def _doc_freq() -> Counter:
+    """In how many SOP documents each search token appears (from the same source files the documents are built from)."""
+    df: Counter = Counter()
+    for f in (REPO_ROOT / "data" / "sop_truth").glob("*.yaml"):
+        df.update(set(sparse.tokenize(f.read_text(encoding="utf-8"))))
+    return df
+
+
+def off_topic(query: str) -> bool:
+    """True when a question has nothing to do with the SOPs ("what's the weather in Mumbai?").
+    Used only when no reranker is available. Off-topic when no word is a common SOP word (in 3+ documents),
+    or when most of its words never appear in any SOP. A typo or two still passes ("who aproves bank chnge above 50 lakh")."""
+    df = _doc_freq()
+    if not df:
+        return False
+    toks = [t for t in sparse.tokenize(query) if len(t) >= 3 and not t.isdigit()]
+    if not toks:
+        return False
+    known = sum(df.get(t, 0) > 0 for t in toks)
+    return not any(df.get(t, 0) >= 3 for t in toks) or known / len(toks) < 0.5
 
 
 def _dedupe(cands: list[Passage]) -> list[Passage]:

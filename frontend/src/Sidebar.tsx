@@ -1,6 +1,8 @@
 // Saved chats: new chat, search, open, rename, delete. Grouped by last activity. Text is rendered as React text only.
 import { useMemo, useState } from "react";
-import { Check, ChevronsLeft, ChevronsRight, MessageSquarePlus, Pencil, Search, Trash2, X } from "lucide-react";
+import { Check, MessageSquareText, PanelLeftClose, PanelLeftOpen, Pencil, Search, SquarePen, Trash2, X } from "lucide-react";
+import { Avatar, UserMenu } from "./UserMenu";
+import type { User } from "./lib/api";
 
 export type ThreadItem = { thread_id: string; title: string; updated_at: string; turns: number; cost_inr: number };
 
@@ -14,11 +16,13 @@ type Props = {
   onOpen: (id: string) => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  user: User;
+  onSignOut: () => void;
 };
 
 const DAY = 86_400_000;
 
-export function Sidebar({ threads, activeId, collapsed, busy, onToggle, onNew, onOpen, onRename, onDelete }: Props) {
+export function Sidebar({ threads, activeId, collapsed, busy, onToggle, onNew, onOpen, onRename, onDelete, user, onSignOut }: Props) {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -39,8 +43,11 @@ export function Sidebar({ threads, activeId, collapsed, busy, onToggle, onNew, o
   if (collapsed) {
     return (
       <aside className="sidebar collapsed">
-        <button className="icon" title="Show chats" onClick={onToggle}><ChevronsRight size={18} /></button>
-        <button className="icon" title="New chat" onClick={onNew} disabled={busy}><MessageSquarePlus size={18} /></button>
+        <span className="logo" title="MDM Copilot">M</span>
+        <button className="icon" title="Show chats" onClick={onToggle}><PanelLeftOpen size={18} /></button>
+        <button className="icon" title="New chat" onClick={onNew} disabled={busy}><SquarePen size={18} /></button>
+        <span className="sb-spacer" />
+        <span title={user.name}><Avatar name={user.name} role={user.role} size="sm" /></span>
       </aside>
     );
   }
@@ -52,16 +59,21 @@ export function Sidebar({ threads, activeId, collapsed, busy, onToggle, onNew, o
 
   return (
     <aside className="sidebar">
-      <div className="sb-head">
-        <button className="btn primary sb-new" onClick={onNew} disabled={busy}><MessageSquarePlus size={15} /> New chat</button>
-        <button className="icon" title="Hide chats" onClick={onToggle}><ChevronsLeft size={18} /></button>
+      <div className="sb-brand">
+        <span className="logo">M</span>
+        <div className="sb-brand-text">
+          <div className="brand-name">MDM Copilot</div>
+          <div className="brand-sub">Aranya Industries · demo</div>
+        </div>
+        <button className="icon" title="Hide chats" onClick={onToggle}><PanelLeftClose size={18} /></button>
       </div>
+      <button className="sb-new" onClick={onNew} disabled={busy}><SquarePen size={16} /> New chat</button>
       <label className="sb-search">
         <Search size={14} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search chats" />
       </label>
       <div className="sb-list">
-        {threads.length === 0 && <div className="muted small sb-empty">Your chats appear here after the first question.</div>}
+        {threads.length === 0 && <div className="sb-empty"><MessageSquareText size={18} />Your chats appear here after the first question.</div>}
         {groups.map((g) => (
           <div key={g.label}>
             <div className="sb-group">{g.label}</div>
@@ -96,6 +108,7 @@ export function Sidebar({ threads, activeId, collapsed, busy, onToggle, onNew, o
           </div>
         ))}
       </div>
+      <div className="sb-foot"><UserMenu user={user} onSignOut={onSignOut} up /></div>
     </aside>
   );
 }

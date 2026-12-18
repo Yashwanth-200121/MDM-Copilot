@@ -77,11 +77,13 @@ async def _create(dep: str, max_tokens: int, effort: str | None = None, **extra)
             return await _client().chat.completions.create(**_kwargs(dep, max_tokens, effort), **extra)
         except BadRequestError as e:
             msg = str(e)
-            if "temperature" in msg and dep not in _no_temperature:
+            # no "already known" check: two calls made at the same time can both be rejected, and the second must
+            # retry without the parameter too (it is dropped from the next request either way)
+            if "temperature" in msg:
                 _no_temperature.add(dep)
             elif "reasoning_effort" in msg and effort:
                 effort = None             # this call's value is unsupported: use the configured one, remember nothing
-            elif "reasoning_effort" in msg and dep not in _no_reasoning:
+            elif "reasoning_effort" in msg:
                 _no_reasoning.add(dep)
             else:
                 raise

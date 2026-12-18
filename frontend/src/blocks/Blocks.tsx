@@ -58,7 +58,9 @@ function SlaBadge({ sla }: { sla: Any }) {
   if (!sla) return null;
   const parts = [sla.step && `step: ${sla.step.text}`, sla.overall && `overall: ${sla.overall.text}`].filter(Boolean).join(" · ");
   return (
-    <div className={`sla-badge ${SLA_TONE[sla.status] || ""}`}>
+    <div className={`sla-badge ${SLA_TONE[sla.status] || ""}`}
+      title="SLA time counts working hours only (09:30–18:30 IST, Mon–Fri). 1 wd = 1 working day = 9 h.">
+
       {sla.status === "breached" || sla.status === "missed" ? <AlertTriangle size={14} /> : <Clock size={14} />}
       <strong>{sla.label}</strong>{sla.urgent ? " · urgent" : ""}{parts ? ` — ${parts}` : ""}
     </div>
@@ -75,11 +77,17 @@ function disabledReasons(actions: Any[]): [string, string][] {
 
 function StatusTimeline({ b }: { b: Any }) {
   const { send } = useApp();
+  const done = b.steps.filter((s: Any) => s.state === "done").length;
+  const pct = b.steps.length ? Math.round((100 * done) / b.steps.length) : 0;
   return (
     <Card icon={<FileText size={18} />} title={<>{b.cr_id} · {b.title}</>}
       sub={<>{b.master ? `${b.master} · ` : ""}{b.vendor_type}{b.state_code ? ` · ${b.state_code}` : ""}{b.spend_band ? ` · ${b.spend_band}` : ""} · raised by {b.requester} on {fmtDate(b.created_at)}</>}>
       <div className={`pill ${STATUS_TONE[b.status] || ""}`}>
         {b.status_label}{b.since_working_days != null ? ` · ${b.since_working_days} working day${b.since_working_days === 1 ? "" : "s"}` : ""}
+      </div>
+      <div className="progress-row" title="Workflow steps completed">
+        <div className="progress"><span className={b.status === "closed" ? "green" : ""} style={{ width: `${pct}%` }} /></div>
+        <span>{done} of {b.steps.length} steps done</span>
       </div>
       <SlaBadge sla={b.sla} />
       <ol className="stepper">
@@ -130,47 +138,104 @@ function StatusTimeline({ b }: { b: Any }) {
 }
 
 /* ---------------------------------------------------------------- batch list */
+// Filters a list by what the user has to act on. Counts come from the rows the card already holds (no new request).
+const OPEN_STATES = ["in_approval", "sent_back"];
+const LIST_FILTERS: { key: string; label: string; test: (r: Any) => boolean }[] = [
+  { key: "all", label: "All", test: () => true },
+  { key: "breached", label: "SLA breached", test: (r) => OPEN_STATES.includes(r.status) && r.sla?.status === "breached" },
+  { key: "at_risk", label: "About to breach", test: (r) => OPEN_STATES.includes(r.status) && r.sla?.status === "at_risk" },
+  { key: "in_approval", label: "In progress", test: (r) => r.status === "in_approval" },
+  { key: "sent_back", label: "Sent back", test: (r) => r.status === "sent_back" },
+  { key: "draft", label: "Drafts", test: (r) => r.status === "draft" },
+  { key: "done", label: "Closed", test: (r) => ["closed", "rejected", "withdrawn"].includes(r.status) },
+];
+const SLA_RANK: Record<string, number> = { breached: 0, at_risk: 1, on_track: 2, paused: 3 };
+const urgency = (r: Any) => (OPEN_STATES.includes(r.status) ? (SLA_RANK[r.sla?.status] ?? 4) * 1000 - (r.sla?.pct ?? 0) : 9000);
+
+function SlaBar({ sla }: { sla: Any }) {
+  const pct = Math.min(100, Math.max(0, sla.pct ?? 0));
+  return (
+    <div className={`sla-cell ${SLA_TONE[sla.status] || ""}`} title={`${sla.label}: ${sla.pct ?? "?"}% of the SLA time used`}>
+      {sla.pct != null && <div className="sla-bar"><span style={{ width: `${pct}%` }} /></div>}
+      <span>{sla.urgent ? "⚡ " : ""}{sla.text}</span>
+    </div>
+  );
+}
+
 function CrList({ b }: { b: Any }) {
   const { send } = useApp();
+  const [filter, setFilter] = useState("all");
+  const [byUrgency, setByUrgency] = useState(true);
+  const rows: Any[] = b.rows || [];
+  const filters = LIST_FILTERS.map((f) => ({ ...f, n: rows.filter(f.test).length })).filter((f) => f.key === "all" || f.n > 0);
+  const active = LIST_FILTERS.find((f) => f.key === filter) || LIST_FILTERS[0];
+  const shown = rows.filter(active.test);
+  if (byUrgency) shown.sort((x, y) => urgency(x) - urgency(y));
   return (
-    <Card icon={<FileText size={18} />} title={b.title}>
-      {b.rows.length === 0 ? <div className="muted">Nothing here.</div> : (
+    <Card icon={<FileText size={18} />} title={b.title} sub={rows.length ? "Click a row to open the batch" : undefined}>
+      {rows.length === 0 ? <div className="muted">Nothing here.</div> : (<>
+        {filters.length > 2 && (
+          <div className="list-tools">
+            <div className="filters" role="tablist" aria-label="Filter batches">
+              {filters.map((f) => (
+                <button key={f.key} type="button" role="tab" aria-selected={filter === f.key}
+                  className={`filter ${filter === f.key ? "on" : ""} ${f.key}`} onClick={() => setFilter(f.key)}>
+                  {f.label} <b>{f.n}</b>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="sort-toggle" onClick={() => setByUrgency((v) => !v)}>
+              {byUrgency ? "Most urgent first" : "As listed"}
+            </button>
+          </div>
+        )}
         <div className="table-wrap">
           <table className="tbl">
             <thead><tr><th>Batch ID</th><th>Type</th><th>Vendor</th><th>Status</th><th>With</th><th>Working days</th><th>SLA</th></tr></thead>
             <tbody>
-              {b.rows.map((r: Any) => (
+              {shown.map((r: Any) => (
                 <tr key={r.cr_id} onClick={() => send(`Where is ${r.cr_id}?`)} className="clickable">
                   <td className="mono">{r.cr_id}</td><td>{r.type}</td><td>{r.vendor}</td>
                   <td><span className={`pill small ${STATUS_TONE[r.status] || ""}`}>{STATUS_SHORT[r.status] || r.status.replace("_", " ")}</span></td>
                   <td>{r.with ? `${r.step} — ${r.with}` : ""}</td>
                   <td>{r.pending_working_days ?? ""}</td>
-                  <td className="nowrap">{r.sla && <span className={`sla-chip ${SLA_TONE[r.sla.status] || ""}`} title={r.sla.label}>{r.sla.urgent ? "⚡ " : ""}{r.sla.text}</span>}</td>
+                  <td className="nowrap">{r.sla && <SlaBar sla={r.sla} />}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      )}
+      </>)}
     </Card>
   );
 }
 
 /* ---------------------------------------------------------------- sources */
+// The top few sources are what the answer mostly cites; the rest stay one click away so they don't push the answer down.
+const SOURCES_SHOWN = 4;
 function Sources({ b }: { b: Any }) {
   const { openSource } = useApp();
+  const [all, setAll] = useState(false);
   if (!b.items?.length) return null;
+  const items: Any[] = all ? b.items : b.items.slice(0, SOURCES_SHOWN);
+  const hidden = b.items.length - SOURCES_SHOWN;
   return (
     <div className="sources">
-      <div className="sources-head"><BookOpen size={14} /> Sources</div>
-      <div className="chips">
-        {b.items.map((s: Any) => (
-          <button key={s.id} className="chip" onClick={() => openSource(s.chunk_id)} title={s.snippet}>
+      <span hidden data-cites={JSON.stringify(Object.fromEntries(b.items.map((s: Any) => [s.id, s.chunk_id])))} />
+      <div className="sources-head"><BookOpen size={14} /> {b.items.length} source{b.items.length === 1 ? "" : "s"} · click one to read the passage</div>
+      <div className="source-chips">
+        {items.map((s: Any) => (
+          <button key={s.id} className="src-chip" data-sid={s.id} data-chunk={s.chunk_id} onClick={() => openSource(s.chunk_id)} title={s.snippet}>
             <b>{s.id}</b> {s.doc_id} v{s.version}{s.section ? ` §${s.section.split(" ")[0]}` : ""}{s.table ? ` · ${s.table}` : ""}
             {s.status === "superseded" && <span className="tag">superseded</span>}
             {s.via && <span className="tag">{s.via.startsWith("cross") ? "xref" : "KG"}</span>}
           </button>
         ))}
+        {hidden > 0 && (
+          <button type="button" className="src-more" onClick={() => setAll((v) => !v)}>
+            {all ? "Show fewer" : `+${hidden} more`}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -178,19 +243,29 @@ function Sources({ b }: { b: Any }) {
 
 /* ---------------------------------------------------------------- KG cards */
 function ApprovalChain({ b }: { b: Any }) {
+  // When every step has the same delegation rule, say it once instead of tagging each step.
+  const steps: Any[] = b.steps || [];
+  const uniform = steps.length > 0 && steps.every((s) => !!s.delegable === !!steps[0].delegable);
   return (
     <Card icon={<CheckCircle2 size={18} />} title={b.title} sub={`${b.source}${b.cite ? ` [${b.cite}]` : ""}`}>
-      {!b.permitted ? <div className="callout red"><XCircle size={16} /> Not permitted for this vendor type.</div> : (
+      {!b.permitted ? <div className="callout red"><XCircle size={16} /> Not permitted for this vendor type.</div> : (<>
         <ol className="chain">
           <li className="chain-step first"><span>Creator submits</span></li>
-          {b.steps.map((s: Any, i: number) => (
+          {steps.map((s: Any, i: number) => (
             <li key={i} className="chain-step">
+              <span className="chain-no">{i + 1}</span>
               <span>{s.label}</span>
-              <span className={`tag ${s.delegable ? "" : "red"}`}>{s.delegable ? "delegable" : "not delegable"}</span>
+              {!uniform && <span className={`tag ${s.delegable ? "green" : "red"}`}>{s.delegable ? "delegable" : "not delegable"}</span>}
             </li>
           ))}
         </ol>
-      )}
+        {uniform && (
+          <div className={`deleg-note ${steps[0].delegable ? "green" : "red"}`}>
+            {steps[0].delegable ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
+            {steps[0].delegable ? "Every step can be delegated." : "No step in this chain can be delegated: each approver must act in person."}
+          </div>
+        )}
+      </>)}
       {b.notes && <div className="muted small">{b.notes}</div>}
       {b.footnotes?.map((f: string, i: number) => <div key={i} className="footnote">{f}</div>)}
     </Card>
@@ -255,10 +330,31 @@ function BatchFields({ b }: { b: Any }) {
 /* ---------------------------------------------------------------- missing-items check */
 function MissingItems({ b }: { b: Any }) {
   const n = b.missing_docs.length + b.problem_docs.length + b.missing_fields.length;
+  const attached = b.attached?.length || 0;
+  const docGaps = b.missing_docs.length + b.problem_docs.length;
+  const docPct = attached + docGaps ? Math.round((100 * attached) / (attached + docGaps)) : 100;
   return (
     <Card icon={<ClipboardCheck size={18} />} tone={n ? "warn" : ""}
       title={n ? `${b.cr_id} · ${n} item${n === 1 ? "" : "s"} missing` : `${b.cr_id} · nothing missing`}
       sub={`Checked against ${b.sources.join(", ")}`}>
+      <div className="readiness">
+        <div className="readiness-row">
+          <span>Documents</span>
+          <div className="progress"><span className={docGaps ? "amber" : "green"} style={{ width: `${docPct}%` }} /></div>
+          <span className="nowrap">{attached} attached{docGaps ? ` · ${docGaps} to fix` : ""}</span>
+        </div>
+        <div className="readiness-row">
+          <span>Fields</span>
+          <span className={`pill small ${b.missing_fields.length ? "amber" : "green"}`}>
+            {b.missing_fields.length ? `${b.missing_fields.length} mandatory field${b.missing_fields.length === 1 ? "" : "s"} empty` : "all mandatory fields filled"}
+          </span>
+        </div>
+      </div>
+      {n > 0 && (
+        <div className="callout amber small">
+          <AlertTriangle size={14} /> Incomplete batches are sent back at the Validator step. Fixing {n === 1 ? "this item" : `these ${n} items`} now saves a round trip.
+        </div>
+      )}
       {n === 0 && <div className="callout green"><CheckCircle2 size={16} /> All mandatory documents and fields are in, as per the SOP.</div>}
       {(b.missing_docs.length > 0 || b.problem_docs.length > 0) && <div className="subhead">Documents to upload</div>}
       <ul className="checklist">

@@ -7,7 +7,7 @@ export type ThemeId = "default" | "halloween" | "christmas" | "festival" | "midn
 export type Theme = { id: ThemeId; label: string; note: string; dark: boolean; swatch: [string, string, string] };
 
 export const THEMES: Theme[] = [
-  { id: "default", label: "Default", note: "Clean blue on white", dark: false, swatch: ["#f5f7fb", "#1f5eff", "#1d2433"] },
+  { id: "default", label: "Welspun", note: "Welspun indigo on white", dark: false, swatch: ["#f5f7fb", "#2c2b7c", "#002071"] },
   { id: "halloween", label: "Halloween", note: "Pumpkin orange on night purple", dark: true, swatch: ["#17121f", "#ff7a1a", "#8b5cf6"] },
   { id: "christmas", label: "Christmas", note: "Holly red and pine green", dark: false, swatch: ["#f7f4ef", "#c0262d", "#17683a"] },
   { id: "festival", label: "Festival", note: "Diwali saffron, marigold and gold", dark: false, swatch: ["#fff8ee", "#d9480f", "#e0a100"] },

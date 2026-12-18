@@ -85,7 +85,7 @@ def get_cr(scope: Scope, cr_id: str) -> dict | None:
 
 
 def list_crs(scope: Scope, mode: str = "auto", limit: int = 50) -> tuple[str, list[dict]]:
-    """mode: auto | mine | pending_with_me | queue | open | drafts. Rows carry their step history (for SLA clocks)."""
+    """mode: auto | all | mine | pending_with_me | queue | open | drafts. Rows carry their step history (for SLA clocks)."""
     if mode == "auto":
         mode = {"requester": "mine", "approver": "pending_with_me", "mdm_team": "queue"}[scope.role]
     where, p = visible_sql(scope)
@@ -99,6 +99,11 @@ def list_crs(scope: Scope, mode: str = "auto", limit: int = 50) -> tuple[str, li
                   "MDM queue (Validator and Uploader)"),
         "open": ("cr.status IN ('in_approval','sent_back')", "Open batches"),
         "drafts": ("cr.requester_id = %(me)s AND cr.status = 'draft'", "Your drafts"),
+        # "All" in the workspace: only batches this person is part of (raised, holds now, or acted on / was routed
+        # a step), for every role, so the MDM team sees their own work rather than the whole register
+        "all": ("cr.status <> 'draft' AND (cr.requester_id = %(me)s OR cr.current_holder_id = %(me)s "
+                "OR cr.current_approver_id = %(me)s OR EXISTS (SELECT 1 FROM mdg_cr_step s2 WHERE s2.cr_id = cr.cr_id "
+                "AND (s2.approver_id = %(me)s OR s2.acted_by_id = %(me)s)))", "Your batches"),
     }[mode]
     with connect() as conn:
         conn.row_factory = dict_row

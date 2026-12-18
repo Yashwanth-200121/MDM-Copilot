@@ -37,3 +37,12 @@ async def delete(thread_id: str, scope: Scope = Depends(resolve_scope)):
     if not await asyncio.to_thread(store.delete, scope.email, thread_id):
         raise HTTPException(404, "thread not found")
     return {"status": "deleted"}
+
+
+@router.post("/{thread_id}/feedback")
+async def feedback(thread_id: str, message_id: str = Body(..., min_length=1, max_length=100),
+                   value: str = Body(..., pattern="^(up|down)$"), comment: str | None = Body(None, max_length=500),
+                   scope: Scope = Depends(resolve_scope)):
+    if not await asyncio.to_thread(store.feedback, scope.email, thread_id, message_id, value, comment):
+        raise HTTPException(404, "thread not found")
+    return {"status": "saved"}
