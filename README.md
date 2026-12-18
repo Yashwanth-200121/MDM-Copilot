@@ -326,6 +326,19 @@ macOS / Linux:
 The ingest should end with a summary: ~490 chunks in Qdrant, 24 approval rules / 147 document requirements / 36
 states in Neo4j.
 
+**Adding SOPs later (no restart).** The MDM team uses the **SOP library** tab: drop a PDF, DOCX, TXT, Markdown or
+HTML file, optionally give its document ID / version / audience, and it is indexed in the background by a separate
+low-priority worker process. The running app reloads its SOP caches within `INDEX_WATCH_S` seconds. A newer version of
+an SOP supersedes the older one; removing it brings the older one back. Files with an answer key in
+`data/sop_truth` must match it exactly; other files are searchable and citable but never feed the approval / document
+rules. Other sources (SharePoint, Confluence, Azure Blob, any shared folder) plug in as connectors declared in
+`SOURCE_CONNECTORS`; see `backend/app/sources/connectors.py`. The CLI above still works, and loading a single file
+with it is now safe:
+
+```powershell
+.venv\Scripts\python -m app.rag.ingest.run ..\data\sop_sources\SOP-MDM-004_v3.0.pdf
+```
+
 ### 4.7 Install the runtime and frontend
 
 ```powershell

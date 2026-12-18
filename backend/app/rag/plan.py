@@ -50,8 +50,9 @@ def changes_after(as_of: str, doc_id: str | None = None) -> list[str]:
 
 @lru_cache(maxsize=1)
 def catalog() -> str:
-    """One line per effective SOP: id, title, section titles and table captions (from data/sop_truth)."""
-    lines = []
+    """One line per effective SOP: id, title, section titles and table captions (from data/sop_truth, then the graph
+    for SOPs added through the SOP library)."""
+    lines, seen = [], set()
     for f in sorted((REPO_ROOT / "data" / "sop_truth").glob("*.yaml")):
         d = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
         if d.get("status") != "effective":
@@ -75,7 +76,28 @@ def catalog() -> str:
         walk(d.get("annexures") or [])
         lines.append(f"{d['doc_id']} {d['title']}: " + "; ".join(parts)
                      + (f". Tables: {'; '.join(captions)}" if captions else ""))
-    return "\n".join(lines)
+        seen.add(d["doc_id"])
+    return "\n".join(lines + library_catalog(seen))
+
+
+def library_catalog(known: set[str]) -> list[str]:
+    """The same line for effective SOPs added through the SOP library (no answer key in data/sop_truth), read from
+    the graph. Rebuilt when the index changes (app/sources/live.py clears this module's caches)."""
+    try:
+        from app.stores.neo4j_store import run
+        rows = run("""MATCH (d:Document {status:'effective'}) WHERE NOT d.doc_id IN $known
+                      OPTIONAL MATCH (d)-[:HAS_SECTION]->(s:Section)
+                      WITH d, s ORDER BY s.ord
+                      WITH d, [x IN collect(s) | '§' + x.number + ' ' + x.title] AS secs
+                      OPTIONAL MATCH (t:Table {doc_key:d.doc_key})
+                      WITH d, secs, t ORDER BY t.number
+                      RETURN d.doc_id AS doc_id, d.title AS title, secs, collect(t.caption) AS caps
+                      ORDER BY d.doc_id""", known=sorted(known))
+    except Exception as e:
+        log.warning("library catalog unavailable: %s", e)
+        return []
+    return [f"{r['doc_id']} {r['title'] or ''}: " + "; ".join(r["secs"][:40])
+            + (f". Tables: {'; '.join(c for c in r['caps'] if c)}" if any(r["caps"]) else "") for r in rows]
 
 
 RULES = """- Each query is a short keyword search (4-12 words) in the SOPs' own wording, aimed at a passage the answer needs.

@@ -118,6 +118,36 @@ def load_document(rows) -> None:
         key=key, p=[{"sid": k, "j": json.dumps(v, ensure_ascii=False)} for k, v in pending.items()])
 
 
+def effective_tables(exclude_doc_ids=()) -> dict:
+    """{(doc_id, table number): table} of every effective, verified document version in the graph, in the shape
+    kg.extract expects (table_id, header, rows, footnotes). Used to rebuild the rule facts when only some documents
+    were (re)loaded: the others' tables come from here instead of having to be parsed again."""
+    rows = run("""MATCH (d:Document {status:'effective'}) WHERE coalesce(d.verified, true) AND NOT d.doc_id IN $x
+                  MATCH (t:Table {doc_key:d.doc_key})
+                  OPTIONAL MATCH (t)-[:HAS_ROW]->(r:TableRow)
+                  WITH d, t, r ORDER BY r.row_no
+                  WITH d, t, collect(r.cells) AS rows
+                  OPTIONAL MATCH (t)-[:HAS_FOOTNOTE]->(f:Footnote)
+                  RETURN d.doc_id AS doc_id, t.number AS number, t.table_id AS id, t.header AS header, rows,
+                         collect([f.mark, f.text]) AS fns""", x=list(exclude_doc_ids))
+    return {(r["doc_id"], r["number"]): {"table_id": r["id"], "header": r["header"], "rows": r["rows"],
+                                         "footnotes": {m: t for m, t in r["fns"] if m}} for r in rows}
+
+
+def documents() -> list[dict]:
+    return run("""MATCH (d:Document) OPTIONAL MATCH (c:Chunk {doc_key:d.doc_key})
+                  RETURN d.doc_key AS doc_key, d.doc_id AS doc_id, d.version AS version, d.title AS title,
+                         d.status AS status, d.audience AS audience, d.file_name AS file_name,
+                         d.effective_date AS effective_date, coalesce(d.verified, true) AS verified,
+                         d.auto_superseded AS auto_superseded, d.file_sha256 AS file_sha256,
+                         count(c) AS chunks
+                  ORDER BY d.doc_id, d.version""")
+
+
+def set_document(doc_key: str, **props) -> None:
+    run("MATCH (d:Document {doc_key:$k}) SET d += $p", k=doc_key, p=props)
+
+
 def link_corpus() -> dict:
     """After all documents are loaded: version chain + cross-references resolved to the effective target."""
     run("MATCH (:Document)-[r:SUPERSEDES]->(:Document) DELETE r")

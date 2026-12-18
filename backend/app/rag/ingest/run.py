@@ -6,6 +6,11 @@ Usage:
   python -m app.rag.ingest.run --embed-only    # add dense vectors to Qdrant points that have none
   python -m app.rag.ingest.run --allow-unverified FILE   # load a file that has no / failing ground truth
 Parsed documents are cached in data/.parse_cache keyed by file hash (PDF table detection is slow).
+
+Loading only some files is safe: the rule facts are rebuilt from every effective SOP in the graph, and keyword weights
+are recomputed over the whole corpus (app/sources/index.py). A running API picks the change up within
+INDEX_WATCH_S seconds; no restart. Documents added through the SOP library (upload, SharePoint, ...) are never
+removed by a full run of this folder.
 """
 from __future__ import annotations
 
@@ -21,11 +26,11 @@ from psycopg.types.json import Jsonb
 from app.config import REPO_ROOT, get_settings
 from app.db.pg import connect, migrate
 from app.rag.ingest.chunker import build_rows
-from app.kg.extract import effective_tables, extract_all
-from app.rag import sparse
 from app.rag.ingest.verify import SOURCES, parse_any, verify
 from app.stores import neo4j_store as ns
 from app.stores import qdrant_store as qs
+from app.sources import index
+from app.sources.index import embed_text
 
 CACHE = REPO_ROOT / "data" / ".parse_cache"
 PARSER_VERSION = "1"
@@ -45,28 +50,10 @@ def parse_cached(p: Path, digest: str):
     return parsed
 
 
-def chunk_payload(rows, c: dict) -> dict:
-    d = rows.document
-    sec = next((s for s in rows.sections if s["section_id"] == c["section_id"]), None)
-    tab = next((t for t in rows.tables if t["table_id"] == c["table_id"]), None)
-    return {**c, "doc_id": d["doc_id"], "version": d["version"], "doc_title": d["title"], "status": d["status"],
-            "audience": d.get("audience") or "all", "effective_date": str(d.get("effective_date") or ""),
-            "file_name": d["file_name"],
-            "section_number": sec["number"] if sec else None, "section_title": sec["title"] if sec else None,
-            "section_path": sec["path"] if sec else [],
-            "table_number": tab["number"] if tab else None, "table_caption": tab["caption"] if tab else None}
-
-
-def embed_text(c: dict) -> str:
-    return f"{c['context_prefix']}\n\n{c['content']}"
-
-
 def load_qdrant(all_rows, embed: bool) -> dict:
-    """Replace every ingested document's chunks in Qdrant (dense vectors only when an embedding provider is configured)."""
-    settings = get_settings()
-    qs.ensure_collection(settings.embed_dimensions)
+    """Write every parsed document's chunks (dense vectors only when an embedding provider is configured)."""
+    qs.ensure_collection(get_settings().embed_dimensions)
     chunks = [(r, c) for r in all_rows for c in r.chunks]
-    avgdl = sparse.avg_len([embed_text(c) for _, c in chunks])
     dense: dict[str, list[float]] = {}
     if embed and chunks:
         from app.rag.embed import embed_texts
@@ -74,13 +61,15 @@ def load_qdrant(all_rows, embed: bool) -> dict:
             vecs = embed_texts([embed_text(c) for _, c in chunks], conn=conn)
         dense = {c["chunk_id"]: v for (_, c), v in zip(chunks, vecs)}
     for r in all_rows:
-        qs.delete_doc(r.document["doc_key"])
-    qs.upsert([{"chunk_id": c["chunk_id"], "payload": chunk_payload(r, c), "sparse": sparse.doc_vector(embed_text(c), avgdl),
-                "dense": dense.get(c["chunk_id"])} for r, c in chunks])
-    with connect() as conn:
-        conn.execute("""INSERT INTO app_meta (key, value) VALUES ('bm25', %s)
-                        ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value""", (Jsonb({"avgdl": avgdl}),))
+        index.publish(r, dense)
     return qs.counts()
+
+
+def library_doc_keys() -> set[str]:
+    """Document versions that came from the SOP library (upload, SharePoint, ...), not from this folder."""
+    with connect() as conn:
+        return {k for (k,) in conn.execute("SELECT doc_key FROM source_document WHERE connector_id <> 'sop-folder' "
+                                           "AND state <> 'removed' AND doc_key IS NOT NULL")}
 
 
 def embed_missing() -> int:
@@ -134,6 +123,7 @@ def main(argv=None) -> int:
             print(f"REJECTED {f.name}: {len(rep.errors)} verification errors, e.g. {rep.errors[:3]}")
             continue
         rows = build_rows(parsed, file_name=f.name, file_sha256=digest)
+        rows.document["verified"] = rep.ok
         all_rows.append(rows)
         kinds = {}
         for c in rows.chunks:
@@ -144,20 +134,19 @@ def main(argv=None) -> int:
     if not a.no_embed and not settings.embeddings_configured:
         print("dense embeddings skipped: no embedding provider in .env (keyword search works; run --embed-only later)")
     print("qdrant:", load_qdrant(all_rows, embed))
-    ns.ensure_schema()
     if not a.files and not failed:      # full run: drop versions whose source file is gone (e.g. an SOP was re-issued)
-        keep = {r.document["doc_key"] for r in all_rows}
+        keep = {r.document["doc_key"] for r in all_rows} | library_doc_keys()
         stale = (qs.doc_keys() | ns.doc_keys()) - keep
         for key in sorted(stale):
-            qs.delete_doc(key)
-            ns.delete_document(key)
+            index.unpublish(key)
         if stale:
             print("removed stale versions:", ", ".join(sorted(stale)))
-    for rows in all_rows:
-        ns.load_document(rows)
-    print("neo4j cross-references:", ns.link_corpus())
+    done = index.finish(f"ingest CLI: {len(all_rows)} file(s)", rebuild=not a.no_kg, force_keywords=not a.files)
+    print("versions:", done["versions"] or "no change")
+    print("neo4j cross-references:", done["xrefs"])
     if not a.no_kg:
-        print("neo4j kg:", ns.load_kg(extract_all(effective_tables(all_rows))))
+        print("neo4j kg:", done["rules"])
+    print("keywords:", done["keywords"], "· index version", done["index_version"])
     q = qs.counts()
     with connect() as conn:
         conn.execute("INSERT INTO app_meta (key, value) VALUES ('sop_ingest', %s) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value",

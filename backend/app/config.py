@@ -75,6 +75,17 @@ class Settings(BaseSettings):
     escalate_after_days: int = 5
     action_ttl_s: int = 600
 
+    # SOP library (app/sources): documents added while the app runs. "embedded" = the API process runs the worker
+    # loop in a background thread and each job in a separate low-priority process, so chat is never slowed down;
+    # "external" = run `python -m app.sources.worker` yourself (its own container in production); "off" = no worker.
+    ingest_worker: str = "embedded"
+    ingest_max_mb: int = 25
+    ingest_poll_s: float = 2.0
+    index_watch_s: float = 5.0              # how often the API checks whether the SOP index changed
+    # Connectors beyond upload and the local folder. JSON list of {id, kind, name, config}; secrets come from env vars
+    # named in config (e.g. "client_secret_env": "SP_CLIENT_SECRET"), never from this list. See app/sources/connectors.
+    source_connectors: str = ""
+
     audit_dir: str = "./audit"
     log_level: str = "INFO"
 

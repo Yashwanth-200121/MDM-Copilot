@@ -3,9 +3,10 @@
 //   Workspace   worklist (left) · the selected batch's page (centre) · Copilot pane (right)
 //   Ask Copilot the full-screen chat with history (the same conversation the pane was showing)
 //   Review      MDM team only: rated answers waiting for approval (Review.tsx)
+//   SOP library MDM team only: add / update / remove SOP documents and their sources while the app runs (Library.tsx)
 // Batch data comes from /api/batches and /api/batches/{id}: the same role-scoped data the chat tools use, no LLM.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Bell, BookOpen, Check, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, FileText, FileWarning, LayoutGrid, MessagesSquare,
+import { AlertTriangle, Bell, BookOpen, Check, Library, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, FileText, FileWarning, LayoutGrid, MessagesSquare,
   RefreshCw, Search, ShieldAlert, ShieldCheck, Sparkles, Undo2, X } from "lucide-react";
 import { backend } from "./lib/api";
 import type { User } from "./lib/api";
@@ -16,6 +17,7 @@ import { UserMenu } from "./UserMenu";
 import { ThemeMenu } from "./ThemeMenu";
 import { Passage } from "./Passage";
 import { ReviewPage } from "./Review";
+import { LibraryPage } from "./Library";
 
 type Any = Record<string, any>;
 type Row = { cr_id: string; type: string; vendor: string; status: string; with: string | null; step: string | null;
@@ -407,11 +409,11 @@ function BatchPage({ cid, onAsk, onOpenCopilot, reloadKey, onChanged }: {
 }
 
 export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
-  type View = "work" | "chat" | "review";
+  type View = "work" | "chat" | "review" | "library";
   const reviewer = user.role === "mdm_team";
   const [view, setView] = useState<View>(() => {
     const v = localStorage.getItem("mdm.view");
-    return v === "chat" ? "chat" : v === "review" && reviewer ? "review" : "work";
+    return v === "chat" ? "chat" : (v === "review" || v === "library") && reviewer ? v : "work";
   });
   const go = (v: View) => { setView(v); localStorage.setItem("mdm.view", v); };
   // answers waiting for review, shown on the tab (refreshed every minute and whenever the review page loads)
@@ -500,12 +502,18 @@ export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }
           <span className="tb-app">MDM Copilot<small>Vendor master</small></span>
         </div>
         <nav className="tb-nav" role="tablist">
-          <button role="tab" aria-selected={view === "work"} className={view === "work" ? "on" : ""} onClick={() => go("work")}><LayoutGrid size={15} /> Workspace</button>
-          <button role="tab" aria-selected={view === "chat"} className={view === "chat" ? "on" : ""} onClick={() => go("chat")}><MessagesSquare size={15} /> Ask Copilot</button>
+          <button role="tab" aria-selected={view === "work"} className={view === "work" ? "on" : ""} onClick={() => go("work")} title="Workspace" aria-label="Workspace"><LayoutGrid size={15} /> <span className="tb-label">Workspace</span></button>
+          <button role="tab" aria-selected={view === "chat"} className={view === "chat" ? "on" : ""} onClick={() => go("chat")} title="Ask Copilot" aria-label="Ask Copilot"><MessagesSquare size={15} /> <span className="tb-label">Ask Copilot</span></button>
           {reviewer && (
             <button role="tab" aria-selected={view === "review"} className={view === "review" ? "on" : ""} onClick={() => go("review")}
-              title="Rated answers waiting for the MDM team's review">
-              <ClipboardCheck size={15} /> Review answers{toReview > 0 && <span className="tb-badge">{toReview}</span>}
+              title="Rated answers waiting for the MDM team's review" aria-label="Review answers">
+              <ClipboardCheck size={15} /> <span className="tb-label">Review answers</span>{toReview > 0 && <span className="tb-badge">{toReview}</span>}
+            </button>
+          )}
+          {reviewer && (
+            <button role="tab" aria-selected={view === "library"} className={view === "library" ? "on" : ""} onClick={() => go("library")}
+              title="Add or update the SOP documents the Copilot answers from" aria-label="SOP library">
+              <Library size={15} /> <span className="tb-label">SOP library</span>
             </button>
           )}
         </nav>
@@ -516,7 +524,9 @@ export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }
         </div>
       </header>
 
-      {view === "review" ? (
+      {view === "library" ? (
+        <div className="shell-body"><main className="ws-main rv-main"><LibraryPage /></main></div>
+      ) : view === "review" ? (
         <div className="shell-body"><main className="ws-main rv-main"><ReviewPage onCount={setToReview} /></main></div>
       ) : view === "chat" ? (
         <div className="shell-body"><Chat user={user} onSignOut={onSignOut} initialThreadId={thread.current} onThread={onThread} /></div>

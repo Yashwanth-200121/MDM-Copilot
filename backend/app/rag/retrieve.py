@@ -5,6 +5,8 @@ CLI: python -m app.rag.retrieve "who approves a bank change above 50 lakh?"
 """
 from __future__ import annotations
 
+import logging
+
 import sys
 from collections import Counter
 from functools import lru_cache
@@ -16,6 +18,8 @@ from app.rag import rerank as rr
 from app.rag import sparse
 from app.rag.synonyms import QueryInfo, analyse
 from app.stores import qdrant_store as qs
+
+log = logging.getLogger(__name__)
 
 TOP_FUSED = 30
 TOP_FINAL = 8
@@ -189,8 +193,16 @@ def add_related(main: Retrieval, extras: list[Retrieval], per_query: int = 3, bu
 def _doc_freq() -> Counter:
     """In how many SOP documents each search token appears (from the same source files the documents are built from)."""
     df: Counter = Counter()
+    known = set()
     for f in (REPO_ROOT / "data" / "sop_truth").glob("*.yaml"):
         df.update(set(sparse.tokenize(f.read_text(encoding="utf-8"))))
+        known.add(f.stem.split("_")[0])
+    try:                                  # SOPs added through the SOP library have no answer key: use their passages
+        for doc_id, text in qs.texts_by_doc().items():
+            if doc_id not in known:
+                df.update(set(sparse.tokenize(text)))
+    except Exception as e:
+        log.warning("library vocabulary unavailable: %s", e)
     return df
 
 

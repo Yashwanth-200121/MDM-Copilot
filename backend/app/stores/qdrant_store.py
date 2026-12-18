@@ -62,6 +62,58 @@ def upsert(points: list[dict]) -> None:
         client().upsert(COLLECTION, points=batch[i:i + 128], wait=True)
 
 
+def replace_doc(doc_key: str, points: list[dict]) -> int:
+    """Swap one document version's chunks without a moment where it has none: write the new points first (same chunk
+    id = same point), then delete the old points this version no longer has. Returns how many old points went."""
+    upsert(points)
+    keep = {point_id(p["chunk_id"]) for p in points}
+    old = [p.id for p in _scroll(_match("doc_key", doc_key), payload=False)]
+    gone = [i for i in old if str(i) not in keep]
+    for i in range(0, len(gone), 512):
+        client().delete(COLLECTION, points_selector=models.PointIdsList(points=gone[i:i + 512]), wait=True)
+    return len(gone)
+
+
+def _scroll(flt: models.Filter | None = None, payload=True):
+    offset = None
+    while True:
+        pts, offset = client().scroll(COLLECTION, scroll_filter=flt, limit=512, offset=offset, with_payload=payload,
+                                      with_vectors=False)
+        yield from pts
+        if offset is None:
+            return
+
+
+def all_texts() -> list[tuple[str, str]]:
+    """(chunk_id, text that was indexed) for every point: context prefix + content, as at ingest."""
+    if not client().collection_exists(COLLECTION):
+        return []
+    return [(p.payload["chunk_id"], f"{p.payload.get('context_prefix', '')}\n\n{p.payload.get('content', '')}")
+            for p in _scroll(payload=["chunk_id", "context_prefix", "content"])]
+
+
+def texts_by_doc() -> dict[str, str]:
+    """All passage text per doc_id (vocabulary of SOPs that have no answer-key YAML)."""
+    out: dict[str, list[str]] = {}
+    if not client().collection_exists(COLLECTION):
+        return {}
+    for p in _scroll(payload=["doc_id", "content"]):
+        out.setdefault(p.payload.get("doc_id") or "", []).append(p.payload.get("content") or "")
+    return {k: "\n".join(v) for k, v in out.items() if k}
+
+
+def set_sparse(vectors: dict[str, tuple[list[int], list[float]]]) -> None:
+    items = list(vectors.items())
+    for i in range(0, len(items), 256):
+        client().update_vectors(COLLECTION, points=[
+            models.PointVectors(id=point_id(cid), vector={"bm25": models.SparseVector(indices=v[0], values=v[1])})
+            for cid, v in items[i:i + 256]], wait=True)
+
+
+def set_doc_payload(doc_key: str, payload: dict) -> None:
+    client().set_payload(COLLECTION, payload=payload, points=_match("doc_key", doc_key), wait=True)
+
+
 def unembedded(limit: int = 10_000) -> list[dict]:
     pts, _ = client().scroll(COLLECTION, scroll_filter=_match("embedded", False), limit=limit, with_payload=True)
     return [p.payload for p in pts]

@@ -110,7 +110,7 @@ export function createApp(env = process.env) {
     // a request from the page this runtime serves itself is same-origin, never cross-site
     const self = STATIC_DIR && o && (o === `https://${req.headers.host}` || o === `http://${req.headers.host}`);
     cb(!o || self || ORIGINS.includes(o) ? null : new Error(`Origin not allowed: ${o}`), {
-      origin: true, credentials: true, allowedHeaders: ["content-type", "accept", "authorization", "last-event-id"],
+      origin: true, credentials: true, allowedHeaders: ["content-type", "accept", "authorization", "last-event-id", "x-file-name"],
     });
   }));
   app.use((req, res, next) => {
@@ -158,6 +158,26 @@ export function createApp(env = process.env) {
   });
   app.use(BASE_PATH, scopeMiddleware);
   app.use(createCopilotExpressHandler({ runtime, basePath: BASE_PATH, cors: false }));
+
+  // SOP library upload: the file's bytes pass through as they are (the JSON proxy below is capped at 64 kB).
+  // The backend checks the role (MDM team), size, type and content; this only forwards with the signed scope.
+  const UPLOAD_MB = Number(env.INGEST_MAX_MB) || 25;
+  app.post("/api/backend/api/library/upload", scopeMiddleware,
+    express.raw({ type: () => true, limit: `${UPLOAD_MB + 1}mb` }), async (req, res) => {
+      const headers = { "content-type": "application/octet-stream", "x-file-name": String(req.headers["x-file-name"] || "") };
+      for (const h of SIGNED) if (req.headers[h]) headers[h] = req.headers[h];
+      const qs = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+      try {
+        const up = await fetch(`${BACKEND_URL}/api/library/upload${qs}`, {
+          method: "POST", headers, body: Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0),
+          signal: AbortSignal.timeout(120_000),
+        });
+        res.status(up.status).set("content-type", up.headers.get("content-type") || "application/json").send(await up.text());
+      } catch (err) {
+        console.error(`[upload] ${err.message}`);
+        res.status(502).json({ error: "Backend unreachable" });
+      }
+    });
 
   app.use("/api/backend", scopeMiddleware, express.json({ limit: "64kb" }), async (req, res) => {
     if (!req.path.startsWith("/api/")) return res.status(404).json({ error: "Not found" });
