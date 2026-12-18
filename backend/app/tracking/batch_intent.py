@@ -26,8 +26,8 @@ from app.tracking import catalog
 
 log = logging.getLogger(__name__)
 
-ASPECTS = ("field", "details", "documents", "status", "action", "other", "unclear")
-PROMPT_VERSION = "1"
+ASPECTS = ("field", "details", "documents", "status", "action", "edit", "other", "unclear")
+PROMPT_VERSION = "2"
 MODEL_TIMEOUT_S = 8.0
 CACHE_TTL_S = 30 * 24 * 3600
 
@@ -35,6 +35,20 @@ _APPROVE = r"(a?p{1,2}r{1,2}o{1,2}ve?|apporve|aprvoe)"          # "Aprrove Batch
 ACTION_RE = re.compile(rf"^\W*(please |pls |kindly )?((can|could|will) you |i want to |i'd like to |let me |go ahead and )?"
                        rf"({_APPROVE}|reject|send (it |this )?back|sign off|validate|upload)\b|"
                        rf"\b({_APPROVE}|reject) (it|this|that|the batch|batch|this batch|the request)\b", re.I)
+# "Change the bank account in batch 3872", "can we change the bank details of 3872?": a wish to change what the batch
+# holds. The chat can't edit a batch; the answer is how it can be changed in its current state (SOP-MDM-011).
+_EDIT_VERB = r"(change|modify|edit|amend|correct|rectify|revise|replace|fix|update(?!s?\s+(on|about|for|regarding)\b))"
+EDIT_RE = re.compile(rf"^\W*(please |pls |kindly )?((can|could|may|shall|should) (we|i|you|someone|the requester) |"
+                     rf"(how|where) (do|can|should|would) (we|i) |how to |is it possible to |i (want|need|would like|'d like) to |"
+                     rf"we (want|need|would like) to |let me |go ahead and |want to |need to )?(still )?{_EDIT_VERB}\b", re.I)
+# "Who will approve 3872 next?" asks about the route; it is not a request to approve
+ASKING_RE = re.compile(r"^\W*(who|whom|whose|when|which|why|what|where|how (long|soon|many))\b", re.I)
+
+
+def is_action(text: str) -> bool:
+    return bool(ACTION_RE.search(text)) and not ASKING_RE.match(text)
+
+
 DOCS_RE = re.compile(r"\b(documents?|docs|attach\w*|uploaded|files?|annexures?)\b", re.I)
 DETAILS_RE = re.compile(r"\b(details?|fields?|full (record|data|info\w*)|all (the )?(info\w*|data|values)|what('s| is) in|"
                         r"show (me )?(the )?(full )?record|(vendor|batch) (info\w*|data|record)|"
@@ -79,8 +93,10 @@ def _label(matches: list[catalog.Match]) -> str | None:
 
 # ---------------------------------------------------------------- 1. shortcut (deterministic, strict)
 def shortcut(text: str) -> Understanding | None:
-    if ACTION_RE.search(text):
+    if is_action(text):
         return Understanding("action", source="shortcut")
+    if EDIT_RE.search(text):
+        return Understanding("edit", wanted_fields(text), source="shortcut")
     matches, rest = catalog.get().match(text)
     rest = [w for w in rest if w not in FILLER]
     if matches:
@@ -109,8 +125,10 @@ def wanted_fields(text: str) -> list[str]:
 
 
 def rules(text: str) -> Understanding:
-    if ACTION_RE.search(text):
+    if is_action(text):
         return Understanding("action")
+    if EDIT_RE.search(text):
+        return Understanding("edit", wanted_fields(text))
     matches, rest = catalog.get().match(text)
     if matches:
         return Understanding("field", _dedupe([t for m in matches for t in m.phrase.targets]), _label(matches))
@@ -131,7 +149,7 @@ The fields a batch can carry, by section:
 {catalog}
 
 Reply with JSON only:
-{{"aspect": "field" | "details" | "documents" | "status" | "action" | "other" | "unclear",
+{{"aspect": "field" | "details" | "documents" | "status" | "action" | "edit" | "other" | "unclear",
   "fields": [exact field names from the list],
   "sections": [exact section names from the list],
   "label": short heading for what was asked, or null,
@@ -148,6 +166,9 @@ aspect:
 - documents: attachments, uploaded files, annexures.
 - status: where the batch is, who has it, progress, timeline, SLA, next step, delays.
 - action: they want to approve, reject, send back, validate or upload it.
+- edit: they want to change, correct or update something the batch holds, or ask whether or how it can be changed
+  ("change the bank account in <batch>", "can we correct the GSTIN of <batch>?"). Put what they want changed in
+  "fields" / "sections" if they say. Asking what the batch changes is details, not edit.
 - other: any other question about the batch (who raised it, why it was sent back, comments, dates, reasons, history,
   comparisons, whether something changed).
 - unclear: you cannot tell which fields they mean. Give the likeliest as options.
@@ -173,6 +194,9 @@ def _from_model(d: dict) -> Understanding:
             first = targets.index(members[0])
             targets = [t for t in targets if t not in members]
             targets.insert(min(first, len(targets)), f"group:{g}")
+    if aspect == "edit":                           # keep what they want changed, if they said
+        options = []
+        return Understanding(aspect, targets, label[:60] if label else None, [], "model")
     if aspect == "field" and not targets:          # asked for fields the catalog doesn't have, or named none
         aspect = "unclear"
     if aspect != "field":

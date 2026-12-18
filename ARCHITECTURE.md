@@ -156,13 +156,18 @@ aliases and topics such as GST = GSTIN + GST category), by `tracking/batch_inten
 2. **Cache**: the same question with batch IDs removed, from memory or `query_cache` (kind `batch_intent`, 30 days;
    the key includes the catalog version, so editing the catalog invalidates it).
 3. **Model**: luna (`reasoning_effort=none`, JSON, 8 s timeout) fills a fixed form — aspect (field / details /
-   documents / status / action / other / unclear), fields, sections, label, options. Every name is checked against the
+   documents / status / action / edit / other / unclear), fields, sections, label, options. Every name is checked against the
    catalog; unknown names are dropped. The batch ID is never sent.
 4. **Rules**: when the model is unavailable or slow, every catalog phrase (weak ones too), then keywords.
 
 Unknown words never widen an answer to the whole record: they send the question to the model, and `unclear` shows a
 `choice` card (likely fields, full record, status) whose buttons the shortcut answers. Weak aliases ("state",
-"account", "bank") never decide alone. Measured on `evals/batch_questions.yaml`: 55/55, model median ~1.3 s on a
+"account", "bank") never decide alone. A wish to change the batch ("change the bank account in 3872", "can we correct
+the GSTIN of 4092?") is aspect `edit`: the chat can't edit a batch, so it shows the status card and says how it can be
+changed from its current state and who acts (`engine.edit_answer`: draft → requester edits it; in approval → the holder
+sends it back, or the requester withdraws it before the Validator step; sent back → correct and resubmit within 15
+days; closed / rejected → raise a new batch), noting that a bank change restarts approval from step 1 (SOP-MDM-011,
+SOP-MDM-004). Measured on `evals/batch_questions.yaml`: 60/60, model median ~1.3 s on a
 cache miss (most of it the network round trip); shortcut and cache hits ~0 ms.
 
 ### 2.4 Action path

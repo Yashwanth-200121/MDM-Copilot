@@ -107,3 +107,25 @@ async def test_model_small_talk_is_answered_as_small_talk(monkeypatch):
     monkeypatch.setattr(engine, "understand", smalltalk)
     evs = [e async for e in engine._run_turn(Scope("U104", "n@x", "N", "requester"), "thanks, that helps", [])]
     assert "You're welcome." in "".join(e[1] for e in evs if e[0] == "text")
+
+
+# ---------------------------------------------------------------- another vendor named after a batch was discussed
+PREV_V = [{"role": "user", "content": "Who will approve batch 3872 next?"},
+          {"role": "assistant", "content": "BATCH-2026-003872 (Shree Ganesh Hydraulics Pvt Ltd) is with Rahul Iyer."}]
+
+
+def test_form_naming_another_vendor_searches_instead_of_the_earlier_batch():
+    r = router._from_form({"intent": "status", "about_previous_batch": True, "vendor": "Welspun"}, "how is welspun", PREV_V)
+    assert (r.intent, r.cr_ids, r.vendor_query) == ("search", [], "Welspun")
+
+
+def test_form_naming_the_earlier_batchs_vendor_stays_on_that_batch():
+    r = router._from_form({"intent": "status", "about_previous_batch": True, "vendor": "Shree Ganesh Hydraulics"},
+                          "how is shree ganesh hydraulics doing", PREV_V)
+    assert (r.intent, r.cr_ids) == ("status", ["BATCH-2026-003872"])
+
+
+def test_form_generic_vendor_word_is_not_a_vendor_name():
+    r = router._from_form({"intent": "status", "about_previous_batch": True, "vendor": "the vendor"},
+                          "what is the vendor's status", PREV_V)
+    assert (r.intent, r.cr_ids) == ("status", ["BATCH-2026-003872"])

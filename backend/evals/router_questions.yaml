@@ -12,6 +12,11 @@ cases:
   - {q: "and who raised it", prev: true, intent: status, batch: BATCH-2026-003872}
   - {q: "how is the shree ganesh traders request doing", intent: search}
   - {q: "status of V1000234", intent: search}
+  # another vendor named right after a batch was discussed: about that vendor, not the earlier batch
+  - {q: "how is welspun", prev: true, intent: search}
+  - {q: "any update on tata steel?", prev: true, intent: search}
+  - {q: "how is it doing", prev: true, intent: status, batch: BATCH-2026-003872}
+  - {q: "how is shree ganesh hydraulics doing", prev: true, intent: [status, search]}
 
   # ---- lists
   - {q: "what's pending with me", intent: status_list}

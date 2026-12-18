@@ -186,3 +186,66 @@ async def test_unsupported_per_call_effort_falls_back_for_that_call_only(monkeyp
 def test_model_listing_a_whole_section_field_by_field_becomes_the_section():
     tax = [f for f, x in CAT.fields.items() if x.group == "Tax"]
     assert bi._from_model({"aspect": "field", "fields": tax + ["Bank key (IFSC)"]}).targets == ["group:Tax", "Bank key (IFSC)"]
+
+
+# ---------------------------------------------------------------- "change the bank account in 3872": how, not the values
+@pytest.mark.parametrize("q,targets", [
+    ("Change the bank account in batch 3872", ["Bank account number"]),
+    ("can we change the bank details of batch 3872?", ["group:Bank"]),
+    ("how do I correct the GSTIN of 3872", ["Tax Number 3 (GSTIN)"]),
+    ("please update the IFSC in batch 3872", ["Bank key (IFSC)"]),
+    ("i want to modify batch 3872", []),
+])
+def test_wanting_to_change_a_batch_is_an_edit_question(q, targets):
+    u = bi.shortcut(q)
+    assert u and u.aspect == "edit" and u.targets == targets
+    assert bi.rules(q).aspect == "edit"
+
+
+@pytest.mark.parametrize("q", ["update on batch 3872", "any updates on 3872?", "what does batch 3872 change",
+                               "did the GSTIN change in 3872?", "bank account of 3872"])
+def test_asking_about_changes_or_updates_is_not_an_edit(q):
+    u = bi.shortcut(q) or bi.rules(q)
+    assert u.aspect != "edit"
+
+
+def test_model_edit_form_keeps_what_they_want_changed():
+    u = bi._from_model({"aspect": "edit", "sections": ["Bank"], "options": ["City"]})
+    assert u.aspect == "edit" and u.targets == ["group:Bank"] and u.options == []
+
+
+def _edit_case(status, me, holder="U024", step_role="approver"):
+    from app.agent import engine
+    data = {"cr": {"cr_id": "BATCH-2026-003872", "status": status, "requester_id": "U100", "current_holder_id": holder,
+                   "current_step_label": "Approver1 (Procurement Head)"},
+            "steps": [{"state": "pending", "step_role": step_role}]}
+    tl = {"requester": "Ananya Shah", "status_label": "In progress — with Approver1 (Procurement Head): Rahul Iyer"}
+    return engine.edit_answer(engine.Scope(me, "x@x", "X", "requester"), data, tl, ["group:Bank"], "change bank details")
+
+
+def test_edit_in_approval_explains_send_back_by_the_holder():
+    a = _edit_case("in_approval", "U100")
+    assert "can't be edited" in a and "Rahul Iyer" in a and "sends it back to you" in a and "you correct it" in a
+    assert "withdraw it" in a and "restarts from step 1" in a and "cancelled cheque" in a
+
+
+def test_edit_asked_by_the_holder_tells_them_to_send_it_back():
+    a = _edit_case("in_approval", "U024")
+    assert "It's with you" in a and "send it back to Ananya Shah" in a and "R07" in a
+
+
+def test_edit_past_the_validator_only_mdm_can_withdraw():
+    assert "only the MDM team can withdraw" in _edit_case("in_approval", "U100", holder="U200", step_role="validator")
+
+
+@pytest.mark.parametrize("status,phrase", [("draft", "View Drafts"), ("sent_back", "resubmit it within 15 calendar days"),
+                                           ("closed", "raise a new bank details change batch"),
+                                           ("rejected", "can't be reopened")])
+def test_edit_answer_follows_the_batch_state(status, phrase):
+    assert phrase in _edit_case(status, "U100")
+
+
+@pytest.mark.parametrize("q", ["Who will approve batch 3872 next?", "when will finance approve 3872",
+                               "which step will reject 3872 if the GSTIN is wrong"])
+def test_asking_about_approval_is_not_a_request_to_approve(q):
+    assert bi.shortcut(q) is None and bi.rules(q).aspect != "action"
