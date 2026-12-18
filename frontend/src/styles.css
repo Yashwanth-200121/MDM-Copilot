@@ -706,7 +706,7 @@ html, body, #root { height: 100%; margin: 0; }
 .tb-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 @media (max-width: 1100px) { .tb-right .scope-pill { display: none; } .tb-app small { display: none; } }
 .shell-body { flex: 1; min-height: 0; display: flex; }
-.shell-body > .main { flex: 1; }
+.shell-body > .main { flex: 1; min-width: 0; }   /* a long chat title ellipsises instead of widening the page */
 .shell .sidebar .logo, .shell .sb-brand-text, .shell .sb-foot, .shell .sidebar .user-menu { display: none; }
 .shell .sb-brand { justify-content: flex-end; padding: 10px 10px 4px; }
 
@@ -1122,7 +1122,16 @@ html, body, #root { height: 100%; margin: 0; }
 .bp-card .bp-actions .ghost svg { color: #fff; }
 
 /* chips above the message box (new-chat SOP starters and follow-ups): Welspun indigo pills with a wand */
-.input-stack .chips { justify-content: flex-start; gap: 8px; padding: 0 4px 10px; }
+/* same column as the message box (CopilotKit's max-w-3xl, mx-auto, px-4 until the chat is 48rem wide), so the wand
+   and the first chip line up with the box's left edge */
+.input-stack .chips { justify-content: flex-start; gap: 8px; width: 100%; max-width: 48rem; margin: 0 auto; box-sizing: border-box; padding: 0 16px 10px; }
+@container (min-width: 48rem) { .input-stack .chips { padding-left: 0; padding-right: 0; } }
+/* CopilotKit paints every [data-copilotkit] element with its background (white); on the grey Ask Copilot page that left
+   a white strip behind the messages with the avatar and the question bubble flush against its edges. Messages sit
+   on the page itself, in the message box's column. */
+.chat-inner .copilotKitMessages, .chat-inner .copilotKitMessage { background: transparent !important; }
+/* ... and the chips + box area fades into that grey page, so an answer scrolling underneath never shows through the chips */
+.shell-body .chat-inner div.input-stack.input-stack { background: linear-gradient(to bottom, rgba(245, 246, 249, 0), #f5f6f9 22px) !important; }
 .input-stack .chips-label { color: var(--mdm-brand); margin-right: 2px; }
 .input-stack .chip { background: #fff; border: 1px solid #d9daef; color: var(--mdm-brand); font-weight: 600; font-size: 12.5px; padding: 6px 13px; }
 .input-stack .chip:hover { background: var(--mdm-brand-bg); border-color: var(--mdm-brand); color: var(--mdm-brand); transform: translateY(-1px); }
@@ -1160,3 +1169,20 @@ html, body, #root { height: 100%; margin: 0; }
 .chat-inner .req.conditional { background: var(--mdm-brand-bg); color: var(--mdm-brand); }
 .chat-inner .req.optional { background: #f2f4f7; color: #5d6578; }
 .chat-inner .checklist li { gap: 12px; }
+
+/* ================================================================ voice input: mic button at the left of the message box */
+.voice { position: relative; display: inline-flex; align-items: center; }
+.voice-btn { width: 34px; height: 34px; border-radius: 10px; border: 0; background: transparent; color: #8a93a5; cursor: pointer;
+  display: inline-grid; place-items: center; position: relative; transition: color .12s, background .12s; }
+.voice-btn:hover:not(:disabled) { color: var(--mdm-brand); background: var(--mdm-brand-bg); }
+.voice-btn:focus-visible { outline: 2px solid var(--mdm-brand); outline-offset: 2px; }
+.voice-btn.starting, .voice-btn.finishing { color: var(--mdm-brand); cursor: progress; }
+/* listening: red stop button with a ring that grows with the input level, so it is obvious the mic is live */
+.voice-btn.listening { color: #fff; background: #d92d20; border-radius: 50%; }
+.voice-btn.listening::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(217, 45, 32, .35);
+  transform: scale(calc(1 + var(--lvl, 0) * .35)); transition: transform .1s linear; pointer-events: none; }
+.voice-btn.listening:hover { background: #b42318; color: #fff; }
+.voice-err { position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 30; width: max-content; max-width: 300px;
+  background: #1f2433; color: #fff; font-size: 12.5px; line-height: 1.4; padding: 7px 10px; border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, .2); }
+@media (prefers-reduced-motion: reduce) { .voice-btn.listening::after { transition: none; } }

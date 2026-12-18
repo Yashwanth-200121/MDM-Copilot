@@ -4,7 +4,8 @@ import type React from "react";
 import {
   CopilotChat, CopilotChatInput, useAgent, UseAgentUpdate, useCopilotKit, useRenderTool,
 } from "@copilotkit/react-core/v2";
-import { History, Maximize2, MessageSquarePlus, Minimize2, PanelLeft, PanelRight, PanelRightOpen, ShieldCheck, Sparkles, WandSparkles, X } from "lucide-react";
+import { History, Loader2, Maximize2, MessageSquarePlus, Mic, Minimize2, PanelLeft, PanelRight, PanelRightOpen, ShieldCheck, Sparkles, Square, WandSparkles, X } from "lucide-react";
+import { VoiceSession } from "./lib/voice";
 import { SOP_CHIPS, Welcome } from "./Welcome";
 import { ContextRail, type Focus } from "./ContextRail";
 import { AGENT_ID, backend, safeParse } from "./lib/api";
@@ -58,8 +59,95 @@ const newThreadId = () =>
 // so they stay in view while scrolling. The chat measures that area, so the messages never slide under the chips.
 const ChipsContext = createContext<{ items: Suggestion[]; onPick: (text: string) => void }>({ items: [], onPick: () => {} });
 
+// ---- voice input: the mic button at the left of the message box (lib/voice.ts). Click to talk, click again to stop;
+// the words appear in the box as they are recognised and stay there to be checked, then sent with the send button.
+// Escape while listening discards what was said.
+const VoiceInputContext = createContext<{ value: string; onChange?: (value: string) => void }>({ value: "" });
+
+function VoiceButton() {
+  const { value, onChange } = useContext(VoiceInputContext);
+  const [phase, setPhase] = useState<"idle" | "starting" | "listening" | "finishing">("idle");
+  const [level, setLevel] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const session = useRef<VoiceSession | null>(null);
+  const before = useRef("");                       // what was already typed; the speech is added after it
+  const btn = useRef<HTMLButtonElement>(null);
+  const write = useCallback((spoken: string) => {
+    const typed = before.current.replace(/\s+$/, "");
+    onChange?.(typed && spoken ? `${typed} ${spoken}` : typed || spoken);
+  }, [onChange]);
+  const focusBox = () => btn.current?.closest(".copilotKitInput")?.querySelector("textarea")?.focus();
+
+  useEffect(() => () => session.current?.cancel(), []);
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => setError(null), 5000);
+    return () => clearTimeout(t);
+  }, [error]);
+  useEffect(() => {
+    if (phase !== "listening" && phase !== "starting") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      session.current?.cancel();
+      session.current = null;
+      onChange?.(before.current);
+      setPhase("idle");
+      setLevel(0);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, onChange]);
+
+  if (!VoiceSession.supported()) return null;
+
+  const start = async () => {
+    setError(null);
+    before.current = value;
+    const s = new VoiceSession({ onText: write, onLevel: setLevel, onError: (m) => setError(m) });
+    session.current = s;
+    setPhase("starting");
+    try {
+      await s.start();
+      if (session.current === s) setPhase("listening");
+    } catch (e) {
+      if (session.current === s) {
+        session.current = null;
+        setPhase("idle");
+        setError((e as Error).message);
+      }
+    }
+  };
+  const stop = async () => {
+    const s = session.current;
+    if (!s) return;
+    setPhase("finishing");
+    setLevel(0);
+    const text = await s.stop();
+    if (session.current !== s) return;
+    session.current = null;
+    write(text);
+    setPhase("idle");
+    focusBox();
+  };
+
+  const busy = phase === "starting" || phase === "finishing";
+  const label = phase === "idle" ? "Speak your question" : phase === "starting" ? "Starting the microphone…"
+    : phase === "listening" ? "Listening — click to stop (Esc to discard)" : "Finishing…";
+  return (
+    <span className="voice">
+      <button ref={btn} type="button" className={`voice-btn ${phase}`} onClick={phase === "idle" ? start : stop}
+        disabled={phase === "finishing"} title={label} aria-label={label} aria-pressed={phase === "listening"}
+        style={{ "--lvl": level.toFixed(2) } as React.CSSProperties}>
+        {busy ? <Loader2 size={17} className="spin" /> : phase === "listening" ? <Square size={13} fill="currentColor" /> : <Mic size={18} />}
+      </button>
+      {error && <span className="voice-err" role="alert">{error}</span>}
+    </span>
+  );
+}
+
 function InputWithChips(props: ComponentProps<typeof CopilotChatInput>) {
   const { items, onPick } = useContext(ChipsContext);
+  const voice = useMemo(() => ({ value: String(props.value ?? ""), onChange: props.onChange }), [props.value, props.onChange]);
   return (
     <div className="input-stack">
       {items.length > 0 && (
@@ -70,7 +158,9 @@ function InputWithChips(props: ComponentProps<typeof CopilotChatInput>) {
           ))}
         </div>
       )}
-      <CopilotChatInput {...props} />
+      <VoiceInputContext.Provider value={voice}>
+        <CopilotChatInput {...props} addMenuButton={VoiceButton as never} />
+      </VoiceInputContext.Provider>
     </div>
   );
 }

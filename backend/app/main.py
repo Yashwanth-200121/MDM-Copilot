@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import agui, auth, rest, threads
+from app.api import agui, auth, rest, threads, voice
 from app.config import get_settings
 
 logging.basicConfig(level=get_settings().log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -55,3 +55,4 @@ app.include_router(agui.router)
 app.include_router(auth.router)
 app.include_router(rest.router)
 app.include_router(threads.router)
+app.include_router(voice.router)

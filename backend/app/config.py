@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     openai_embed_model: str = "text-embedding-3-large"
     embed_budget_usd: float = 1.0           # hard stop for embedding spend per process
 
+    # Voice input (mic button in the message box): OpenAI realtime transcription. The browser streams the microphone
+    # straight to OpenAI with a short-lived client secret minted here; the API key never leaves the server.
+    # VOICE_API_KEY blank = OPENAI_API_KEY, else CHAT_API_KEY when chat runs on api.openai.com.
+    voice_api_key: SecretStr = SecretStr("")
+    voice_model: str = "gpt-live-transcribe"
+    voice_languages: str = "en,hi"          # ISO-639-1, comma-separated (English and Hindi / Hinglish)
+    voice_noise_reduction: str = "near_field"   # near_field (headset / laptop mic) | far_field (room mic) | off
+
     pg_dsn: str = "postgresql://mdm:mdm@127.0.0.1:5433/mdm_copilot"
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_api_key: SecretStr = SecretStr("")
@@ -95,6 +103,13 @@ class Settings(BaseSettings):
     @property
     def embeddings_configured(self) -> bool:
         return self.embed_provider is not None
+
+    @property
+    def voice_key(self) -> str:
+        for k in (self.voice_api_key, self.openai_api_key):
+            if k.get_secret_value():
+                return k.get_secret_value()
+        return self.chat_api_key.get_secret_value() if not self.chat_endpoint else ""
 
     @property
     def embed_model(self) -> str:
