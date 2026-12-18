@@ -411,7 +411,7 @@ export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }
   const [ctype, setCtype] = useState<string | undefined>();
   // a new batch gets a fresh Copilot conversation (the old one stays in Ask Copilot's history)
   const select = useCallback((id: string, type?: string) => { setCid(id); setCtype(type); newPaneChat.current?.(); }, []);
-  // Copilot window (like the Recruiter Copilot): always on the right. "side" = the default side panel, "wide" = the
+  // Copilot window: always on the right. "side" = the default side panel, "wide" = the
   // panel grows leftward over more of the screen, "max" = full workspace, "min" = only the "Ask MDM Copilot" button,
   // which brings the panel back. The Chat stays mounted in every state, so the conversation survives. The mode and
   // each mode's width (dragged with the handle) are remembered per user.

@@ -994,7 +994,7 @@ html, body, #root { height: 100%; margin: 0; }
 .wl-tabs button[role="tab"] { flex: 1 1 auto; white-space: nowrap; padding: 8px 9px; }
 .wl-tabs button[role="tab"]:first-child { flex: 0 1 auto; padding: 8px 12px; }
 
-/* drag handle on the Copilot's inner edge (like the Recruiter Copilot): a line plus a ⋮⋮ grip */
+/* drag handle on the Copilot's inner edge: a line plus a ⋮⋮ grip */
 .cop-resize { position: absolute; top: 0; bottom: 0; left: -7px; width: 14px; z-index: 6; cursor: col-resize; display: grid; place-items: center; outline: 0; touch-action: none; }
 .ws.dock-left .cop-resize { left: auto; right: -7px; }
 .cop-resize::before { content: ""; position: absolute; top: 0; bottom: 0; left: 6px; width: 2px; background: transparent; transition: background .15s; }
