@@ -1,3 +1,11 @@
+# Evaluation
+
+**One report with every measure:** `python -m eval.scorecard` (add `--live` to also run the golden set and both edge-case
+suites against the backend on :8200, `--tests` for the unit tests). It writes `eval/results/scorecard-<time>.md`:
+SOP parsing accuracy, knowledge-graph integrity, routing and batch-question accuracy, golden-set answer quality and
+retrieval (hit@1/@3/@5, MRR), the confidence badge against pass rate, edge-case robustness, the input guard and masking
+on a labelled set (`eval/safety_set.yaml`), access control (every user against every batch), and speed and cost per route.
+
 # Golden set: 100 SOP questions
 
 `golden_sop.yaml` holds 100 questions written from the SOP source files in `data/sop_truth/`. Each question has:
@@ -27,6 +35,8 @@ cd D:\MDM-Copilot\backend
 .venv\Scripts\python -m eval.run_golden --ids G001,G078  # a few
 .venv\Scripts\python eval\validate_golden.py             # after editing the YAML
 ```
+
+The report also has a **Confidence vs correct** table: how often answers with each confidence badge (High / Medium / Not in the SOPs) passed (decision #35).
 
 The run writes `eval/results/golden-<time>.md` (summary and every failure, with the reason) and a `.json` file with every answer.
 

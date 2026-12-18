@@ -464,6 +464,8 @@ html, body, #root { height: 100%; margin: 0; }
 .input-stack .chip:hover { border-color: var(--mdm-brand); color: var(--mdm-brand); background: var(--mdm-brand-bg); transform: translateY(-1px); }
 /* one copy button per answer, at its end, not between the lead sentence and its card */
 .chat-inner .copilotKitAssistantMessage:has(+ .copilotKitAssistantMessage) [data-testid="copilot-assistant-toolbar"] { display: none; }
+/* ...except when the next block is only the confidence badge (decision #35): the answer keeps its copy / thumbs bar */
+.chat-inner .copilotKitAssistantMessage:has(+ .copilotKitAssistantMessage .confidence) [data-testid="copilot-assistant-toolbar"] { display: flex; }
 
 /* ---------------------------------------------------------------- sign-in polish */
 .auth-card { padding: 24px 28px; }
@@ -1370,3 +1372,15 @@ html, body, #root { height: 100%; margin: 0; }
   .lib-doc-main { flex-wrap: wrap; }
   .lib-doc-tags { max-width: none; justify-content: flex-start; order: 3; width: 100%; padding-left: 44px; }
 }
+
+/* Confidence badge (Blocks.tsx ConfidenceBadge, decision #35) */
+.confidence { margin: 6px 0 2px; font-size: 12px; }
+.confidence > summary { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
+  font-weight: 500; cursor: pointer; list-style: none; user-select: none; }
+.confidence > summary::-webkit-details-marker { display: none; }
+.confidence > summary:focus-visible { outline: 2px solid var(--mdm-brand); outline-offset: 2px; }
+.confidence ul { margin: 6px 0 0; padding-left: 20px; color: var(--mdm-muted); line-height: 1.5; }
+.conf-high > summary { background: var(--mdm-green-bg); color: var(--mdm-green); }
+.conf-medium > summary { background: var(--mdm-amber-bg); color: var(--mdm-amber); }
+.conf-none > summary { background: var(--mdm-grey-bg); color: var(--mdm-muted); }
+.conf-medium ul { color: var(--mdm-amber); }

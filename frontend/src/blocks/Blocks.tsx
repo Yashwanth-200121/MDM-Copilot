@@ -1,6 +1,6 @@
 // UI blocks (ARCHITECTURE.md §9). All text is rendered as React text nodes — never as HTML.
-import { useState } from "react";
-import { AlertTriangle, BookOpen, Database, Check, CheckCircle2, Circle, ClipboardCheck, Clock, FileText, Info, Send, ShieldAlert, Undo2, X, XCircle } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { AlertTriangle, BadgeCheck, BookOpen, Database, Check, CheckCircle2, Circle, CircleSlash, ClipboardCheck, Clock, FileText, Info, Send, ShieldAlert, Undo2, X, XCircle } from "lucide-react";
 import { backend } from "../lib/api";
 import { useApp } from "../lib/context";
 
@@ -25,6 +25,7 @@ export function Block({ ui }: { ui: Any }) {
     case "choice": return <Choice b={ui} />;
     case "no_answer": return <NoAnswer b={ui} />;
     case "verify_badge": return <VerifyBadge b={ui} />;
+    case "confidence": return <ConfidenceBadge b={ui} />;
     default: return null;
   }
 }
@@ -454,4 +455,30 @@ function VerifyBadge({ b }: { b: Any }) {
     b.uncited ? "no citations" : "",
   ].filter(Boolean).join("; ");
   return <div className="callout amber small"><AlertTriangle size={14} /> Verify against the SOP before acting — {why}.</div>;
+}
+
+/* Confidence badge under every answer (decision #35): worked out from the evidence, not from the model's opinion.
+   Click it to see why. */
+const CONF_ICON: Record<string, JSX.Element> = {
+  high: <BadgeCheck size={13} />, medium: <AlertTriangle size={13} />, none: <CircleSlash size={13} />,
+};
+function ConfidenceBadge({ b }: { b: Any }) {
+  const level: string = ["high", "medium", "low", "none"].includes(b.level) ? b.level : "medium";
+  const reasons: string[] = Array.isArray(b.reasons) ? b.reasons : [];
+  const ref = useRef<HTMLDetailsElement>(null);
+  // The badge is its own block after the answer, and styles.css hides the copy / thumbs bar of a block that has another
+  // block after it. styles.css re-shows it for this case; this also does it directly, in case the CSS is cached.
+  useLayoutEffect(() => {
+    const prev = ref.current?.closest(".copilotKitAssistantMessage")?.previousElementSibling;
+    const bar = prev?.querySelector<HTMLElement>('[data-testid="copilot-assistant-toolbar"]');
+    if (bar) bar.style.display = "flex";
+  });
+  return (
+    <details ref={ref} className={`confidence conf-${level}`} open={Boolean(b.open) || level === "medium"}>
+      <summary title="Why this level? Click to see">
+        {CONF_ICON[level]}<span>{String(b.label || "")}</span>
+      </summary>
+      {reasons.length ? <ul>{reasons.map((r, i) => <li key={i}>{r}</li>)}</ul> : null}
+    </details>
+  );
 }

@@ -34,13 +34,16 @@ function scrollChatToBottom() {
 const feedbackRef: { current: (messageId: string, value: "up" | "down") => void } = { current: () => {} };
 
 // Module-level so the slot props keep one identity across renders (CopilotKit memoizes slots shallowly).
-const MESSAGE_VIEW = {
-  assistantMessage: {
-    markdownRenderer: { rehypePlugins: assistantRehypePlugins },
-    onThumbsUp: (m: { id: string }) => feedbackRef.current(m.id, "up"),
-    onThumbsDown: (m: { id: string }) => feedbackRef.current(m.id, "down"),
-  },
-};
+// Two copies, swapped when a run starts or ends: CopilotKit hides the copy / thumbs toolbar on the newest message
+// while the run is going, and its memo only redraws the LAST message when the run ends. The answer text is no longer
+// last (the confidence card follows it), so without a new slot identity its toolbar would never appear.
+const assistantSlot = () => ({
+  markdownRenderer: { rehypePlugins: assistantRehypePlugins },
+  onThumbsUp: (m: { id: string }) => feedbackRef.current(m.id, "up"),
+  onThumbsDown: (m: { id: string }) => feedbackRef.current(m.id, "down"),
+});
+const MESSAGE_VIEW_RUNNING = { assistantMessage: assistantSlot() };
+const MESSAGE_VIEW = { assistantMessage: assistantSlot() };
 
 const SCOPE_NOTE: Record<User["role"], string> = {
   requester: "Requester view · your batches only",
@@ -168,7 +171,7 @@ function InputWithChips(props: ComponentProps<typeof CopilotChatInput>) {
 const WORKING: Record<string, string> = {
   sop_search: "Reading the SOPs", get_cr_status: "Looking up the batch in the MDM tool", check_missing_items: "Checking it against the SOP checklist",
   list_my_crs: "Pulling your batches", list_sla: "Checking SLA clocks", get_approval_chain: "Finding the approval rule",
-  get_required_documents: "Finding the document list",
+  get_required_documents: "Finding the document list", answer_confidence: "Checking the evidence",
 };
 
 /** "typing" bubble while a tool runs: says what the copilot is doing instead of a grey box */
@@ -466,7 +469,7 @@ export function Chat({ user, onSignOut, pane, initialThreadId, onThread }: {
               agentId={AGENT_ID}
               threadId={threadId}
               className="chat-inner"
-              messageView={MESSAGE_VIEW as never}
+              messageView={(running ? MESSAGE_VIEW_RUNNING : MESSAGE_VIEW) as never}
               labels={{
                 chatInputPlaceholder: "Ask about an SOP, or a batch (e.g. batch 3872)…",
                 welcomeMessageText: `Hi ${user.name.split(" ")[0]} — ask me about vendor master SOPs or your batches.`,
