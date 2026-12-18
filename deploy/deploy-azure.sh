@@ -28,6 +28,9 @@ if [ -z "${REQUESTS_CA_BUNDLE:-}" ] && [ -f "$HOME/.azure/ca-bundle-zscaler.pem"
   export REQUESTS_CA_BUNDLE="$(cygpath -w "$HOME/.azure/ca-bundle-zscaler.pem" 2>/dev/null || echo "$HOME/.azure/ca-bundle-zscaler.pem")"
 fi
 
+# Build logs contain characters Windows' default code page can't print; without this the CLI crashes mid-build
+export PYTHONIOENCODING=utf-8 PYTHONUTF8=1
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 step() { printf '\033[36m==> %s\033[0m\n' "$*"; }
@@ -40,8 +43,12 @@ PY="$(command -v python || command -v python3 || command -v py || true)"
 # ---------------------------------------------------------------- subscription and CLI extension
 step "Select subscription"
 az account set --subscription "$SUBSCRIPTION"
-step "Install/upgrade the containerapp CLI extension"
-az extension add --name containerapp --upgrade --only-show-errors
+if az extension show --name containerapp -o none 2>/dev/null; then
+  step "containerapp CLI extension already installed"
+else
+  step "Install the containerapp CLI extension"
+  az extension add --name containerapp --only-show-errors
+fi
 
 # ---------------------------------------------------------------- container registry (Basic)
 if ! exists az acr show -n "$REGISTRY" -g "$RG"; then
@@ -71,10 +78,29 @@ if [ "$SKIP_BUILD" = 1 ]; then
   step "Using existing images, version $VERSION"
 else
   VERSION="$(date +%Y%m%d-%H%M%S)"
+  # Start the build in Azure without streaming its log (the CLI can crash printing progress bars on Windows),
+  # then wait for the result. One retry: npm/pip downloads on the build agent occasionally time out.
+  cloud_build() {
+    local attempt run status
+    for attempt in 1 2; do
+      run="$(az acr build -r "$REGISTRY" -g "$RG" -f "$1" -t "$2" --platform linux/amd64 --no-logs --no-wait . 2>&1 \
+        | sed -n 's/.*Queued a build with ID: *\([A-Za-z0-9]*\).*/\1/p' | tail -1)"
+      [ -n "$run" ] || { echo "Could not start the build of $2." >&2; exit 1; }
+      echo "  build run $run started (attempt $attempt)"
+      while :; do
+        status="$(az acr task show-run -r "$REGISTRY" -g "$RG" --run-id "$run" --query status -o tsv)"
+        case "$status" in Succeeded|Failed|Canceled|Error|Timeout) break ;; esac
+        sleep 15
+      done
+      [ "$status" = Succeeded ] && { echo "  $2 built"; return 0; }
+      echo "  build run $run ended: $status (log: az acr task logs -r $REGISTRY --run-id $run)" >&2
+    done
+    exit 1
+  }
   step "Build backend image in Azure (a few minutes)"
-  az acr build -r "$REGISTRY" -g "$RG" -f deploy/backend.Dockerfile -t "mdm-backend:$VERSION" --platform linux/amd64 .
+  cloud_build deploy/backend.Dockerfile "mdm-backend:$VERSION"
   step "Build web image in Azure (a few minutes)"
-  az acr build -r "$REGISTRY" -g "$RG" -f deploy/web.Dockerfile -t "mdm-web:$VERSION" --platform linux/amd64 .
+  cloud_build deploy/web.Dockerfile "mdm-web:$VERSION"
 fi
 
 # ---------------------------------------------------------------- logs and Container Apps environment

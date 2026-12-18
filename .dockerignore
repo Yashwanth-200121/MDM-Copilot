@@ -11,3 +11,8 @@ audit
 frontend/dist
 data/.ingest_log.txt
 backend/tests
+# Explicit top-level entries too (the ACR uploader does not always apply ** patterns)
+.venv*
+frontend/node_modules
+runtime/node_modules
+backend/.venv*
