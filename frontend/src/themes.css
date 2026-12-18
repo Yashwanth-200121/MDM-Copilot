@@ -51,6 +51,83 @@ html[data-theme]:not([data-theme="default"]) [data-copilotkit] {
 /* little seasonal mark after the product name */
 html[data-theme] .topbar .brand-name::after { content: var(--mdm-deco, ""); margin-left: 6px; }
 
+/* ================================================================ whole-app theming
+   styles.css writes its fixed colours as var(--th-…, <Welspun colour>). The default theme never sets --th-*, so it keeps
+   exactly the Welspun colours; every other theme sets them from its palette, so the Workspace, Ask Copilot, the Copilot
+   pane, the review page and every card follow the theme, not only the parts that already used --mdm-*. */
+html[data-theme]:not([data-theme="default"]) {
+  --th-panel: var(--mdm-panel); --th-soft: var(--mdm-grey-bg); --th-track: var(--mdm-line);
+  --th-line: var(--mdm-line); --th-line-strong: color-mix(in srgb, var(--mdm-line) 65%, var(--mdm-muted));
+  --th-brand-line: var(--mdm-brand-line);
+  --th-ink: var(--mdm-ink); --th-text: color-mix(in srgb, var(--mdm-ink) 78%, var(--mdm-muted)); --th-muted: var(--mdm-muted);
+  --th-faint: color-mix(in srgb, var(--mdm-muted) 70%, var(--mdm-bg));
+  --th-red-bg: var(--mdm-red-bg); --th-amber-bg: var(--mdm-amber-bg); --th-green-bg: var(--mdm-green-bg);
+  --th-violet-bg: color-mix(in srgb, #7c5cd6 14%, var(--mdm-panel));
+  --th-input-fade: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--mdm-bg) 92%, transparent) 22px);
+}
+/* dark themes: the status text colours (written for pale pills on white) become light so they read on dark pills */
+html[data-theme="halloween"], html[data-theme="midnight"] {
+  --th-red-ink: var(--mdm-red); --th-amber-ink: var(--mdm-amber); --th-green-ink: var(--mdm-green); --th-violet-ink: #b9a4ff;
+  --th-red-line: color-mix(in srgb, var(--mdm-red) 40%, var(--mdm-panel));
+  --th-toast-bg: color-mix(in srgb, var(--mdm-brand) 18%, var(--mdm-panel)); --th-toast-ink: var(--mdm-ink);
+  --th-toast-line: var(--mdm-brand-line);
+  --th-amber-line: color-mix(in srgb, var(--mdm-amber) 40%, var(--mdm-panel));
+}
+
+/* the theme's background: a soft wash and a faint repeating motif, drawn behind everything on the shell.
+   It sits at z-index -1 inside the shell's own stacking context (isolation), so every panel, card and overlay stays above
+   it without needing a z-index of its own, and it never takes clicks. */
+html[data-theme="halloween"] {
+  --mdm-theme-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg opacity='.13'%3E%3Cg transform='translate(34 40)'%3E%3Cellipse cx='14' cy='16' rx='15' ry='12' fill='%23ff7a1a'/%3E%3Cellipse cx='14' cy='16' rx='6' ry='12' fill='%23d95f00'/%3E%3Crect x='12.5' y='0' width='3' height='6' rx='1' fill='%237bd88f'/%3E%3C/g%3E%3Cpath transform='translate(118 122)' d='M0 6q6-6 11 0q2-5 4-5t4 5q5-6 11 0q-6 0-8 6q-4-3-7 0q-3-3-7 0q-2-6-8-6z' fill='%23a78bfa'/%3E%3Ccircle cx='150' cy='40' r='1.6' fill='%23ffb347'/%3E%3Ccircle cx='60' cy='150' r='1.2' fill='%23ffb347'/%3E%3Ccircle cx='180' cy='170' r='1' fill='%23ffb347'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 200px 200px repeat,
+    radial-gradient(ellipse at 88% -10%, rgba(255, 122, 26, .20), transparent 50%),
+    radial-gradient(ellipse at 0% 110%, rgba(139, 92, 246, .22), transparent 50%),
+    linear-gradient(180deg, #1a1224, #120d19);
+}
+html[data-theme="christmas"] {
+  --mdm-theme-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg stroke-linecap='round' fill='none'%3E%3Cpath transform='translate(38 40)' d='M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5' stroke='%2317683a' stroke-width='1.5' opacity='.16'/%3E%3Cpath transform='translate(118 112) scale(.7)' d='M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5' stroke='%23c0262d' stroke-width='1.8' opacity='.14'/%3E%3C/g%3E%3Cg fill='%2393a8b8' opacity='.35'%3E%3Ccircle cx='100' cy='30' r='1.6'/%3E%3Ccircle cx='20' cy='120' r='1.3'/%3E%3Ccircle cx='70' cy='92' r='1'/%3E%3Ccircle cx='148' cy='64' r='1.2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 160px 160px repeat,
+    radial-gradient(ellipse at 100% 0%, rgba(192, 38, 45, .08), transparent 45%),
+    radial-gradient(ellipse at 0% 100%, rgba(23, 104, 58, .09), transparent 50%),
+    linear-gradient(180deg, #fbf9f5, #f4f0e8);
+}
+html[data-theme="festival"] {
+  --mdm-theme-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg transform='translate(42 44)' opacity='.16'%3E%3Cg fill='%23e0a100'%3E%3Ccircle cy='-9' r='5'/%3E%3Ccircle cx='6.4' cy='-6.4' r='5'/%3E%3Ccircle cx='9' r='5'/%3E%3Ccircle cx='6.4' cy='6.4' r='5'/%3E%3Ccircle cy='9' r='5'/%3E%3Ccircle cx='-6.4' cy='6.4' r='5'/%3E%3Ccircle cx='-9' r='5'/%3E%3Ccircle cx='-6.4' cy='-6.4' r='5'/%3E%3C/g%3E%3Ccircle r='5' fill='%23d9480f'/%3E%3C/g%3E%3Cg transform='translate(132 128) scale(.6)' opacity='.14'%3E%3Cg fill='%23d9480f'%3E%3Ccircle cy='-9' r='5'/%3E%3Ccircle cx='9' r='5'/%3E%3Ccircle cy='9' r='5'/%3E%3Ccircle cx='-9' r='5'/%3E%3C/g%3E%3Ccircle r='5' fill='%23c2185b'/%3E%3C/g%3E%3Cg fill='%23e0a100' opacity='.3'%3E%3Ccircle cx='140' cy='40' r='1.5'/%3E%3Ccircle cx='40' cy='140' r='1.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 180px 180px repeat,
+    radial-gradient(ellipse at 90% -5%, rgba(224, 161, 0, .14), transparent 50%),
+    radial-gradient(ellipse at 0% 105%, rgba(217, 72, 15, .10), transparent 50%),
+    linear-gradient(180deg, #fffaf1, #fff3e2);
+}
+html[data-theme="midnight"] {
+  --mdm-theme-pattern:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23dfe8ff'%3E%3Ccircle cx='20' cy='30' r='.9' opacity='.55'/%3E%3Ccircle cx='130' cy='18' r='.6' opacity='.4'/%3E%3Ccircle cx='200' cy='76' r='1.1' opacity='.5'/%3E%3Ccircle cx='72' cy='110' r='.7' opacity='.35'/%3E%3Ccircle cx='170' cy='160' r='.8' opacity='.45'/%3E%3Ccircle cx='38' cy='196' r='1' opacity='.4'/%3E%3Ccircle cx='110' cy='220' r='.6' opacity='.35'/%3E%3Ccircle cx='226' cy='214' r='.7' opacity='.4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 240px 240px repeat,
+    radial-gradient(ellipse at 75% -15%, rgba(91, 140, 255, .22), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(63, 111, 230, .12), transparent 50%),
+    linear-gradient(180deg, #111829, #0b101b);
+}
+
+html[data-theme]:not([data-theme="default"]) .shell { position: relative; isolation: isolate; background: var(--mdm-bg); }
+html[data-theme]:not([data-theme="default"]) .shell::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--mdm-theme-pattern, none);
+}
+/* top bar: the theme's own bar colour and seasonal edge, and the mark after the app name */
+html[data-theme]:not([data-theme="default"]) .topbar2 { background: var(--mdm-topbar, var(--mdm-panel)); }
+html[data-theme]:not([data-theme="default"]) .topbar2::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--mdm-topbar-edge, transparent); pointer-events: none;
+}
+html[data-theme]:not([data-theme="default"]) .tb-brand::after { content: var(--mdm-deco, ""); font-size: 16px; line-height: 1; }
+html[data-theme="halloween"] .tb-logo, html[data-theme="midnight"] .tb-logo { content: url("/brand/welspun-white.svg"); }
+/* page areas show the background; side panels are lightly see-through; cards and messages stay solid for reading */
+html[data-theme]:not([data-theme="default"]) .ws-main,
+html[data-theme]:not([data-theme="default"]) .shell-body .chat { background: transparent; }
+html[data-theme]:not([data-theme="default"]) .wl,
+html[data-theme]:not([data-theme="default"]) .ws-copilot,
+html[data-theme]:not([data-theme="default"]) .shell-body .sidebar,
+html[data-theme]:not([data-theme="default"]) .shell-body .rail {
+  background: color-mix(in srgb, var(--mdm-panel) 86%, transparent); backdrop-filter: blur(8px);
+}
+html[data-theme]:not([data-theme="default"]) .ws-copilot [data-copilotkit] { background: transparent; }
+
 /* theme switcher (top right, beside the user menu) */
 .topbar-right { display: flex; align-items: center; gap: 6px; }
 .theme-menu { position: relative; }
