@@ -265,8 +265,10 @@ def _form_key(text: str, history: list[dict]) -> str:
 
     from app.tracking.catalog import normalize, strip_batch_refs
     shape = normalize(strip_batch_refs(text, " batch "))
+    from app.learning import store as learning
     prev = "prev" if last_cr_id(history) else "noprev"
-    return "route:" + hashlib.sha256(f"{ROUTER_PROMPT_VERSION}|{prev}|{shape}".encode()).hexdigest()
+    # the approved examples' revision: a new example re-reads cached forms with it in the prompt
+    return "route:" + hashlib.sha256(f"{ROUTER_PROMPT_VERSION}|{learning.revision()}|{prev}|{shape}".encode()).hexdigest()
 
 
 async def _ask_model(text: str, history: list[dict]) -> dict | None:
@@ -277,11 +279,16 @@ async def _ask_model(text: str, history: list[dict]) -> dict | None:
     from app.tracking.catalog import strip_batch_refs
     if not azure.available():
         return None
+    from app.learning import store as learning
     ctx = "A batch was discussed earlier in this chat." if last_cr_id(history) else "No batch was discussed earlier."
     msg = " ".join(strip_batch_refs(text, " <batch> ").split())[:500]
+    system = ROUTER_PROMPT
+    if shots := learning.route_examples(text):           # similar questions the MDM team has reviewed
+        system += "\n\nReviewed examples (the MDM team confirmed these intents; follow them for messages like these):\n" + \
+            "\n".join(f"- {' '.join(strip_batch_refs(q, ' <batch> ').split())[:200]} -> {rt}" for q, rt in shots)
     try:
         raw = await asyncio.wait_for(azure.complete(
-            [{"role": "system", "content": ROUTER_PROMPT}, {"role": "user", "content": f"{ctx}\nMessage: {msg}"}],
+            [{"role": "system", "content": system}, {"role": "user", "content": f"{ctx}\nMessage: {msg}"}],
             kind="fast", max_tokens=200, json_mode=True, effort="none"), ROUTER_TIMEOUT_S)
         d = json.loads(raw)
         return d if isinstance(d, dict) else None
@@ -293,7 +300,13 @@ async def _ask_model(text: str, history: list[dict]) -> dict | None:
 async def understand(text: str, history: list[dict]) -> Route:
     import asyncio
 
+    from app.learning import store as learning
     from app.tracking import batch_intent as bi            # shares the cache store
+    # an MDM-team-approved route for this exact question wins over the rules and the model
+    if d := await asyncio.to_thread(learning.route_for, text, bool(last_cr_id(history))):
+        r = _from_form(d, text, history)
+        r.reason = "learned"
+        return r
     if r := shortcut(text, history):
         return r
     key = _form_key(text, history)

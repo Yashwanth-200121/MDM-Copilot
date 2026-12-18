@@ -228,7 +228,9 @@ function Sources({ b }: { b: Any }) {
           <button key={s.id} className="src-chip" data-sid={s.id} data-chunk={s.chunk_id} onClick={() => openSource(s.chunk_id)} title={s.snippet}>
             <b>{s.id}</b> {s.doc_id} v{s.version}{s.section ? ` §${s.section.split(" ")[0]}` : ""}{s.table ? ` · ${s.table}` : ""}
             {s.status === "superseded" && <span className="tag">superseded</span>}
-            {s.via && <span className="tag">{s.via.startsWith("cross") ? "xref" : "KG"}</span>}
+            {s.via && (s.via.startsWith("reviewed")
+              ? <span className="tag reviewed" title="The MDM team confirmed this passage answers questions like this one">Reviewed</span>
+              : <span className="tag">{s.via.startsWith("cross") ? "xref" : "KG"}</span>)}
           </button>
         ))}
         {hidden > 0 && (

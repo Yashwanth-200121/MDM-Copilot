@@ -83,6 +83,28 @@ def _passage(p: dict, score: float) -> Passage:
                    p.get("row_end"))
 
 
+def _reviewed(dense: list[float] | None, role: str) -> list[Passage]:
+    """Passages of the approved example closest in meaning to the question (app/learning), when it is close enough.
+    Each must still be in the effective SOP version it was approved for and visible to the role."""
+    try:
+        from app.learning import store as learning
+        ids, example_id = learning.boost_passages(dense)
+        if not ids:
+            return []
+        want = learning.expected_versions(example_id)
+        out = []
+        for p in qs.get_chunks(ids):
+            aud = p.get("audience")
+            visible = role == "mdm_team" or aud == "all" or (isinstance(aud, list) and "all" in aud)
+            if p.get("status") == "effective" and p.get("version") == want.get(p["chunk_id"]) and visible:
+                ps = _passage(p, 1.0)
+                ps.via = "reviewed by the MDM team"
+                out.append(ps)
+        return out
+    except Exception:         # learning is an extra: a failure here must never stop the search
+        return []
+
+
 def retrieve(query: str, *, role: str = "requester", include_superseded: bool = False, info: QueryInfo | None = None,
              top_k: int = TOP_FINAL, expand: bool = True) -> Retrieval:
     t = {}
@@ -96,7 +118,10 @@ def retrieve(query: str, *, role: str = "requester", include_superseded: bool = 
     hits = qs.hybrid_search(sparse.query_vector(query, info.expanded), dense, flt, limit=TOP_FUSED)
     t["search"] = (time.perf_counter() - t1) * 1000
     out = Retrieval(query, asdict(info), legs=["dense", "bm25"] if dense is not None else ["bm25"])
-    if not hits:
+    reviewed = _reviewed(dense, role)
+    if reviewed:
+        out.legs.append("reviewed")
+    if not hits and not reviewed:
         out.abstain = True
         out.timings_ms = t
         return out
@@ -108,6 +133,9 @@ def retrieve(query: str, *, role: str = "requester", include_superseded: bool = 
             c.rerank = s
         cands.sort(key=lambda c: c.rerank, reverse=True)
     picked = _dedupe(cands)[:top_k]
+    if reviewed:              # passages the MDM team approved for a question like this one go first
+        ids = {c.chunk_id for c in reviewed}
+        picked = (reviewed + [c for c in picked if c.chunk_id not in ids])[:max(top_k, len(reviewed))]
     if expand:
         t2 = time.perf_counter()
         picked += _expand(picked[:EXPAND_FROM], {c.chunk_id for c in picked})
@@ -122,7 +150,9 @@ def retrieve(query: str, *, role: str = "requester", include_superseded: bool = 
     for i, c in enumerate(final, start=1):
         c.source_id = f"S{i}"
     out.passages = final
-    if out.reranked:
+    if reviewed:
+        out.abstain = False   # the MDM team confirmed these passages answer questions like this one
+    elif out.reranked:
         out.abstain = max((c.rerank or 0) for c in final) < get_settings().rag_min_score
     else:   # keyword-only search always returns *something*; without a reranker score, judge the question itself
         out.abstain = off_topic(query)

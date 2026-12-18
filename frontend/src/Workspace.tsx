@@ -2,9 +2,10 @@
 //   Top bar     Welspun logo, app name, Workspace / Ask Copilot switch, role scope, user menu
 //   Workspace   worklist (left) · the selected batch's page (centre) · Copilot pane (right)
 //   Ask Copilot the full-screen chat with history (the same conversation the pane was showing)
+//   Review      MDM team only: rated answers waiting for approval (Review.tsx)
 // Batch data comes from /api/batches and /api/batches/{id}: the same role-scoped data the chat tools use, no LLM.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Bell, BookOpen, Check, CheckCircle2, ChevronDown, Clock3, FileText, FileWarning, LayoutGrid, MessagesSquare,
+import { AlertTriangle, Bell, BookOpen, Check, CheckCircle2, ChevronDown, ClipboardCheck, Clock3, FileText, FileWarning, LayoutGrid, MessagesSquare,
   RefreshCw, Search, ShieldAlert, ShieldCheck, Sparkles, Undo2, X } from "lucide-react";
 import { backend } from "./lib/api";
 import type { User } from "./lib/api";
@@ -14,6 +15,7 @@ import { Chat, type Dock } from "./Chat";
 import { UserMenu } from "./UserMenu";
 import { ThemeMenu } from "./ThemeMenu";
 import { Passage } from "./Passage";
+import { ReviewPage } from "./Review";
 
 type Any = Record<string, any>;
 type Row = { cr_id: string; type: string; vendor: string; status: string; with: string | null; step: string | null;
@@ -405,8 +407,22 @@ function BatchPage({ cid, onAsk, onOpenCopilot, reloadKey, onChanged }: {
 }
 
 export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
-  const [view, setView] = useState<"work" | "chat">(() => (localStorage.getItem("mdm.view") === "chat" ? "chat" : "work"));
-  const go = (v: "work" | "chat") => { setView(v); localStorage.setItem("mdm.view", v); };
+  type View = "work" | "chat" | "review";
+  const reviewer = user.role === "mdm_team";
+  const [view, setView] = useState<View>(() => {
+    const v = localStorage.getItem("mdm.view");
+    return v === "chat" ? "chat" : v === "review" && reviewer ? "review" : "work";
+  });
+  const go = (v: View) => { setView(v); localStorage.setItem("mdm.view", v); };
+  // answers waiting for review, shown on the tab (refreshed every minute and whenever the review page loads)
+  const [toReview, setToReview] = useState(0);
+  useEffect(() => {
+    if (!reviewer) return;
+    const poll = () => backend<{ pending?: number }>("/api/learning/counts").then((r) => { if (r.status === 200) setToReview(r.body.pending ?? 0); });
+    poll();
+    const t = setInterval(poll, 60_000);
+    return () => clearInterval(t);
+  }, [reviewer]);
   const [cid, setCid] = useState<string | null>(null);
   const [ctype, setCtype] = useState<string | undefined>();
   // a new batch gets a fresh Copilot conversation (the old one stays in Ask Copilot's history)
@@ -486,6 +502,12 @@ export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }
         <nav className="tb-nav" role="tablist">
           <button role="tab" aria-selected={view === "work"} className={view === "work" ? "on" : ""} onClick={() => go("work")}><LayoutGrid size={15} /> Workspace</button>
           <button role="tab" aria-selected={view === "chat"} className={view === "chat" ? "on" : ""} onClick={() => go("chat")}><MessagesSquare size={15} /> Ask Copilot</button>
+          {reviewer && (
+            <button role="tab" aria-selected={view === "review"} className={view === "review" ? "on" : ""} onClick={() => go("review")}
+              title="Rated answers waiting for the MDM team's review">
+              <ClipboardCheck size={15} /> Review answers{toReview > 0 && <span className="tb-badge">{toReview}</span>}
+            </button>
+          )}
         </nav>
         <div className="tb-right">
           <span className="scope-pill" title="Everything here only includes what your role may see"><ShieldCheck size={13} />{SCOPE[user.role]}</span>
@@ -494,7 +516,9 @@ export function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }
         </div>
       </header>
 
-      {view === "chat" ? (
+      {view === "review" ? (
+        <div className="shell-body"><main className="ws-main rv-main"><ReviewPage onCount={setToReview} /></main></div>
+      ) : view === "chat" ? (
         <div className="shell-body"><Chat user={user} onSignOut={onSignOut} initialThreadId={thread.current} onThread={onThread} /></div>
       ) : (
         <AppContext.Provider value={ctx}>

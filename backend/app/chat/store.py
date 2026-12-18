@@ -19,9 +19,11 @@ def title_from(text: str) -> str:
 
 
 def save_turn(owner: str, thread_id: str, run_id: str, messages: list[dict], state: dict, question: str,
-              intent: str, turn: dict, first_token_ms: int | None, total_ms: int) -> dict | None:
+              intent: str, turn: dict, first_token_ms: int | None, total_ms: int, meta: dict | None = None,
+              message_ids: list[str] | None = None) -> dict | None:
     """Store the full transcript and this turn's usage. Returns the chat's usage totals, or None when the thread id
-    belongs to someone else (nothing is written)."""
+    belongs to someone else (nothing is written). `meta` (route, sources) and `message_ids` (this turn's answer
+    messages) let a later thumbs up / down find what answered (app/learning)."""
     with connect() as conn:
         row = conn.execute("""INSERT INTO thread (thread_id, owner, title, messages, state) VALUES (%s,%s,%s,%s,%s)
                               ON CONFLICT (thread_id) DO UPDATE SET messages = EXCLUDED.messages, state = EXCLUDED.state,
@@ -32,11 +34,13 @@ def save_turn(owner: str, thread_id: str, run_id: str, messages: list[dict], sta
         if row is None:
             return None
         conn.execute("""INSERT INTO chat_turn (thread_id, run_id, owner, question, intent, chat_model, prompt_tokens,
-                          cached_tokens, completion_tokens, embed_tokens, model_calls, cost_usd, first_token_ms, total_ms)
-                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                          cached_tokens, completion_tokens, embed_tokens, model_calls, cost_usd, first_token_ms, total_ms,
+                          meta, message_ids)
+                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
                      (thread_id, run_id, owner, question[:500], intent, turn.get("chat_model") or None,
                       turn["prompt_tokens"], turn["cached_tokens"], turn["completion_tokens"], turn["embed_tokens"],
-                      turn["model_calls"], turn["cost_usd"], first_token_ms, total_ms))
+                      turn["model_calls"], turn["cost_usd"], first_token_ms, total_ms, Jsonb(meta or {}),
+                      list(message_ids or [])))
         return _totals(conn, thread_id)
 
 

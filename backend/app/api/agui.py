@@ -18,6 +18,7 @@ from fastapi.responses import StreamingResponse
 
 from app import audit
 from app.agent.engine import run_turn
+from app.agent.router import last_cr_id
 from app.chat import store
 from app.llm import usage
 from app.scope import Scope, resolve_scope
@@ -98,9 +99,11 @@ async def agent(inp: RunAgentInput, request: Request, scope: Scope = Depends(res
             total_ms = round((time.perf_counter() - t0) * 1000)
             session = None
             try:
+                kept = {k: meta[k] for k in ("route", "router", "cr_ids", "chunks", "abstain") if k in meta}
+                kept["had_batch"] = bool(last_cr_id(history[:-1]))
                 session = await asyncio.to_thread(
                     store.save_turn, scope.email, inp.thread_id, inp.run_id, _stored(inp) + new_msgs, state,
-                    user_text, meta.get("route", ""), turn.public(), first_token_ms, total_ms)
+                    user_text, meta.get("route", ""), turn.public(), first_token_ms, total_ms, kept, list(texts))
             except Exception as e:                                  # saving must never break the answer
                 log.warning("saving the chat failed: %s", e)
             state["usage"] = {"turn": {**turn.public(), "first_token_ms": first_token_ms, "total_ms": total_ms},

@@ -104,10 +104,12 @@ async def _run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterat
         yield ("meta", {"route": "refused", "by": "model", "refusal": kind})
         yield ("text", refusal(kind))
         return
-    if r.intent == "smalltalk" and r.reason != "rules" and ("?" in text or len(text.split()) > 6):
+    if r.intent == "smalltalk" and r.reason not in ("rules", "learned") and ("?" in text or len(text.split()) > 6):
         r = Route("sop", reason=r.reason)     # "thanks, that helps" is small talk; a question the model calls small
         #                                       talk ("what is the canteen menu?") gets the SOPs' "not covered" answer
-    if it and it.topic == "sop" and r.intent in ("sla_list", "status_list", "search", "remind", "escalate") and not r.cr_ids:
+    if r.reason == "learned":
+        pass                                           # the MDM team approved this route for this question
+    elif it and it.topic == "sop" and r.intent in ("sla_list", "status_list", "search", "remind", "escalate") and not r.cr_ids:
         # a rule question taken for a batch list or action: "SLA hrs for validatr", "my HOD is on leave, should I escalate?"
         r = Route("sop", reason="model")
     elif it and it.topic == "other" and r.intent == "sop" and off_topic(it.english):

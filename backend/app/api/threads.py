@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 
 from fastapi import APIRouter, Body, Depends, HTTPException
 
+from app import audit
 from app.chat import store
+from app.learning import store as learning
 from app.scope import Scope, resolve_scope
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/threads")
 
 
@@ -45,4 +49,11 @@ async def feedback(thread_id: str, message_id: str = Body(..., min_length=1, max
                    scope: Scope = Depends(resolve_scope)):
     if not await asyncio.to_thread(store.feedback, scope.email, thread_id, message_id, value, comment):
         raise HTTPException(404, "thread not found")
-    return {"status": "saved"}
+    # queue the answer for the MDM team's review (app/learning); it changes nothing until they approve it
+    example = None
+    try:
+        example = await asyncio.to_thread(learning.capture, scope.email, scope.role, thread_id, message_id, value, comment)
+    except Exception as e:                                   # the vote itself is saved either way
+        log.warning("vote not queued for review: %s", e)
+    audit.write("feedback", user=scope.email, thread=thread_id, message=message_id, value=value, example=example)
+    return {"status": "saved", "queued_for_review": example is not None}
