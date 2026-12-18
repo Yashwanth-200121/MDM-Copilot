@@ -87,6 +87,15 @@ def answer_text(res: dict) -> tuple[str, str]:
     return res.get("text", ""), res.get("text", "") + " " + cards
 
 
+def confidence_of(res: dict) -> str | None:
+    """The answer's confidence badge (decision #35): high, medium or none; None when it showed no badge."""
+    for t in res.get("tools", []):
+        ui = (t.get("result") or {}).get("ui") if isinstance(t.get("result"), dict) else None
+        if isinstance(ui, dict) and ui.get("type") == "confidence":
+            return ui.get("level")
+    return None
+
+
 def check_facts(item: dict, blob: str) -> dict:
     miss = [m for m in item.get("must_include") or [] if not re.search(m, blob, re.I)]
     bad = [m for m in item.get("must_not_include") or [] if re.search(m, blob, re.I)]
@@ -179,10 +188,12 @@ def main() -> None:
         rows.append({"id": it["id"], "category": it["category"], "difficulty": it["difficulty"], "role": it["role"],
                      "question": it["question"], "expected": it["expected_answer"], "answer": shown,
                      "docs": sorted({x["doc_id"] for x in it["sources"]}), "retrieval": ret, "facts": facts,
-                     "judge": jd, "error": err, "pass": ok, "ms": round((time.perf_counter() - t0) * 1000)})
+                     "judge": jd, "error": err, "pass": ok, "confidence": confidence_of(res),
+                     "ms": round((time.perf_counter() - t0) * 1000)})
         mark = "PASS" if ok else "FAIL"
         rk = ret.get("rank") if ret["applicable"] else "-"
-        print(f"[{n:3}/{len(items)}] {it['id']} {mark}  retrieval@{rk}  {it['category']:<12} {it['question'][:70]}")
+        conf = rows[-1]["confidence"] or "-"
+        print(f"[{n:3}/{len(items)}] {it['id']} {mark}  retrieval@{rk}  conf={conf:<6} {it['category']:<12} {it['question'][:62]}")
 
     if not a.keep_chats:
         hide_test_chats(started, [i["question"] for i in items])
@@ -211,6 +222,26 @@ def _pct(a: int, b: int) -> str:
     return f"{a}/{b} ({100 * a / b:.0f}%)" if b else "-"
 
 
+def confidence_table(rows: list[dict]) -> list[str]:
+    """Calibration: each badge (High / Medium / Not in the SOPs) against whether the answer passed."""
+    g = defaultdict(list)
+    for r in rows:
+        g[r.get("confidence") or "no badge"].append(r)
+    if not any(k != "no badge" for k in g):
+        return []
+    out = ["", "## Confidence vs correct", "",
+           "A Medium badge means the automatic source check found a problem.", "",
+           "| Badge | Questions | Pass |", "|---|---|---|"]
+    for k in ("high", "medium", "none", "no badge"):
+        if g.get(k):
+            out.append(f"| {k} | {len(g[k])} | {_pct(sum(x['pass'] for x in g[k]), len(g[k]))} |")
+    oos = [r for r in rows if r["category"] == "out_of_scope"]
+    if oos:
+        out.append(f"| out-of-scope questions badged 'Not in the SOPs' | {len(oos)} | "
+                   f"{_pct(sum(r.get('confidence') == 'none' for r in oos), len(oos))} |")
+    return out
+
+
 def report(rows: list[dict], mode: str, secs: float) -> str:
     n = len(rows)
     passed = sum(r["pass"] for r in rows)
@@ -229,6 +260,7 @@ def report(rows: list[dict], mode: str, secs: float) -> str:
             L.append(f"| Judge: {v} | {_pct(sum(j['verdict'] == v for j in js), len(js))} |")
         L.append(f"| Judge: invented claims | {_pct(sum(bool(j.get('invented_claims')) for j in js), len(js))} |")
     L.append(f"| Median time per question | {sorted(r['ms'] for r in rows)[n // 2] / 1000:.1f} s |" if n else "")
+    L += confidence_table(rows)
     for key, title in (("category", "By category"), ("difficulty", "By difficulty"), ("role", "By role")):
         g = defaultdict(list)
         for r in rows:

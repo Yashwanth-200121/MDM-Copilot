@@ -13,7 +13,7 @@ import time
 from collections.abc import AsyncIterator
 
 from app.actions import service as actions
-from app.agent import followups
+from app.agent import confidence, followups
 from app.agent.intent import STEP_LABEL
 from app.agent.intent import understand as read_intent
 from app.agent.router import TEAM_QUEUE_RE, WITH_ME_RE, Route, understand
@@ -68,13 +68,21 @@ class SentenceGuard:
 
 async def run_turn(scope: Scope, text: str, history: list[dict]) -> AsyncIterator[tuple]:
     """One chat turn; ends with ("followups", items) built from the route and the cards shown."""
-    intent, blocks = "smalltalk", []
+    intent, blocks, meta = "smalltalk", [], {}
     async for ev in _run_turn(scope, text, history):
-        if ev[0] == "meta" and "route" in ev[1]:
-            intent = ev[1]["route"]
+        if ev[0] == "meta":
+            meta.update(ev[1])
+            if "route" in ev[1]:
+                intent = ev[1]["route"]
         elif ev[0] == "tool" and isinstance(ev[3], dict) and isinstance(ev[3].get("ui"), dict):
             blocks.append(ev[3]["ui"])
         yield ev
+    try:                                         # one confidence badge under every answer (decision #35)
+        if card := confidence.assess(meta, blocks):
+            yield ("meta", {"confidence": card["level"]})
+            yield ("tool", "answer_confidence", {}, {"ok": True, "ui": card})
+    except Exception as e:                       # the badge must never break an answer
+        log.warning("confidence failed: %s", e)
     try:
         yield ("followups", followups.build(intent, text, scope.role, blocks))
     except Exception as e:                       # suggestions must never break an answer
@@ -417,10 +425,12 @@ async def _ask_batch(scope: Scope, data: dict, tl: dict, text: str):
     """Free-form question about one batch, answered by the model from that batch's record only."""
     chk = await asyncio.to_thread(checklist.check, data)
     if not azure.available():
+        yield ("meta", {"batch_fallback": "status"})     # the exact question needs the model: general status shown
         async for ev in _status(scope, data["cr"]["cr_id"]):
             yield ev
         return
     guard = SentenceGuard(scope.role)
+    yield ("meta", {"batch_answer_by": "model"})
     try:
         async for delta in azure.stream(bq.messages(text, bq.record_for_model(tl, data, text, chk)), kind="fast",
                                         max_tokens=220):
@@ -530,8 +540,14 @@ async def _sop(scope: Scope, text: str, history: list[dict], it=None):
     include_old = bool(re.search(r"\b(previous|old|earlier|superseded|v2\.0|what changed|changes? (from|since))\b", text, re.I))
     res = await (sop.run_sop(it.english, scope.role, include_superseded=include_old, plan=it.plan) if it
                  else sop.run_sop(text, scope.role, include_superseded=include_old))
+    ps = res.retrieval.passages
     meta = {"retrieval_ms": res.retrieval.timings_ms, "abstain": res.abstain,
-            "chunks": [p.chunk_id for p in res.retrieval.passages]}
+            "chunks": [p.chunk_id for p in ps],
+            # evidence for the confidence badge (agent/confidence.py)
+            "kg_cards": [b["type"] for b in res.blocks if b["type"] in ("approval_chain", "doc_checklist")],
+            "reranked": res.retrieval.reranked, "legs": res.retrieval.legs,
+            "top_rerank": max((p.rerank for p in ps if p.rerank is not None), default=None),
+            "n_docs": len({p.doc_id for p in ps})}
     if res.abstain:          # nothing relevant: no source chips, no "closest" cards, just the plain answer
         yield ("meta", meta)
         yield ("text", "The SOPs don't cover this question. I can answer questions about the vendor master SOPs "
@@ -553,6 +569,7 @@ async def _sop(scope: Scope, text: str, history: list[dict], it=None):
     if not azure.available():
         for ev in cards():
             yield ev
+        yield ("meta", {"fallback": True})
         yield ("text", guard_text(sop.fallback_answer(res), scope.role))
         return
     guard = SentenceGuard(scope.role)
@@ -590,6 +607,4 @@ async def _sop(scope: Scope, text: str, history: list[dict], it=None):
     if not_covered:
         return
     chk = sop.post_check(guard.full, res)
-    yield ("meta", {"post_check": chk})
-    if not chk["ok"]:
-        yield ("tool", "answer_check", {}, {"ok": True, "ui": {"type": "verify_badge", **chk}})
+    yield ("meta", {"post_check": chk})      # a failed check turns the confidence badge Medium, with the reasons
