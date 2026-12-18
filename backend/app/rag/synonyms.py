@@ -78,6 +78,22 @@ CHANGE_TYPE_WORDS = [
     (r"\bblock|deactivat", "BLOCK"),
     (r"\b(new|create|creation|onboard\w*|register)\b", "CREATE"),
 ]
+# Masters other than vendor. The knowledge-graph rules (approval matrix, document and field requirements, state
+# table) come from the vendor SOPs only, so a question about one of these, with no vendor / supplier in it, must not
+# get vendor rule cards or vendor search terms (SOPs for these masters can be added through the SOP library).
+OTHER_MASTER_WORDS = [
+    (r"\bcustomers?\b", "customer"),
+    (r"\bmaterial\s+(master|codes?|numbers?|descriptions?|creation|groups?|types?)\b|\b(new|create|creating|extend\w*)\s+"
+     r"(an?\s+)?(raw\s+|packing\s+)?materials?\b|\bmaterials? master\b", "material"),
+    (r"\b(gl|g/l|general ledger)( accounts?| master)?\b", "GL account"),
+    (r"\b(cost|profit) cent(er|re)s?\b", "cost / profit centre"),
+    (r"\bemployees? master\b|\bemployee (code|record)s?\b", "employee"),
+    (r"\b(fixed )?assets? master\b|\basset (code|creation)s?\b", "asset"),
+    (r"\bbuyer master\b", "buyer"),
+    (r"\bpackaging master\b", "packaging"),
+    (r"\bgst master\b", "GST master"),
+]
+VENDOR_WORDS = re.compile(r"\b(vendors?|suppliers?|msme|udyam|payees?)\b", re.I)
 AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(lakh|lac|l\b|crore|cr\b)", re.I)
 
 
@@ -90,6 +106,7 @@ class QueryInfo:
     states: list[str] = field(default_factory=list)
     amount_inr: int | None = None
     doc_ids: list[str] = field(default_factory=list)
+    other_master: str | None = None   # the question is about this non-vendor master (no vendor rules apply)
 
 
 def analyse(q: str) -> QueryInfo:
@@ -114,6 +131,20 @@ def analyse(q: str) -> QueryInfo:
         if re.search(r"\b(below|under|less than|lower than)\s*$|<\s*$", q[:m.start()].rstrip(), re.I):
             amount -= 1
     doc_ids = sorted(set(re.findall(r"\b((?:SOP|WI)-MDM-\d{3})\b", q.upper())))
+    other = other_master(q)
+    if other:
+        # vendor change / vendor types / the vendor state table do not apply; nor do vendor-only search terms
+        vts, cts, states = [], [], []
+        extra = [e for e in extra if "vendor" not in e]
     if states:
         extra.append("state " + " ".join(states))
-    return QueryInfo(q, " ".join(extra), vts, cts, states, amount, doc_ids)
+    return QueryInfo(q, " ".join(extra), vts, cts, states, amount, doc_ids, other)
+
+
+def other_master(q: str) -> str | None:
+    """The non-vendor master a question is about ("customer", "material", ...), or None when it names none or also
+    names vendors / suppliers (then the vendor rules may well apply)."""
+    if VENDOR_WORDS.search(q):
+        return None
+    low = q.lower()
+    return next((name for pat, name in OTHER_MASTER_WORDS if re.search(pat, low)), None)

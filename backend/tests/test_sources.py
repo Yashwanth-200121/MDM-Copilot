@@ -106,3 +106,32 @@ def test_folder_connector_stays_inside_its_folder(tmp_path):
     with pytest.raises(PermissionError):
         c.fetch(conns.Item("../secret.txt", "secret.txt", "x"))
 
+
+# ---------------------------------------------------------------- other masters get no vendor rule cards
+@pytest.mark.parametrize("q,master", [
+    ("Who approves a new customer creation and which documents are needed for an export customer?", "customer"),
+    ("How do I create a new material code?", "material"),
+    ("what is the material master naming rule", "material"),
+    ("Who approves a GL account creation?", "GL account"),
+    ("Which documents are needed to create a cost center?", "cost / profit centre"),
+])
+def test_other_master_questions_drop_vendor_rules(q, master):
+    from app.rag.answer import _kg
+    from app.rag.synonyms import analyse
+    info = analyse(q)
+    assert info.other_master == master
+    assert (info.change_types, info.vendor_types, info.states) == ([], [], [])
+    assert "vendor" not in info.expanded
+    assert _kg(info, q) == {}            # no approval chain / document checklist / state card
+
+
+@pytest.mark.parametrize("q,ct,vt", [
+    ("Who approves a new vendor creation above 50 lakh?", ["CREATE"], []),
+    ("What documents does a raw material supplier need?", [], ["DOM_GOODS"]),
+    ("Customer is also our vendor: bank change documents?", ["BANK_CHANGE"], []),
+    ("Which documents are needed for a bank details change?", ["BANK_CHANGE"], []),
+])
+def test_vendor_questions_keep_vendor_rules(q, ct, vt):
+    from app.rag.synonyms import analyse
+    info = analyse(q)
+    assert info.other_master is None and info.change_types == ct and info.vendor_types == vt
