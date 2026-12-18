@@ -885,3 +885,19 @@ def test_dated_batch_takes_the_rule_from_the_version_in_force(day, lakh, level):
 def test_batch_under_todays_version_keeps_todays_rules():
     from app.kg import versions
     assert versions.dated_approval_rules("2026-05-20", "BANK_CHANGE", "DOM_GOODS", 40 * 100_000) is None
+
+
+@pytest.mark.parametrize("text,lang", [
+    ("What is SOP?", "English"),                                  # short English questions were answered in Hinglish
+    ("What happens if a document is missing?", "English"),
+    ("Who approves a bank details change above 50 lakh?", "English"),
+    ("Where is BATCH-2026-003872?", "English"),
+    ("SOP kya hai", "Hinglish"),
+    ("document missing ho toh kya hota hai?", "Hinglish"),
+    ("bank change kaun approve karta hai", "Hinglish"),
+    ("MSME vendor ke liye documents?", "Hinglish"),
+    ("बैंक डिटेल्स कौन बदल सकता है", "Hinglish"),                     # Devanagari: answered in Roman-letter Hinglish
+])
+def test_reply_language_follows_the_question(text, lang):
+    from app.rag.answer import reply_language
+    assert reply_language(text) == lang

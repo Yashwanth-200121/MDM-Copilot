@@ -246,8 +246,27 @@ Answer ONLY from the KG FACTS and SOURCES given in the user turn. Rules:
 - Work out the answer fully (dates, thresholds, which rule applies) before you write. The first sentence states that
   final answer, and nothing after it may contradict it.
 - Be concise: a direct answer first, then the key conditions as short bullets. No preamble.
-- Reply in the language and script of the user's QUESTION: Hinglish written in Roman letters gets a Roman-letter
-  Hinglish reply, never Devanagari; English gets English."""
+- Write the whole answer in the REPLY LANGUAGE given after the question, whatever language earlier turns used.
+  English: plain English only, no Hindi words. Hinglish: Hindi-English mix in Roman letters, never Devanagari."""
+
+
+# Hindi words that show up in Roman-letter Hinglish and are not English words
+_HINGLISH = re.compile(
+    r"\b(hai|hain|hoga|hogi|hota|hoti|hote|kya|kaise|kaisa|kyun|kyon|kab|kaun|kahan|kitna|kitne|kitni|nahi|nahin|mein|"
+    r"ka|ki|ke|ko|se|aur|bhi|toh|agar|lekin|par|wala|wali|wale|mera|meri|mere|mujhe|hum|humko|aap|aapko|apna|apni|yeh|ye|"
+    r"woh|wo|karna|karein|karo|kare|karta|karti|kar|kiya|kiye|kijiye|batao|bataiye|bata|chahiye|sakte|sakta|sakti|raha|"
+    r"rahi|rahe|gaya|gayi|diya|liye|abhi|kitna|matlab|kaunsa|kaunse|batch\s+ka)\b", re.I)
+
+
+def reply_language(q: str) -> str:
+    """The language to answer in, decided from the user's own words rather than left to the model: given only
+    "reply in the user's language", it answers short English questions ("What is SOP?") in Hinglish, and once one
+    answer is Hinglish the history pulls every later answer along with it."""
+    if re.search(r"[\u0900-\u097F]", q):        # Devanagari: answered as Roman-letter Hinglish (never Devanagari)
+        return "Hinglish"
+    words = re.findall(r"[A-Za-z']+", q)
+    hits = len(_HINGLISH.findall(q))
+    return "Hinglish" if hits >= 2 or (hits and hits / max(len(words), 1) >= 0.25) else "English"
 
 
 def build_messages(q: str, res: SopResult, history: list[dict]) -> list[dict]:
@@ -257,7 +276,7 @@ def build_messages(q: str, res: SopResult, history: list[dict]) -> list[dict]:
     for m in history[-4:]:
         if m["role"] in ("user", "assistant") and m.get("content"):
             msgs.append({"role": m["role"], "content": m["content"][:1500]})
-    msgs.append({"role": "user", "content": f"KG FACTS:\n{facts}\n\nSOURCES:\n{srcs}\n\nQUESTION: {q}"})
+    msgs.append({"role": "user", "content": f"KG FACTS:\n{facts}\n\nSOURCES:\n{srcs}\n\nQUESTION: {q}\n\nREPLY LANGUAGE: {reply_language(q)}"})
     return msgs
 
 
