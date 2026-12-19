@@ -269,6 +269,19 @@ def reply_language(q: str) -> str:
     return "Hinglish" if hits >= 2 or (hits and hits / max(len(words), 1) >= 0.25) else "English"
 
 
+def cards_note(res: SopResult) -> str:
+    """The rule cards (approval chain, document checklist) are drawn above the answer from the same KG FACTS. Without
+    this note the model writes the same checklist out again under them, so every document shows twice."""
+    shown = [f"'{b['title']}' ({'approval steps' if b['type'] == 'approval_chain' else 'every document with its requirement and footnotes'})"
+             for b in res.blocks if b["type"] in ("approval_chain", "doc_checklist")]
+    if not shown:
+        return ""
+    return ("CARDS SHOWN: the user already sees these cards above your answer: " + "; ".join(shown) + ". Do not list "
+            "their steps or documents again. Answer in at most 4 short sentences or bullets: the direct answer (e.g. "
+            "who approves, in one line), then only what the cards do not show: the request type or reason code to "
+            "raise, exceptions or fallbacks, and conditions that depend on the user's situation. Cite as usual.\n\n")
+
+
 def build_messages(q: str, res: SopResult, history: list[dict]) -> list[dict]:
     facts = "\n".join(f"- {f}" for f in res.facts) or "(none)"
     srcs = "\n\n".join(spotlight(f"[{p.source_id}] {p.context_prefix}\n{p.content}", "sop") for p in res.retrieval.passages)
@@ -276,7 +289,8 @@ def build_messages(q: str, res: SopResult, history: list[dict]) -> list[dict]:
     for m in history[-4:]:
         if m["role"] in ("user", "assistant") and m.get("content"):
             msgs.append({"role": m["role"], "content": m["content"][:1500]})
-    msgs.append({"role": "user", "content": f"KG FACTS:\n{facts}\n\nSOURCES:\n{srcs}\n\nQUESTION: {q}\n\nREPLY LANGUAGE: {reply_language(q)}"})
+    msgs.append({"role": "user", "content": f"KG FACTS:\n{facts}\n\nSOURCES:\n{srcs}\n\nQUESTION: {q}\n\n"
+                                            f"{cards_note(res)}REPLY LANGUAGE: {reply_language(q)}"})
     return msgs
 
 

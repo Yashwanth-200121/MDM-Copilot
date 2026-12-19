@@ -76,7 +76,7 @@ CHANGE_TYPE_WORDS = [
     (r"\b(extend|extension|company code|purchasing org)\b", "EXTEND"),
     (r"\bunblock|reactivat", "UNBLOCK"),
     (r"\bblock|deactivat", "BLOCK"),
-    (r"\b(new|create|creation|onboard\w*|register)\b", "CREATE"),
+    (r"\b(new|creat(e|es|ed|ing|ion)|onboard\w*|register|registering|set(ting)?\s+up)\b", "CREATE"),
 ]
 # Masters other than vendor. The knowledge-graph rules (approval matrix, document and field requirements, state
 # table) come from the vendor SOPs only, so a question about one of these, with no vendor / supplier in it, must not
